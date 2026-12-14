@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window",
+  "description": "Main window. Offline only (ADR-002): no http plugin, no URL opening. fs and dialog permissions are added in Phase 2 when files open.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -11,6 +11,8 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-close",
     "core:window:allow-set-theme",
-    "opener:default"
+    "store:default",
+    "os:allow-platform",
+    "opener:allow-reveal-item-in-dir"
   ]
 }

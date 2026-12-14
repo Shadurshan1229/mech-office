@@ -17,10 +17,10 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 
 | Module | Status | Phase | Depends On | Notes |
 |---|---|---|---|---|
-| App shell | PLANNED | 1 | - | Window, custom title bar (Windows), native traffic lights (macOS), toolbar with doc tabs, status bar |
-| Theme | PLANNED | 1 | App shell | Light / Dark / System via `data-theme`, tokens from `design-system/tokens.css` |
-| Launcher | PLANNED | 1 | App shell | Suite list, drop zone, tool grid, recent files, weekly stats |
-| Settings store | PLANNED | 1 | - | `tauri-plugin-store`, JSON in app data dir |
+| App shell | IN PROGRESS | 1 | - | Window, custom title bar (Windows), native traffic lights (macOS), toolbar with doc tabs, status bar |
+| Theme | IN PROGRESS | 1 | App shell | Light / Dark / System via `data-theme`, tokens from `design-system/tokens.css` |
+| Launcher | IN PROGRESS | 1 | App shell | Suite list, drop zone, tool grid, recent files, weekly stats |
+| Settings store | IN PROGRESS | 1 | - | `tauri-plugin-store`, JSON in app data dir |
 | Settings screen | PLANNED | 8 | Settings store | General, Appearance, Signatures, Defaults, Shortcuts, Privacy, About |
 | Recent files | PLANNED | 2 | Settings store | Local list, max 20, clearable |
 | Job runner | PLANNED | 2 | Engine | Runs Rust ops off the UI thread, reports progress events, never overwrites originals |
