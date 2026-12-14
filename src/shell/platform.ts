@@ -1,0 +1,36 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { platform as osPlatform } from "@tauri-apps/plugin-os";
+
+/**
+ * The one place UI code branches on OS (ADR-009).
+ * Windows (and anything not macOS): custom title bar with in-window controls.
+ * macOS: overlay title bar, native traffic lights, 76 px left inset.
+ */
+export type Platform = "windows" | "macos" | "other";
+
+function detect(): Platform {
+  if (isTauri()) {
+    try {
+      const p = osPlatform();
+      if (p === "windows") return "windows";
+      if (p === "macos") return "macos";
+      return "other";
+    } catch {
+      /* fall through to the user agent */
+    }
+  }
+  const ua = navigator.userAgent;
+  if (/Mac/i.test(ua)) return "macos";
+  if (/Win/i.test(ua)) return "windows";
+  return "other";
+}
+
+export const PLATFORM: Platform = detect();
+export const IS_MAC = PLATFORM === "macos";
+export const IN_TAURI = isTauri();
+
+/** Uses native traffic lights instead of drawing window controls. */
+export const NATIVE_WINDOW_CONTROLS = IS_MAC;
+
+/** Shortcut modifier label shown in the UI: CTRL on Windows, CMD on macOS. */
+export const MOD_LABEL = IS_MAC ? "CMD" : "CTRL";
