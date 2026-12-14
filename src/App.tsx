@@ -1,10 +1,11 @@
+import { AppShell } from "./shell/AppShell";
 import { useThemeSync } from "./shell/theme";
 
 export default function App() {
   useThemeSync();
   return (
-    <div className="bg-bg-raised text-text-primary p-4">
-      <p className="t-display-lg">MECH Office</p>
-    </div>
+    <AppShell status={{ path: "READY" }}>
+      <div className="flex-1 bg-bg-raised" />
+    </AppShell>
   );
 }
