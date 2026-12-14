@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css" layer(base);
+
+/*
+  Tailwind v4 theme mapped onto the MECH tokens in tokens.css.
+  Default palette, radii, shadows and fonts are removed so only tokens can be used.
+  Colour utilities mirror token names: bg-bg-raised, text-text-muted, border-border-default, text-icon-default.
+  Spacing derives from --space-1 (4px): p-4 = 16px = --space-4.
+*/
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --font-*: initial;
+  --ease-*: initial;
+
+  --spacing: var(--space-1);
+
+  --font-display: var(--font-grotesk);
+  --font-text: var(--font-body);
+  --font-data: var(--font-mono);
+
+  --radius-toggle: var(--radius-full);
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-inverse: var(--bg-inverse);
+  --color-bg-signal: var(--bg-signal);
+  --color-bg-signal-hover: var(--bg-signal-hover);
+  --color-bg-signal-subtle: var(--bg-signal-subtle);
+  --color-bg-success-subtle: var(--bg-success-subtle);
+  --color-bg-error: var(--bg-error);
+  --color-bg-error-subtle: var(--bg-error-subtle);
+  --color-bg-warning-subtle: var(--bg-warning-subtle);
+  --color-bg-info-subtle: var(--bg-info-subtle);
+  --color-bg-glass: var(--bg-glass);
+  --color-bg-scrim: var(--bg-scrim);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+  --color-text-on-signal: var(--text-on-signal);
+  --color-text-signal: var(--text-signal);
+  --color-text-success: var(--text-success);
+  --color-text-error: var(--text-error);
+  --color-text-warning: var(--text-warning);
+  --color-text-info: var(--text-info);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-signal: var(--border-signal);
+  --color-border-error: var(--border-error);
+  --color-border-success: var(--border-success);
+  --color-border-glass: var(--border-glass);
+  --color-icon-default: var(--icon-default);
+  --color-icon-muted: var(--icon-muted);
+  --color-icon-active: var(--icon-active);
+  --color-focus-ring: var(--focus-ring);
+  --color-data-signal: var(--data-signal);
+  --color-data-track: var(--data-track);
+  --color-data-positive: var(--data-positive);
+  --color-data-negative: var(--data-negative);
+  --color-bg-inverse-hover: var(--bg-inverse-hover);
+  --color-bg-panel: var(--bg-panel);
+  --color-bg-panel-strong: var(--bg-panel-strong);
+  --color-border-warning: var(--border-warning);
+  --color-border-info: var(--border-info);
+  --color-data-neutral: var(--data-neutral);
+  --color-data-ink: var(--data-ink);
+  --color-data-info: var(--data-info);
+  --color-data-warning: var(--data-warning);
+  --color-data-grid: var(--data-grid);
+  --color-data-baseline: var(--data-baseline);
+  --color-data-signal-soft: var(--data-signal-soft);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-radius: var(--radius-none);
+    box-shadow: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: var(--stroke-heavy) solid var(--focus-ring);
+    outline-offset: 0;
+  }
+}
