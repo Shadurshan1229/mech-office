@@ -1,0 +1,238 @@
+/* MECH Office tokens - generated from Figma 'MECH Design Factory' variables (Color: Light/Dark, Spacing, text styles).
+   Do not edit by hand. Re-export from Figma and regenerate. */
+
+:root, [data-theme='light'] {
+  --bg-base: #F9F2EE;
+  --bg-surface: #F1E7E2;
+  --bg-raised: #FDF9F7;
+  --bg-hover: #F1E7E2;
+  --bg-inverse: #1D1A19;
+  --bg-signal: #FF5B24;
+  --bg-signal-hover: #E64A16;
+  --bg-signal-subtle: #FF5B2414;
+  --bg-success-subtle: #2ECC711A;
+  --bg-error: #E74C3C;
+  --bg-error-subtle: #E74C3C1A;
+  --bg-warning-subtle: #F2A93B1F;
+  --bg-info-subtle: #7FA3BC33;
+  --bg-glass: #FFFFFF80;
+  --bg-scrim: #1D1A1966;
+  --text-primary: #1D1A19;
+  --text-secondary: #3A3330;
+  --text-muted: #8C7D76;
+  --text-inverse: #F9F2EE;
+  --text-on-signal: #FFFFFF;
+  --text-signal: #B33A0C;
+  --text-success: #1E7A46;
+  --text-error: #B83227;
+  --text-warning: #8A5A00;
+  --text-info: #4A6A80;
+  --border-default: #D4C8C2;
+  --border-strong: #3A3330;
+  --border-signal: #FF5B24;
+  --border-error: #E74C3C;
+  --border-success: #2ECC71;
+  --border-glass: #FFFFFFB2;
+  --icon-default: #8C7D76;
+  --icon-muted: #C4B8B2;
+  --icon-active: #FF5B24;
+  --focus-ring: #FF5B244D;
+  --data-signal: #FF5B24;
+  --data-track: #D4C8C2;
+  --data-positive: #2ECC71;
+  --data-negative: #E74C3C;
+  --bg-inverse-hover: #3A3330;
+  --bg-panel: #E6DAD3;
+  --bg-panel-strong: #D9CCC4;
+  --border-warning: #F2A93B;
+  --border-info: #7FA3BC;
+  --data-neutral: #8C7D76;
+  --data-ink: #1D1A19;
+  --data-info: #3A8FD6;
+  --data-warning: #F2A93B;
+  --data-grid: #D4C8C2;
+  --data-baseline: #C4B8B2;
+  --data-signal-soft: #FFAA8A;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --layout-topbar-h: 48px;
+  --layout-sidebar-w: 220px;
+  --layout-touch-min: 40px;
+  --stroke-thin: 1px;
+  --stroke-base: 1.5px;
+  --stroke-heavy: 2px;
+
+  --font-grotesk: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-none: 0px;
+  --radius-full: 9999px; /* toggle track only */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+[data-theme='dark'] {
+  --bg-base: #1D1A19;
+  --bg-surface: #252220;
+  --bg-raised: #252220;
+  --bg-hover: #3A3330;
+  --bg-inverse: #F1E7E2;
+  --text-primary: #F1E7E2;
+  --text-secondary: #C4B8B2;
+  --text-inverse: #1D1A19;
+  --text-signal: #FF5B24;
+  --text-success: #2ECC71;
+  --text-error: #F0685A;
+  --text-warning: #F2A93B;
+  --text-info: #7FA3BC;
+  --border-default: #3A3330;
+  --border-strong: #5A4E48;
+  --border-error: #F0685A;
+  --icon-muted: #5A4E48;
+  --data-track: #3A3330;
+  --bg-inverse-hover: #F9F2EE;
+  --bg-panel: #2E2A28;
+  --bg-panel-strong: #3A3330;
+  --data-neutral: #C4B8B2;
+  --data-ink: #F9F2EE;
+  --data-grid: #3A3330;
+  --data-baseline: #5A4E48;
+  --data-signal-soft: #E64A16;
+}
+
+/* Text styles */
+.t-display-2xl {
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.t-display-xl {
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.t-display-lg {
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.t-display-md {
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.t-display-sm {
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.t-body-lg {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.t-body-md {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.t-body-sm {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.t-label-lg {
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+.t-label-md {
+  font-family: var(--font-grotesk);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.t-label-sm {
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.t-label-caps {
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-mono-lg {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.t-mono-md {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.t-mono-sm {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.t-mono-caps {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.t-mono-metric {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: 0;
+}

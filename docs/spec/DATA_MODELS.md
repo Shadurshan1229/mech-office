@@ -1,0 +1,128 @@
+# MECH Office - Data Models
+
+Last updated: 2026-12-14
+
+No database and no backend. Everything lives on the local disk:
+- Settings + recent files: `tauri-plugin-store` JSON in the app data dir
+- Signatures: PNG files + an index in the app data dir
+- Render cache: OS temp dir, safe to delete at any time
+
+App data dir: `%APPDATA%\MECH Office\` on Windows, `~/Library/Application Support/MECH Office/` on macOS. Always resolve it through Tauri's path API, never hardcode it.
+
+---
+
+## Settings
+
+**Purpose:** user preferences. Stored in `settings.json`.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| theme | `'light' \| 'dark' \| 'system'` | yes | Default `system` |
+| density | `'comfortable' \| 'compact'` | yes | Default `comfortable` |
+| saveLocation | `'next-to-original' \| 'ask' \| string` | yes | A string is a fixed folder path |
+| nameSuffix | string | yes | Default `' - {tool}'` -> `Q4 pack - compressed.pdf` |
+| reopenLastFiles | boolean | yes | Default `true` |
+| compressPreset | `'light' \| 'balanced' \| 'strong'` | yes | Default `balanced` |
+| recentLimit | number | yes | Default `20` |
+
+Validate with Zod on load. On invalid or missing file, fall back to defaults and rewrite.
+
+---
+
+## RecentFile
+
+**Purpose:** launcher "Recent" list. Stored in `settings.json` under `recent`.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| path | string | yes | Absolute path. Unique key |
+| name | string | yes | File name for display |
+| sizeBytes | number | yes | |
+| pageCount | number | yes | |
+| openedAt | string (ISO) | yes | |
+
+If a file no longer exists, show it greyed with "Missing" and allow remove. Never delete anything on disk.
+
+---
+
+## Signature
+
+**Purpose:** saved signatures. PNG at `signatures/{id}.png`, index in `signatures/index.json`.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| id | string (uuid) | yes | |
+| name | string | yes | e.g. "Ajai - full" |
+| kind | `'drawn' \| 'typed' \| 'imported'` | yes | |
+| widthPx / heightPx | number | yes | Drawn signatures export at 1200 x 400, transparent |
+| createdAt | string (ISO) | yes | |
+
+Signatures never leave the app data dir except when stamped into a user's PDF.
+
+---
+
+## OpenDocument (in memory only)
+
+**Purpose:** a PDF open in a tab. Lives in the Zustand `documents` store.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| docId | string | yes | Rust-side handle |
+| path | string | yes | |
+| name | string | yes | |
+| sizeBytes | number | yes | |
+| pageCount | number | yes | |
+| pages | PageRef[] | yes | Current order, after reorder / rotate / delete in the UI |
+| dirty | boolean | yes | True if the page plan differs from the file on disk |
+
+### PageRef
+
+| Field | Type | Notes |
+|---|---|---|
+| sourceDocId | string | Lets merge boards mix pages from several files (tag A, B...) |
+| sourceIndex | number | 0-based page index in the source file |
+| rotation | `0 \| 90 \| 180 \| 270` | |
+| selected | boolean | UI only |
+
+Organize / merge / split work on a page plan (`PageRef[]`) in the UI. Rust only writes the output when the user presses the action button.
+
+---
+
+## Job
+
+**Purpose:** one running or finished tool operation.
+
+| Field | Type | Notes |
+|---|---|---|
+| jobId | string | |
+| tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize'` | |
+| status | `'queued' \| 'running' \| 'done' \| 'failed' \| 'cancelled'` | |
+| progress | number 0-1 | From Rust progress events |
+| inputPaths | string[] | |
+| outputPaths | string[] | Filled on `done` |
+| inputBytes / outputBytes | number | Used by the done state ("-73%") |
+| durationMs | number | "Done in 2.4 s" |
+| error | string \| null | Human readable, shown in the inspector |
+
+---
+
+## Rust <-> UI command contracts
+
+All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. EngineError is serialised as `{ code, message }`.
+
+| Command | Input | Output |
+|---|---|---|
+| `open_pdf` | `{ path }` | `{ docId, pageCount, sizeBytes, encrypted }` |
+| `render_page` | `{ docId, index, scale }` | `{ pngPath, widthPx, heightPx }` (cached file, loaded via asset protocol) |
+| `render_thumbs` | `{ docId, width }` | emits `thumb-ready { index, pngPath }` events |
+| `close_pdf` | `{ docId }` | `()` |
+| `write_page_plan` | `{ pages: PageRef[], outPath }` | `{ outPath, sizeBytes }` (merge, organize, extract pages) |
+| `split_pdf` | `{ docId, ranges: [start,end][], outDir, nameTemplate }` | `{ outPaths }` |
+| `estimate_compress` | `{ docId, preset, options }` | `{ estBytes, imageCount }` |
+| `compress_pdf` | `{ docId, preset, options, outPath }` | `Job` |
+| `list_images` | `{ docId, minPx, skipDuplicates }` | `{ images: [{ id, page, widthPx, heightPx, format, bytes, previewPath }] }` |
+| `export_images` | `{ docId, ids, format, outDir, nameTemplate }` | `{ outPaths }` |
+| `images_to_pdf` | `{ paths, pageSize, outPath }` | `{ outPath }` |
+| `stamp_image` | `{ docId, pngPath, page, rect, flatten, outPath }` | `{ outPath }` |
+
+Progress: long commands emit `job-progress { jobId, progress, label }`.
