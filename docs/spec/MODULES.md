@@ -29,8 +29,8 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 
 | Module | Status | Phase | Depends On | Notes |
 |---|---|---|---|---|
-| Engine spike | IN PROGRESS | 2 | - | Prove PDFium loads on both OSes, render a page to PNG, read page count |
-| Render | IN PROGRESS | 2 | Engine spike | Page bitmaps + thumbnails, cached in temp dir |
+| Engine spike | COMPLETE | 2 | - | Prove PDFium loads on both OSes, render a page to PNG, read page count |
+| Render | COMPLETE | 2 | Engine spike | Page bitmaps + thumbnails, cached in temp dir |
 | Structure ops | PLANNED | 3 | Engine spike | Merge, split, reorder, rotate, delete, extract pages |
 | Compress | PLANNED | 4 | Structure ops | Image downsample + re-encode, strip metadata, drop unused objects |
 | Images | PLANNED | 5 | Render | Extract embedded images, images to PDF, PDF to images |
@@ -40,7 +40,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 
 | Module | Status | Phase | Depends On | Notes |
 |---|---|---|---|---|
-| Viewer workspace | IN PROGRESS | 2 | Render | Tool rail, thumbnails, canvas, inspector, zoom, page nav |
+| Viewer workspace | COMPLETE | 2 | Render | Tool rail, thumbnails, canvas, inspector, zoom, page nav |
 | Merge & Organize | PLANNED | 3 | Structure ops | Page board, multi-select, floating selection bar, file order list |
 | Split | PLANNED | 3 | Structure ops | Ranges / Every N / Each page, cut markers |
 | Compress | PLANNED | 4 | Compress | Presets Light / Balanced / Strong, estimate, done state |

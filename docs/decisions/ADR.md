@@ -33,7 +33,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-003 - PDF engine split
 
 **Date:** 2026-12-14
-**Status:** Render part accepted on Windows 11, macOS check pending. Write library still proposed (Phase 3 spike)
+**Status:** Render part accepted (Windows 11 + macOS). Write library still proposed (Phase 3 spike)
 
 **Context:** No single permissive-licence Rust crate does rendering, structure editing and compression well.
 
@@ -47,9 +47,9 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Binaries come from bblanchon/pdfium-binaries (community build). `npm run setup:pdfium` fetches them once per machine and checks a pinned SHA-256. They are not committed. PDFium and dependency licences are bundled with the app
 - PDFium is not thread safe, so one engine thread owns it. Visible pages are queued ahead of thumbnails
 - Windows 11: loads and renders. 50-page text fixture: open 17 ms, first page 142 ms, all 50 thumbnails 247 ms
-- macOS: not run yet
+- macOS (Apple silicon): loads and renders, viewer checked by hand by Ajai. No timings recorded
 
-**Consequences:** PDFium must load on both OSes before Phase 2 is complete.
+**Consequences:** Run `npm run setup:pdfium` once per machine before the first build, otherwise the build stops on a missing resource path.
 
 ---
 
