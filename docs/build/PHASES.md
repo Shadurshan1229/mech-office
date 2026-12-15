@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 2 complete (Windows 11 + macOS, 2026-12-15). Phase 3 built, checked on Windows 11; macOS, Acrobat and Preview checks pending
+Current phase: Phase 3 complete (Windows 11 + macOS, 2026-12-15). Phase 4 not started
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 

@@ -33,7 +33,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-003 - PDF engine split
 
 **Date:** 2026-12-14
-**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11), macOS check pending. Compression still proposed (Phase 4)
+**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11 + macOS). Compression still proposed (Phase 4)
 
 **Context:** No single permissive-licence Rust crate does rendering, structure editing and compression well.
 
@@ -57,6 +57,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Every output is reopened in PDFium and its page count and page sizes are compared with the plan before it gets its final name. If that fails, it is retried once from PDFium's own repaired copy of the source
 - Files whose author forbids rearranging pages are refused
 - Windows 11, 16 real files (247 pages, from Adobe, Epic, Autodesk, Microsoft, Chrome and Edge): pages reversed, rewritten and rendered identically. 8.5 MB file: 31 ms. Repeat with `MECH_PDF_DIR=<folder> cargo test real_files -- --ignored --nocapture`
+- macOS: merge and split checked by hand by Ajai. Results open in Acrobat and Preview
 
 **Consequences:** Run `npm run setup:pdfium` once per machine before the first build, otherwise the build stops on a missing resource path.
 
