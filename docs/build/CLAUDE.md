@@ -30,7 +30,7 @@ Rust crates:     pdfium-render, lopdf, image, serde, serde_json, thiserror, toki
 PDF engine:      PDFium dynamic library bundled as a Tauri resource (per OS)
 Unit tests:      cargo test (engine), Vitest (TS logic)
 Targets:         Windows 11 (WebView2), macOS latest (WKWebView)
-Repo:            TBD
+Repo:            https://github.com/Shadurshan1229/mech-office (private)
 ```
 
 Not used, on purpose: Supabase, TanStack Query, React Router (single window, screen state in Zustand), any HTTP client, Google Fonts CDN, Ghostscript, MuPDF.
@@ -107,7 +107,7 @@ No `.env` files. This app has no secrets.
 
 ### Cross-platform (ADR-009)
 - Windows: custom title bar, `decorations: false`, drag region on the title bar
-- macOS: `titleBarStyle: "Overlay"`, native traffic lights, 76 px left inset in the title bar
+- macOS: `titleBarStyle: "Overlay"`, native traffic lights. App icon and title are centred in the title bar (differs from Figma, decided after testing on macOS); at least 76 px stays clear on the left
 - Platform branches live in one place each (`src/shell/platform.ts`, `#[cfg]` in Rust)
 - Use Tauri path APIs for app data and temp dirs; never hardcode paths
 - Shortcuts: Ctrl on Windows, Cmd on macOS
