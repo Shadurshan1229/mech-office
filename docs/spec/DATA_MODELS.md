@@ -118,13 +118,15 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `close_pdf` | `{ docId }` | `()` |
 | `files_exist` | `{ paths }` | `bool[]` (marks missing recent files) |
 | `cancel_job` | `{ jobId }` | `()` |
-| `write_page_plan` | `{ pages: PageRef[], outPath }` | `{ outPath, sizeBytes }` (merge, organize, extract pages) |
-| `split_pdf` | `{ docId, ranges: [start,end][], outDir, nameTemplate }` | `{ outPaths }` |
+| `write_page_plan` | `{ jobId, pages: PageRef[], outPath, options: { keepBookmarksAndLinks, bookmarkPerFile, normalizeA4, keepAttachments } }` | `JobResult` (merge, organize, extract pages) |
+| `split_pdf` | `{ jobId, docId, parts: { start, end, name }[], outDir, newFolder: string \| null, keepBookmarks }` | `JobResult`. Pages are 1-based and inclusive |
 | `estimate_compress` | `{ docId, preset, options }` | `{ estBytes, imageCount }` |
 | `compress_pdf` | `{ docId, preset, options, outPath }` | `Job` |
 | `list_images` | `{ docId, minPx, skipDuplicates }` | `{ images: [{ id, page, widthPx, heightPx, format, bytes, previewPath }] }` |
 | `export_images` | `{ docId, ids, format, outDir, nameTemplate }` | `{ outPaths }` |
 | `images_to_pdf` | `{ paths, pageSize, outPath }` | `{ outPath }` |
 | `stamp_image` | `{ docId, pngPath, page, rect, flatten, outPath }` | `{ outPath }` |
+
+`JobResult` = `{ jobId, outputPaths, durationMs }`. `outputPaths` can differ from the requested name when that was taken (ADR-004).
 
 Progress: long commands emit `job-progress { jobId, progress, label }`.

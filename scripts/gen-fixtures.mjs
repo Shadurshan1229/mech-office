@@ -72,7 +72,11 @@ function pdf(pages, { password } = {}) {
     ]);
   });
   if (encrypt) objs.push(encrypt);
+  return assemble(objs, id, Boolean(encrypt));
+}
 
+/** Writes numbered objects, the xref table and the trailer. Object 1 is the catalog. */
+function assemble(objs, id, encrypt) {
   const parts = [Buffer.from("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", "latin1")];
   const offsets = [0];
   let pos = parts[0].length;
@@ -98,6 +102,51 @@ function pdf(pages, { password } = {}) {
   return Buffer.concat(parts);
 }
 
+/**
+ * Four pages with everything a merge can break: attributes inherited from a nested page tree,
+ * bookmarks, named and direct link targets, a web link, form fields and an attachment.
+ */
+function forms() {
+  const stream = (dict, body) => `<< ${dict} /Length ${body.length} >>\nstream\n${body}\nendstream`;
+  const objs = [];
+  objs[1] =
+    "<< /Type /Catalog /Pages 2 0 R /Outlines 20 0 R /Lang (en) " +
+    "/Names << /Dests << /Names [(three) [8 0 R /XYZ 0 800 0]] >> /EmbeddedFiles << /Names [(note.txt) 60 0 R] >> >> " +
+    "/AcroForm << /Fields [40 0 R 43 0 R] /DR << /Font << /Helv 3 0 R >> >> /DA (/Helv 12 Tf 0 g) >> >>";
+  objs[2] =
+    "<< /Type /Pages /Count 4 /Kids [4 0 R 5 0 R] /MediaBox [0 0 595 842] " +
+    "/Resources << /Font << /F1 3 0 R >> >> >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objs[4] = "<< /Type /Pages /Parent 2 0 R /Count 2 /Kids [6 0 R 7 0 R] /Rotate 90 >>";
+  objs[5] = "<< /Type /Pages /Parent 2 0 R /Count 2 /Kids [8 0 R 9 0 R] >>";
+  const annots = ["50 0 R 51 0 R", "40 0 R", "52 0 R 44 0 R", "45 0 R"];
+  for (let i = 0; i < 4; i++) {
+    objs[6 + i] =
+      `<< /Type /Page /Parent ${i < 2 ? 4 : 5} 0 R /Contents ${10 + i} 0 R /Annots [${annots[i]}] >>`;
+    objs[10 + i] = stream("", `BT /F1 28 Tf 56 762 Td (Page ${i + 1}) Tj ET 1 0.36 0.14 rg 56 48 ${60 * (i + 1)} 8 re f`);
+  }
+  objs[20] = "<< /Type /Outlines /First 21 0 R /Last 23 0 R /Count 3 >>";
+  objs[21] = "<< /Title (One) /Parent 20 0 R /Next 23 0 R /First 22 0 R /Last 22 0 R /Count 1 /Dest [6 0 R /Fit] >>";
+  objs[22] = "<< /Title (Three) /Parent 21 0 R /Dest (three) >>";
+  objs[23] = "<< /Title (Four) /Parent 20 0 R /Prev 21 0 R /A << /S /GoTo /D [9 0 R /Fit] >> >>";
+  const field = (rect) => `/Type /Annot /Subtype /Widget /F 4 /Rect [${rect}] /MK << /BC [0] >>`;
+  objs[40] = `<< ${field("56 600 256 624")} /FT /Tx /T (name) /V (Sample) /P 7 0 R >>`;
+  objs[43] = "<< /FT /Tx /T (total) /V (42) /Kids [44 0 R 45 0 R] >>";
+  objs[44] = `<< ${field("56 500 156 524")} /Parent 43 0 R /P 8 0 R >>`;
+  objs[45] = `<< ${field("56 500 156 524")} /Parent 43 0 R /P 9 0 R >>`;
+  const link = (rect, target) => `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${rect}] ${target} >>`;
+  objs[50] = link("56 700 156 720", "/Dest [9 0 R /Fit]");
+  objs[51] = link("56 660 156 680", "/A << /S /URI /URI (https://example.com/) >>");
+  objs[52] = link("56 700 156 720", "/Dest (three)");
+  objs[60] = "<< /Type /Filespec /F (note.txt) /UF (note.txt) /EF << /F 61 0 R >> >>";
+  objs[61] = stream("/Type /EmbeddedFile", "fixture attachment");
+  return assemble(
+    Array.from(objs, (o) => o ?? "null"),
+    md5(Buffer.from("mech-office-forms")),
+    false,
+  );
+}
+
 const A4 = { w: 595, h: 842 };
 const many = (n) => Array.from({ length: n }, () => A4);
 const write = (name, bytes) => {
@@ -108,6 +157,7 @@ const write = (name, bytes) => {
 write("text-12p.pdf", pdf(many(12)));
 write("text-50p.pdf", pdf(many(50)));
 write("mixed-sizes.pdf", pdf([A4, { w: 842, h: 595 }, { ...A4, rotate: 90 }, { w: 300, h: 300 }]));
+write("forms.pdf", forms());
 write("encrypted.pdf", pdf(many(1), { password: "fixture" }));
 // Damaged beyond repair: valid header, then the file is cut off.
 write("broken-xref.pdf", Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R\n"));

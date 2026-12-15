@@ -47,15 +47,17 @@ pub fn run() {
             commands::render_thumbs,
             commands::close_pdf,
             commands::files_exist,
+            commands::write_page_plan,
+            commands::split_pdf,
             commands::cancel_job,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
-            if let RunEvent::Exit = event {
-                if let Ok(engine) = &app.state::<EngineState>().0 {
-                    engine.cache().clear();
-                }
+            if let RunEvent::Exit = event
+                && let Ok(engine) = &app.state::<EngineState>().0
+            {
+                engine.cache().clear();
             }
         });
 }

@@ -119,3 +119,244 @@ fn fifty_pages_show_the_first_page_within_a_second() {
         e.close(&pdf.doc_id).await.unwrap();
     });
 }
+
+const KEEP: write::WriteOptions = write::WriteOptions {
+    keep_bookmarks_and_links: true,
+    bookmark_per_file: true,
+    normalize_a4: false,
+    keep_attachments: false,
+};
+
+fn no_progress(_: f32, _: &str) -> Result<(), EngineError> {
+    Ok(())
+}
+
+fn out_dir() -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("mech-office-out-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn plan(list: &[(&OpenedPdf, u32, i32)]) -> Vec<write::PageRef> {
+    list.iter()
+        .map(|(pdf, source_index, rotation)| write::PageRef {
+            source_doc_id: pdf.doc_id.clone(),
+            source_index: *source_index,
+            rotation: *rotation,
+        })
+        .collect()
+}
+
+/// Mean difference per channel at a quarter of the size. Rotated text is smoothed differently,
+/// which averages out when scaled down.
+fn difference(a: &image::RgbImage, b: &image::RgbImage) -> f64 {
+    let small = |i: &image::RgbImage| image::imageops::thumbnail(i, i.width() / 4, i.height() / 4);
+    let (a, b) = (small(a), small(b));
+    let total: u64 = a
+        .iter()
+        .zip(b.iter())
+        .map(|(x, y)| u64::from(x.abs_diff(*y)))
+        .sum();
+    total as f64 / a.len() as f64
+}
+
+/// Merges three files in mixed order and compares every output page, as drawn by PDFium, with
+/// the page it came from.
+#[test]
+fn merged_pages_look_like_their_sources() {
+    let e = engine();
+    let dir = out_dir();
+    let open = |name: &str| block_on(e.open(fixture(name))).unwrap();
+    let (a, b, c) = (
+        open("text-12p.pdf"),
+        open("mixed-sizes.pdf"),
+        open("forms.pdf"),
+    );
+    let pages = plan(&[
+        (&c, 1, 0),
+        (&a, 11, 90),
+        (&b, 2, 180),
+        (&a, 0, 0),
+        (&b, 3, 270),
+        (&c, 0, 0),
+        (&a, 0, 0),
+    ]);
+    let before = std::fs::read(fixture("text-12p.pdf")).unwrap();
+    let target = dir.join("merged.pdf");
+    let out = e
+        .write_page_plan(&pages, &target, KEEP, &no_progress)
+        .unwrap();
+    assert_eq!(out, target);
+    let second = e
+        .write_page_plan(&pages, &target, KEEP, &no_progress)
+        .unwrap();
+    assert_eq!(second, dir.join("merged (2).pdf"), "never replaces a file");
+
+    let merged = block_on(e.open(out)).unwrap();
+    assert_eq!(merged.page_count as usize, pages.len());
+    for (i, p) in pages.iter().enumerate() {
+        let got = block_on(e.render_page(&merged.doc_id, i as u32, 1.0)).unwrap();
+        let want = block_on(e.render_page(&p.source_doc_id, p.source_index, 1.0)).unwrap();
+        let got = image::open(&got.path).unwrap().into_rgb8();
+        let want = image::open(&want.path).unwrap();
+        let want = match p.rotation {
+            90 => want.rotate90(),
+            180 => want.rotate180(),
+            270 => want.rotate270(),
+            _ => want,
+        }
+        .into_rgb8();
+        assert_eq!(got.dimensions(), want.dimensions(), "page {i}");
+        let same = difference(&got, &want);
+        let wrong = difference(&got, &image::imageops::rotate180(&want));
+        assert!(
+            same * 10.0 < wrong,
+            "page {i}: {same} from its source, {wrong} from the same page upside down"
+        );
+    }
+    assert_eq!(std::fs::read(fixture("text-12p.pdf")).unwrap(), before);
+
+    for id in [a.doc_id, b.doc_id, c.doc_id, merged.doc_id] {
+        block_on(e.close(&id)).unwrap();
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn split_writes_each_part_and_cleans_up_when_cancelled() {
+    let e = engine();
+    let dir = out_dir();
+    let pdf = block_on(e.open(fixture("text-12p.pdf"))).unwrap();
+    let part = |start, end, name: &str| write::SplitPart {
+        start,
+        end,
+        name: name.into(),
+    };
+    let parts = [part(1, 4, "a"), part(5, 9, "a"), part(12, 12, "b.pdf")];
+    let paths = e
+        .split_pdf(&pdf.doc_id, &parts, &dir, Some("parts"), true, &no_progress)
+        .unwrap();
+    let names: Vec<_> = paths
+        .iter()
+        .map(|p| p.strip_prefix(&dir).unwrap().to_owned())
+        .collect();
+    let folder = Path::new("parts");
+    assert_eq!(
+        names,
+        [
+            folder.join("a.pdf"),
+            folder.join("a (2).pdf"),
+            folder.join("b.pdf")
+        ]
+    );
+    for (path, count) in paths.iter().zip([4, 5, 1]) {
+        let out = block_on(e.open(path.clone())).unwrap();
+        assert_eq!(out.page_count, count);
+        block_on(e.close(&out.doc_id)).unwrap();
+    }
+
+    let cancel_late = |done: f32, _: &str| {
+        if done > 0.5 {
+            Err(EngineError::Cancelled)
+        } else {
+            Ok(())
+        }
+    };
+    let stopped = e.split_pdf(&pdf.doc_id, &parts, &dir, Some("parts"), true, &cancel_late);
+    assert_eq!(stopped.unwrap_err().code(), "cancelled");
+    let bad = e.split_pdf(
+        &pdf.doc_id,
+        &[part(1, 2, "x"), part(12, 13, "y")],
+        &dir,
+        None,
+        true,
+        &no_progress,
+    );
+    assert_eq!(bad.unwrap_err().code(), "page_out_of_range");
+    let left: Vec<_> = std::fs::read_dir(&dir).unwrap().collect();
+    assert_eq!(left.len(), 1, "only the first result is left");
+    block_on(e.close(&pdf.doc_id)).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn refuses_a_source_that_changed_or_vanished() {
+    let e = engine();
+    let dir = out_dir();
+    let path = dir.join("doc.pdf");
+    std::fs::copy(fixture("mixed-sizes.pdf"), &path).unwrap();
+    let pdf = block_on(e.open(path.clone())).unwrap();
+    let pages = plan(&[(&pdf, 0, 0)]);
+    let save = |to: &Path| {
+        e.write_page_plan(&pages, to, KEEP, &no_progress)
+            .unwrap_err()
+            .code()
+    };
+    assert_eq!(save(&dir.join("gone/out.pdf")), "folder_missing");
+    // PDFium may keep the file open, so only append to it.
+    let mut bytes = std::fs::read(&path).unwrap();
+    bytes.push(b'\n');
+    if std::fs::write(&path, bytes).is_ok() {
+        assert_eq!(save(&dir.join("out.pdf")), "source_changed");
+    }
+    block_on(e.close(&pdf.doc_id)).unwrap();
+    assert_eq!(save(&dir.join("out.pdf")), "document_closed");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Opt-in check against real files. Merges each file with its pages reversed, then compares
+/// every page. `MECH_PDF_DIR=<folder> cargo test real_files -- --ignored --nocapture`
+#[test]
+#[ignore = "needs a folder of PDFs in MECH_PDF_DIR"]
+fn real_files_survive_a_rewrite() {
+    let e = engine();
+    let dir = out_dir();
+    let folder = std::env::var("MECH_PDF_DIR").expect("MECH_PDF_DIR is set");
+    let mut failures = Vec::new();
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        let size = std::fs::metadata(&path).unwrap().len();
+        let pdf = match block_on(e.open(path)) {
+            Ok(pdf) => pdf,
+            Err(err) => {
+                println!("{name}: not opened ({})", err.code());
+                continue;
+            }
+        };
+        let order: Vec<_> = (0..pdf.page_count).rev().map(|i| (&pdf, i, 0)).collect();
+        let start = Instant::now();
+        let written = e.write_page_plan(&plan(&order), &dir.join(&name), KEEP, &no_progress);
+        let took = start.elapsed();
+        let out = match written {
+            Ok(out) => out,
+            Err(err) => {
+                println!("{name}: refused, {err}");
+                if err.code() != "restricted" {
+                    failures.push(name);
+                }
+                continue;
+            }
+        };
+        let out_size = std::fs::metadata(&out).unwrap().len();
+        let copy = block_on(e.open(out)).unwrap();
+        let mut worst = 0.0f64;
+        for (i, (_, source, _)) in order.iter().enumerate().take(60) {
+            let got = block_on(e.render_page(&copy.doc_id, i as u32, 1.0)).unwrap();
+            let want = block_on(e.render_page(&pdf.doc_id, *source, 1.0)).unwrap();
+            let load = |p: &Path| image::open(p).unwrap().into_rgb8();
+            worst = worst.max(difference(&load(&got.path), &load(&want.path)));
+        }
+        println!(
+            "{name}: {} pages, {size} -> {out_size} bytes, {took:?}, worst difference {worst:.3}",
+            pdf.page_count
+        );
+        if worst > 0.05 {
+            failures.push(name);
+        }
+        block_on(e.close(&copy.doc_id)).unwrap();
+        block_on(e.close(&pdf.doc_id)).unwrap();
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+    assert!(failures.is_empty(), "failed: {failures:?}");
+}

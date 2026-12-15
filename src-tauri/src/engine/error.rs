@@ -23,6 +23,24 @@ pub enum EngineError {
     Render(String),
     #[error("A temporary file could not be written: {0}")]
     Cache(String),
+    #[error("There are no pages to save.")]
+    EmptyPlan,
+    #[error("{0} is protected against changes by its author.")]
+    Restricted(String),
+    #[error("{0} changed on disk after it was opened. Close its tab and open it again.")]
+    SourceChanged(String),
+    #[error("The folder to save in does not exist any more.")]
+    FolderMissing,
+    #[error("MECH Office cannot save in this folder. Choose another one.")]
+    FolderReadOnly,
+    #[error("The disk is full.")]
+    DiskFull,
+    #[error("The new file could not be written: {0}")]
+    Write(String),
+    #[error(
+        "The new file did not pass the final check, so nothing was saved. Your originals are unchanged."
+    )]
+    CheckFailed,
     #[error("Cancelled.")]
     Cancelled,
 }
@@ -39,6 +57,14 @@ impl EngineError {
             Self::PageOutOfRange(_) => "page_out_of_range",
             Self::Render(_) => "render_failed",
             Self::Cache(_) => "cache_failed",
+            Self::EmptyPlan => "empty_plan",
+            Self::Restricted(_) => "restricted",
+            Self::SourceChanged(_) => "source_changed",
+            Self::FolderMissing => "folder_missing",
+            Self::FolderReadOnly => "folder_read_only",
+            Self::DiskFull => "disk_full",
+            Self::Write(_) => "write_failed",
+            Self::CheckFailed => "check_failed",
             Self::Cancelled => "cancelled",
         }
     }

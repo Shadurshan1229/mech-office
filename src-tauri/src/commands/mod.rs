@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
+use crate::engine::write::{PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
-use crate::jobs::JobRunner;
+use crate::jobs::{JobProgress, JobResult, JobRunner, PROGRESS_EVENT};
 
 /// The engine, or why it could not start. A missing PDFium library must not stop the app
 /// from opening; the reason is shown when the user opens a file.
@@ -108,6 +109,62 @@ pub async fn files_exist(paths: Vec<PathBuf>) -> Vec<bool> {
     tauri::async_runtime::spawn_blocking(move || paths.iter().map(|p| Path::is_file(p)).collect())
         .await
         .unwrap_or_else(|_| vec![true; count])
+}
+
+fn progress_events(app: AppHandle) -> impl Fn(JobProgress) + Send + Sync + 'static {
+    move |progress| {
+        let _ = app.emit(PROGRESS_EVENT, progress);
+    }
+}
+
+/// Merge, organize and extract pages: writes `pages` as one new PDF.
+#[tauri::command]
+pub async fn write_page_plan(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    pages: Vec<PageRef>,
+    out_path: PathBuf,
+    options: WriteOptions,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine
+            .write_page_plan(&pages, &out_path, options, &progress)
+            .map(|path| vec![path])
+    })
+    .await
+}
+
+/// Writes one PDF per part into `out_dir`, or into a new folder inside it.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)] // Three are injected by Tauri.
+pub async fn split_pdf(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    doc_id: String,
+    parts: Vec<SplitPart>,
+    out_dir: PathBuf,
+    new_folder: Option<String>,
+    keep_bookmarks: bool,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine.split_pdf(
+            &doc_id,
+            &parts,
+            &out_dir,
+            new_folder.as_deref(),
+            keep_bookmarks,
+            &progress,
+        )
+    })
+    .await
 }
 
 #[tauri::command]

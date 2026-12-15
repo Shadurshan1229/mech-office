@@ -31,7 +31,7 @@ The engine is where files can get damaged, so it gets automated tests. The UI is
 - `scan-4p.pdf` - large scanned images
 - `mixed-images.pdf` - JPG + PNG + duplicates + tiny icons
 - `encrypted.pdf` - password protected (must fail clearly, not crash)
-- `forms.pdf` - AcroForm fields
+- `forms.pdf` - AcroForm fields, bookmarks, links, an attachment, attributes inherited from a nested page tree
 - `broken-xref.pdf` - damaged file (must fail clearly)
 
 Keep fixtures small (under 5 MB total) and non-personal.

@@ -33,7 +33,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-003 - PDF engine split
 
 **Date:** 2026-12-14
-**Status:** Render part accepted (Windows 11 + macOS). Write library still proposed (Phase 3 spike)
+**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11), macOS check pending. Compression still proposed (Phase 4)
 
 **Context:** No single permissive-licence Rust crate does rendering, structure editing and compression well.
 
@@ -48,6 +48,15 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - PDFium is not thread safe, so one engine thread owns it. Visible pages are queued ahead of thumbnails
 - Windows 11: loads and renders. 50-page text fixture: open 17 ms, first page 142 ms, all 50 thumbnails 247 ms
 - macOS (Apple silicon): loads and renders, viewer checked by hand by Ajai. No timings recorded
+
+**Phase 3 spike result (2026-12-15): lopdf, no qpdf**
+- `lopdf` 0.48 (MIT), without its date features. No second binary to bundle or sign
+- A new document is built from the kept pages. Only objects those pages need are copied, so deleted pages are gone from the file, not hidden
+- Kept: inherited page attributes, bookmarks, links, form fields, layers, and (merge and organize) attachments. Links and bookmarks to pages that were left out are removed
+- Not kept: accessibility tags, page labels, document scripts, XFA forms, and signature values (a signature cannot stay valid in a changed file)
+- Every output is reopened in PDFium and its page count and page sizes are compared with the plan before it gets its final name. If that fails, it is retried once from PDFium's own repaired copy of the source
+- Files whose author forbids rearranging pages are refused
+- Windows 11, 16 real files (247 pages, from Adobe, Epic, Autodesk, Microsoft, Chrome and Edge): pages reversed, rewritten and rendered identically. 8.5 MB file: 31 ms. Repeat with `MECH_PDF_DIR=<folder> cargo test real_files -- --ignored --nocapture`
 
 **Consequences:** Run `npm run setup:pdfium` once per machine before the first build, otherwise the build stops on a missing resource path.
 

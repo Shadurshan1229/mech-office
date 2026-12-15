@@ -6,11 +6,15 @@
 
 pub mod cache;
 pub mod error;
+mod output;
 mod render;
+mod structure;
+pub mod write;
 
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
+use std::time::SystemTime;
 
 use pdfium_render::prelude::*;
 use serde::Serialize;
@@ -37,12 +41,30 @@ type SharedQueue = Arc<(Mutex<Queue>, Condvar)>;
 
 struct State {
     pdfium: &'static Pdfium,
-    docs: HashMap<String, PdfDocument<'static>>,
+    docs: HashMap<String, OpenDoc>,
+}
+
+struct OpenDoc {
+    pdf: PdfDocument<'static>,
+    file: SourceFile,
+}
+
+/// What the engine remembers about the file behind an open document.
+#[derive(Clone, Debug)]
+struct SourceFile {
+    path: PathBuf,
+    size_bytes: u64,
+    modified: Option<SystemTime>,
+    /// The author allows pages to be rearranged. Always true for files without protection.
+    can_assemble: bool,
 }
 
 impl State {
     fn doc(&self, id: &str) -> Result<&PdfDocument<'static>, EngineError> {
-        self.docs.get(id).ok_or(EngineError::DocumentClosed)
+        self.docs
+            .get(id)
+            .map(|d| &d.pdf)
+            .ok_or(EngineError::DocumentClosed)
     }
 }
 
@@ -106,7 +128,8 @@ impl Engine {
         &self.cache
     }
 
-    async fn call<T, F>(&self, priority: Priority, f: F) -> Result<T, EngineError>
+    /// Queues `f` for the engine thread.
+    fn submit<T, F>(&self, priority: Priority, f: F) -> oneshot::Receiver<Result<T, EngineError>>
     where
         T: Send + 'static,
         F: FnOnce(&mut State) -> Result<T, EngineError> + Send + 'static,
@@ -127,7 +150,27 @@ impl Engine {
             }
             ready.notify_one();
         }
-        rx.await
+        rx
+    }
+
+    async fn call<T, F>(&self, priority: Priority, f: F) -> Result<T, EngineError>
+    where
+        T: Send + 'static,
+        F: FnOnce(&mut State) -> Result<T, EngineError> + Send + 'static,
+    {
+        self.submit(priority, f)
+            .await
+            .map_err(|_| EngineError::EngineUnavailable("the engine stopped".into()))?
+    }
+
+    /// Like `call`, for worker threads. Must not be used on an async thread.
+    fn call_blocking<T, F>(&self, f: F) -> Result<T, EngineError>
+    where
+        T: Send + 'static,
+        F: FnOnce(&mut State) -> Result<T, EngineError> + Send + 'static,
+    {
+        self.submit(Priority::Urgent, f)
+            .blocking_recv()
             .map_err(|_| EngineError::EngineUnavailable("the engine stopped".into()))?
     }
 
@@ -152,7 +195,17 @@ impl Engine {
             );
             let doc_id = uuid::Uuid::new_v4().to_string();
             cache.add_doc(&doc_id)?;
-            state.docs.insert(doc_id.clone(), doc);
+            let can_assemble =
+                !encrypted || doc.permissions().can_assemble_document().unwrap_or(false);
+            let file = SourceFile {
+                path,
+                size_bytes: meta.len(),
+                modified: meta.modified().ok(),
+                can_assemble,
+            };
+            state
+                .docs
+                .insert(doc_id.clone(), OpenDoc { pdf: doc, file });
             Ok(OpenedPdf {
                 doc_id,
                 page_count: page_sizes.len() as u32,

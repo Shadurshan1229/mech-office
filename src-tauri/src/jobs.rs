@@ -1,5 +1,4 @@
 //! Job runner: runs a long tool operation off the UI thread and reports progress.
-//! Phase 2 ships the skeleton. Merge, split and compress start using it from Phase 3.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -11,7 +10,6 @@ use serde::Serialize;
 
 use crate::engine::error::EngineError;
 
-#[allow(dead_code)] // First used by the Phase 3 tools.
 pub const PROGRESS_EVENT: &str = "job-progress";
 
 #[derive(Clone, Serialize)]
@@ -66,7 +64,6 @@ impl JobRunner {
 
     /// Runs `work` on a blocking thread. `job_id` comes from the UI, so it can show and cancel
     /// the job before the first progress event arrives.
-    #[allow(dead_code)] // First used by the Phase 3 tools.
     pub async fn run<F>(
         &self,
         job_id: String,
