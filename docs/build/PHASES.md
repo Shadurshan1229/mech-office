@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-14
-Current phase: Phase 1
+Current phase: Phase 1 complete (Windows 11 + macOS, 2026-12-15). Phase 2 not started
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -12,17 +12,17 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Goal:** The app opens on both machines with the MECH shell and a static launcher. No PDF code.
 
 **Tasks:**
-- [ ] `npm create tauri-app@latest` -> React + TypeScript + Vite, Tauri 2
-- [ ] Install UI deps from CLAUDE.md stack list
-- [ ] Folder structure per CLAUDE.md
-- [ ] Copy `design-system/tokens.css` to `src/styles/tokens.css`, wire Tailwind v4 theme to the CSS variables
-- [ ] Bundle fonts locally in `src/assets/fonts/` (Space Grotesk, Poppins, JetBrains Mono). No Google Fonts CDN
-- [ ] Theme switch: `data-theme` on `<html>`, follows OS when set to System
-- [ ] Window chrome: Windows = `decorations: false` + custom title bar (min / max / close, drag region). macOS = `titleBarStyle: "Overlay"` + native traffic lights, 76 px left inset
-- [ ] Title bar shows file name + `LOCAL · OFFLINE` chip; status bar component
-- [ ] Static Launcher screen matching Figma "PDF / Launcher - Desktop" (tiles not wired yet)
-- [ ] Settings store via `tauri-plugin-store` with Zod-validated defaults
-- [ ] Tauri CSP locked to self only, no `http`/`https` in capabilities (ADR-002)
+- [x] `npm create tauri-app@latest` -> React + TypeScript + Vite, Tauri 2
+- [x] Install UI deps from CLAUDE.md stack list
+- [x] Folder structure per CLAUDE.md
+- [x] Copy `design-system/tokens.css` to `src/styles/tokens.css`, wire Tailwind v4 theme to the CSS variables
+- [x] Bundle fonts locally via `@fontsource` packages (Space Grotesk, Poppins, JetBrains Mono). No Google Fonts CDN
+- [x] Theme switch: `data-theme` on `<html>`, follows OS when set to System
+- [x] Window chrome: Windows = `decorations: false` + custom title bar (min / max / close, drag region). macOS = `titleBarStyle: "Overlay"` + native traffic lights, centred icon and title
+- [x] Title bar shows file name + `LOCAL · OFFLINE` chip; status bar component
+- [x] Static Launcher screen matching Figma "PDF / Launcher - Desktop" (tiles not wired yet)
+- [x] Settings store via `tauri-plugin-store` with Zod-validated defaults
+- [x] Tauri CSP locked to self only, no `http`/`https` in capabilities (ADR-002)
 
 **Completion criteria:** `npm run tauri dev` opens the launcher on Windows 11 and macOS. Light and dark both match Figma. Window drag, minimise, maximise and close work. No console errors.
 
