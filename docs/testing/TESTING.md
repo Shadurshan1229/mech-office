@@ -34,6 +34,7 @@ The engine is where files can get damaged, so it gets automated tests. The UI is
 - `encrypted.pdf` - password protected (must fail clearly, not crash)
 - `forms.pdf` - AcroForm fields, bookmarks, links, an attachment, attributes inherited from a nested page tree
 - `broken-xref.pdf` - damaged file (must fail clearly)
+- `book.xlsx` - number, percent and date formats, bold, a hidden sheet, a sheet that does not start at A1
 
 Keep fixtures small (under 5 MB total) and non-personal.
 

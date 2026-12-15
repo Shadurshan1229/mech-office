@@ -23,6 +23,7 @@ App data dir: `%APPDATA%\MECH Office\` on Windows, `~/Library/Application Suppor
 | nameSuffix | string | yes | Default `' - {tool}'` -> `Q4 pack - compressed.pdf` |
 | reopenLastFiles | boolean | yes | Default `true` |
 | compressPreset | `'light' \| 'balanced' \| 'strong'` | yes | Default `balanced` |
+| openFilesIn | `'preview' \| 'office'` | yes | Default `preview`. For PDFs and images from Explorer or Finder. Also read by Rust (ADR-014) |
 | checkForUpdates | boolean | yes | Default `true` (ADR-012) |
 | recentLimit | number | yes | Default `20` |
 

@@ -26,7 +26,7 @@ Icons:           lucide-react (strokeWidth 1.5)
 Animation:       Framer Motion (opacity and position only, 80-300 ms)
 Fonts:           Space Grotesk, Poppins, JetBrains Mono - bundled locally via @fontsource packages
 Tauri plugins:   dialog, fs, store, opener (reveal in folder), os, single-instance, updater
-Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, serde, serde_json, thiserror, tokio, uuid
+Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, calamine, csv, encoding_rs, serde, serde_json, thiserror, tokio, uuid
 PDF engine:      PDFium dynamic library bundled as a Tauri resource (per OS)
 Unit tests:      cargo test (engine), Vitest (TS logic)
 Targets:         Windows 11 (WebView2), macOS latest (WKWebView)
@@ -138,6 +138,7 @@ src/
         sign/
       done/               - shared result panel
     settings/
+    preview/              - MECH Office Preview: own window and entry (preview.html), ADR-014
   components/             - MECH primitives: Button, Checkbox, Radio, Segmented, Field, Badge, IconBox
   store/                  - Zustand: settings, documents, jobs, ui
   lib/                    - engine.ts (typed invoke wrappers), format.ts (bytes, dates)

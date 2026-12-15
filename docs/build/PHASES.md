@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phases 9 and 10 built and tested on Windows 11 (2026-12-16). Repo is public. Waiting for the macOS check and the first release. Phase 8 complete
+Current phase: Phase 11 (MECH Office Preview) built and tested on Windows 11 (2026-12-16), waiting for the macOS check. Phases 9 and 10 built, waiting for the first release. Repo is public. Phase 8 complete
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -158,7 +158,21 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 **Decided (Ajai, 2026-12-16):** a small window first. Same program, same on both systems, with "Open in MECH Office". PDF, Excel, CSV and images. Space key in Explorer, Explorer's preview pane and Quick Look come later, if at all.
 
-**Known:** a cold start shows the first page of a PDF in about 0.5 s (Windows, release build). `calamine` (MIT) reads Excel files.
+**Tasks:**
+- [x] Read Excel, OpenDocument and CSV files in Rust, with number and date formats (`src-tauri/src/sheets/`)
+- [x] One small window per file, without loading the app (`src-tauri/src/windows.rs`, `preview.html`)
+- [x] PDF, spreadsheet and image views (`src/features/preview/`)
+- [x] "Open in MECH Office" for PDFs and images. Spreadsheets have no app to open in yet
+- [x] "Open with" for the new file types on both systems, never as the default
+- [x] Setting: files from Explorer or Finder open in Preview or in MECH Office
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+**Measured (Windows, release build), from start to content:** PDF 0.5 s, small Excel file 0.4 s, CSV with 200,000 rows 0.5 s, Excel file with 100,000 rows (49 MB, uncompressed) 1.2 s. With the program already running: 0.2 s, large Excel file 0.65 s.
+
+**Not shown:** charts, pictures, colours, merged cells, filters and frozen rows. Password-protected files get a clear message.
+
+**Completion criteria:** A double-clicked or right-clicked file shows in the preview window on Windows 11 and macOS.
 
 ---
 

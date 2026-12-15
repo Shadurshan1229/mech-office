@@ -7,6 +7,7 @@ Fast PDF tools for Windows 11 and macOS that run on your own computer. No upload
 - **Compress**, with the result shown before you save
 - **Images**: get the pictures out of a PDF, turn images into a PDF, or pages into images
 - **Sign** with a drawn, typed or imported signature
+- **MECH Office Preview**: a small, fast window for PDFs, Excel (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`), OpenDocument (`.ods`), CSV and images, without opening the full app
 
 Originals are never changed: every result is a new file.
 
@@ -17,7 +18,7 @@ The app is not signed with a paid certificate, so your system warns you the firs
 - Windows: "Windows protected your PC" > More info > Run anyway
 - macOS: start it once, then System Settings > Privacy & Security > Open Anyway. Before macOS 15: right-click the app > Open
 
-MECH Office appears under "Open with" for PDFs and does not change your default app. To make it the default: Windows Settings > Apps > Default apps, or on macOS Get Info on a PDF > Open with > Change All.
+MECH Office appears under "Open with" for PDFs, spreadsheets and images, and does not change your default apps. Files opened that way show in MECH Office Preview. To open a type with a double-click: Windows Settings > Apps > Default apps, or on macOS Get Info on a file > Open with > Change All.
 
 ## Privacy
 Every tool works without internet. The app goes online for one thing: on start it asks GitHub for the latest version number. GitHub sees your IP address, as with any website. You can switch this off in Settings > Privacy & storage. An update is only downloaded when you click Update now.
