@@ -173,7 +173,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-011 - Packaging
 
 **Date:** 2026-12-15
-**Status:** Accepted. macOS .dmg works (2026-12-15), Windows installer not built yet
+**Status:** Accepted. macOS .dmg works (2026-12-15), Windows installer built and tested with a test copy
 
 **Decision:**
 - Windows: one NSIS installer for the current user, no administrator rights. The WebView2 bootstrapper is embedded. It only runs, and only needs internet, if WebView2 is missing, and Windows 11 includes it. The full offline WebView2 would add about 127 MB.

@@ -20,7 +20,7 @@ Run on the machine it is for, after the steps above:
 ```
 npm run tauri build
 ```
-- Windows: `src-tauri/target/release/bundle/nsis/MECH Office_<version>_x64-setup.exe`. The first build downloads the installer tools (NSIS, its Tauri helper and Microsoft's WebView2 setup, 4.4 MB). Installing needs no internet on Windows 11, because WebView2 is part of it.
+- Windows: `src-tauri/target/release/bundle/nsis/MECH Office_<version>_x64-setup.exe`. The first build downloads the installer tools (NSIS, its Tauri helper and Microsoft's WebView2 setup, 4.4 MB). Installing needs no internet on Windows 11, because WebView2 is part of it. Close MECH Office first, the dev copy too: the installer closes any running `mech-office.exe`.
 - macOS: `src-tauri/target/release/bundle/dmg/MECH Office_<version>_aarch64.dmg` (Apple silicon).
 
 The builds are not signed with a paid certificate, so the first start may be blocked on a machine other than the one that made them:
