@@ -1,5 +1,6 @@
 import { Launcher } from "./features/launcher/Launcher";
 import { MOCK_SIGNATURES_SAVED } from "./features/launcher/mock";
+import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
 import { formatBytes, pagesLabel } from "./lib/format";
 import { zoomLabel } from "./lib/zoom";
@@ -9,7 +10,10 @@ import { useThemeSync } from "./shell/theme";
 import { flatten } from "./lib/pagePlan";
 import { useBoards } from "./store/boards";
 import { useActiveDocument, useDocuments, type OpenDocument } from "./store/documents";
+import { useExtractImages } from "./store/extractImages";
+import { useImageBoard } from "./store/imageBoard";
 import { useJob } from "./store/job";
+import { filterImages } from "./lib/images";
 import { splitParts } from "./store/saveActions";
 import { useUi } from "./store/ui";
 
@@ -20,6 +24,7 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
   const split = useBoards((s) => (doc ? s.splits[doc.docId] : undefined));
   const docs = useDocuments((s) => s.docs);
   const job = useJob((s) => s.job);
+  const extraction = useExtractImages((s) => (doc ? s.docs[doc.docId] : undefined));
   if (!doc) return null;
   const title = `${doc.name}  -  MECH PDF`;
   const meta = `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(doc.sizeBytes)}`;
@@ -37,6 +42,11 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
     const parts = splitParts(split, doc.pageCount).length;
     return { title, path: doc.path, meta, right: `${parts} ${parts === 1 ? "PART" : "PARTS"}` };
   }
+  if (tool === "extract-images" && extraction && !("error" in extraction)) {
+    const { images, filter, off } = extraction;
+    const selected = filterImages(images, filter).shown.filter((i) => !off.has(i.id)).length;
+    return { title, path: doc.path, meta, right: `${selected} OF ${images.length} SELECTED` };
+  }
   if (tool === "compress" && job?.tool === "compress" && job.docId === doc.docId && job.finishedAt && job.outputPaths[0]) {
     const time = job.finishedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     return {
@@ -49,7 +59,25 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
   return { title, path: doc.path, meta, right: `PDFIUM   ·   ${zoomLabel(doc.zoom ?? 1)}` };
 }
 
-/** Screen switch: launcher | workspace | settings (Phase 8). */
+/** Images to PDF has no document behind it, so it gets its own frame. */
+function ImagesScreen() {
+  const images = useImageBoard((s) => s.images);
+  const bytes = images.reduce((sum, i) => sum + (i.file?.sizeBytes ?? 0), 0);
+  return (
+    <AppShell
+      title="Images to PDF  -  MECH PDF"
+      status={{
+        path: `${images.length} ${images.length === 1 ? "IMAGE" : "IMAGES"}`,
+        meta: formatBytes(bytes),
+        right: "PDFIUM   ·   OFFLINE",
+      }}
+    >
+      <ImagesToPdf />
+    </AppShell>
+  );
+}
+
+/** Screen switch: launcher | workspace | images | settings (Phase 8). */
 export default function App() {
   useThemeSync();
   useFileDrop();
@@ -59,6 +87,8 @@ export default function App() {
   const doc = useActiveDocument();
 
   const frame = useWorkspaceFrame(doc);
+
+  if (screen === "images") return <ImagesScreen />;
 
   if (screen === "workspace" && doc && frame) {
     return (

@@ -1,20 +1,25 @@
 import { useEffect } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { ask, open } from "@tauri-apps/plugin-dialog";
+import { ask, open, type DialogFilter } from "@tauri-apps/plugin-dialog";
 import { stepZoom } from "../lib/zoom";
 import { hasUnsavedWork, useBoards } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
+import { isImage, useImageBoard } from "../store/imageBoard";
 import { saveBoard } from "../store/saveActions";
 import { useUi, type Tool } from "../store/ui";
-import { IN_TAURI, IS_MAC } from "./platform";
+import { IMAGE_EXTENSIONS, IN_TAURI, IS_MAC } from "./platform";
+
+const PDF: DialogFilter = { name: "PDF", extensions: ["pdf"] };
+const IMAGES: DialogFilter = { name: "Images", extensions: IMAGE_EXTENSIONS };
+const BOTH: DialogFilter = { name: "PDFs and images", extensions: ["pdf", ...IMAGE_EXTENSIONS] };
 
 let picking = false;
 
-async function pick(use: (paths: string[]) => Promise<void>): Promise<void> {
+async function pick(use: (paths: string[]) => Promise<void>, filter = PDF): Promise<void> {
   if (!IN_TAURI || picking) return;
   picking = true;
   try {
-    const picked = await open({ multiple: true, filters: [{ name: "PDF", extensions: ["pdf"] }] });
+    const picked = await open({ multiple: true, filters: [filter] });
     if (picked) await use(picked);
   } catch (e) {
     useUi.getState().showNotice(`The file dialog could not open: ${e instanceof Error ? e.message : String(e)}`);
@@ -23,8 +28,33 @@ async function pick(use: (paths: string[]) => Promise<void>): Promise<void> {
   }
 }
 
+/** Puts images on the images to PDF screen. */
+async function addImages(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  useUi.getState().clearNotice();
+  useUi.getState().setScreen("images");
+  await useImageBoard.getState().add(paths);
+}
+
+/** PDFs get tabs, images go to images to PDF. */
+async function openFiles(paths: string[]): Promise<void> {
+  const images = paths.filter(isImage);
+  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p)));
+  await addImages(images);
+}
+
 /** Shows the system file dialog and opens what the user picks. */
-export const pickAndOpen = (): Promise<void> => pick((paths) => useDocuments.getState().openPaths(paths));
+export const pickAndOpen = (): Promise<void> => pick(openFiles, BOTH);
+
+/** Launcher tile and "Add images". */
+export const startImages = (): Promise<void> => pick(addImages, IMAGES);
+
+/** Closes images to PDF. The image files are not touched. */
+export function closeImages(): void {
+  useImageBoard.getState().clear();
+  const { screen, setScreen } = useUi.getState();
+  if (screen === "images") setScreen(activeDocument() ? "workspace" : "launcher");
+}
 
 /** Picks files and adds them to a document's merge board. */
 export const pickAndAppend = (docId: string): Promise<void> =>
@@ -78,10 +108,10 @@ export function useFileDrop(): void {
       else if (payload.type === "leave") setDragging(false);
       else if (payload.type === "drop") {
         setDragging(false);
-        const { openPaths, appendPaths } = useDocuments.getState();
+        const { appendPaths } = useDocuments.getState();
         const { screen, tool } = useUi.getState();
         const doc = activeDocument();
-        void (screen === "workspace" && tool === "merge" && doc ? appendPaths(doc.docId, payload.paths) : openPaths(payload.paths));
+        void (screen === "workspace" && tool === "merge" && doc ? appendPaths(doc.docId, payload.paths) : openFiles(payload.paths));
       }
     });
     return () => {

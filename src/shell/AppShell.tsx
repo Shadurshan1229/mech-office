@@ -39,7 +39,13 @@ export function AppShell({
   status: { path: string; meta?: string; right?: string };
 }) {
   const dragging = useUi((s) => s.dragging && s.screen !== "launcher");
-  const appending = useUi((s) => s.tool === "merge");
+  const dropLabel = useUi((s) =>
+    s.screen === "images"
+      ? "Drop images to add them as pages"
+      : s.tool === "merge"
+        ? "Drop to append these files"
+        : "Drop to open in a new tab",
+  );
   return (
     <div className="flex h-full flex-col gap-px bg-border-default">
       <TitleBar title={title} />
@@ -49,7 +55,7 @@ export function AppShell({
         {children}
         {dragging && (
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center border border-border-signal bg-bg-signal-subtle">
-            <p className="t-label-lg bg-bg-inverse px-4 py-2.5 text-text-inverse">{appending ? "Drop to append these files" : "Drop to open in a new tab"}</p>
+            <p className="t-label-lg bg-bg-inverse px-4 py-2.5 text-text-inverse">{dropLabel}</p>
           </div>
         )}
       </main>

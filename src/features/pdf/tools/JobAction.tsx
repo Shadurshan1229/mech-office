@@ -33,6 +33,7 @@ export function JobAction({
   icon,
   label,
   target,
+  note,
   disabled,
   onRun,
 }: {
@@ -41,7 +42,9 @@ export function JobAction({
   icon: LucideIcon;
   label: string;
   /** Where the result goes, e.g. "Q4 pack.pdf". */
-  target: string;
+  target?: string;
+  /** Shown instead, when the folder is already on screen. */
+  note?: string;
   disabled: boolean;
   onRun: () => void;
 }) {
@@ -73,8 +76,8 @@ export function JobAction({
       <Button variant="signal" icon={icon} disabled={disabled || running} onClick={onRun} className="w-full">
         {label}
       </Button>
-      <p className="t-mono-caps truncate text-text-muted" title={target}>
-        → {target}
+      <p className="t-mono-caps truncate text-text-muted" title={target ?? note}>
+        {target === undefined ? note : `→ ${target}`}
       </p>
     </>
   );

@@ -13,6 +13,7 @@ import {
   Type,
   type LucideIcon,
 } from "lucide-react";
+import { IS_MAC } from "../../shell/platform";
 import type { Tool } from "../../store/ui";
 
 export type ToolId =
@@ -32,13 +33,19 @@ export type ToolId =
 export type ToolTileDef = { id: ToolId; name: string; blurb: string; key: string; icon: LucideIcon };
 export type ToolGroup = { label: string; tools: ToolTileDef[] };
 
-/** Tiles that work, and the workspace tool each one opens. The others arrive in later phases. */
-export const TILE_TOOL: Partial<Record<ToolId, Tool>> = {
+/**
+ * Tiles that work, and the workspace tool each one opens. "images" is the images to PDF screen,
+ * which starts without a PDF. The others arrive in later phases.
+ */
+export const TILE_TOOL: Partial<Record<ToolId, Tool | "images">> = {
   merge: "merge",
   organize: "merge",
   compress: "compress",
   "extract-pages": "merge",
   split: "split",
+  "extract-images": "extract-images",
+  "pdf-to-images": "pdf-to-images",
+  "images-to-pdf": "images",
 };
 
 /** Launcher tiles, per Figma "PDF / Launcher - Desktop". */
@@ -65,7 +72,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     label: "CONVERT · SECURE",
     tools: [
       { id: "extract-images", name: "Extract images", blurb: "Save every embedded image", key: "I", icon: Images },
-      { id: "images-to-pdf", name: "Images to PDF", blurb: "JPG, PNG, HEIC to PDF", key: "P", icon: FileImage },
+      { id: "images-to-pdf", name: "Images to PDF", blurb: IS_MAC ? "JPG, PNG, HEIC to PDF" : "JPG and PNG to PDF", key: "P", icon: FileImage },
       { id: "pdf-to-images", name: "PDF to images", blurb: "Each page as PNG or JPG", key: "J", icon: Image },
       { id: "protect", name: "Protect", blurb: "Add or remove a password", key: "L", icon: Lock },
     ],

@@ -1,12 +1,18 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { compressPdf, splitPdf, writePagePlan } from "../lib/engine";
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
+import { compressPdf, exportImages, imagesToPdf, pagesToImages, splitPdf, writePagePlan } from "../lib/engine";
 import type { CompressOptions } from "../lib/compress";
+import { fileName } from "../lib/format";
+import { exportNames, type ImageFormat, type ImageInfo } from "../lib/images";
 import { flatten, type PlanPage } from "../lib/pagePlan";
 import { folderOf, joinPath, mergedName, partName, safeName, stem, toolName, withPdf } from "../lib/outputName";
 import { everyN, type Range } from "../lib/splitRanges";
 import { useBoards, type Board, type SplitPlan } from "./boards";
-import { useDocuments } from "./documents";
+import { useDocuments, type OpenDocument } from "./documents";
+import type { SaveTo } from "./extractImages";
+import { IMAGES_ID, useImageBoard } from "./imageBoard";
 import { useJob, type JobTool } from "./job";
+import type { PageImages } from "./pageImages";
 import { useSettings } from "./settings";
 import { useStats } from "./stats";
 import { useUi } from "./ui";
@@ -46,6 +52,20 @@ async function resolvePath(nextTo: string, name: string, ask: boolean): Promise<
   const original = folderOf(nextTo);
   if (ask || saveLocation === "ask") return askPath(original, name);
   return joinPath(saveLocation === "next-to-original" ? original : saveLocation, name);
+}
+
+export const pickFolder = (start: string): Promise<string | null> =>
+  showDialog(() => open({ directory: true, defaultPath: start }));
+
+/** Folder for results that are several files. Null if the user backed out. */
+async function resolveFolder(nextTo: string): Promise<string | null> {
+  const { saveLocation } = useSettings.getState().settings;
+  if (saveLocation === "ask") return pickFolder(folderOf(nextTo));
+  return saveLocation === "next-to-original" ? folderOf(nextTo) : saveLocation;
+}
+
+export function revealFile(path: string): void {
+  revealItemInDir(path).catch(() => useUi.getState().showNotice(`${fileName(path)} is not there any more.`));
 }
 
 const isBusy = () => useJob.getState().job?.status === "running";
@@ -103,16 +123,8 @@ export async function saveSplit(docId: string): Promise<void> {
   const doc = source(docId);
   if (!split || !doc || isBusy()) return;
   const parts = splitParts(split, doc.pageCount).map((r, i) => ({ ...r, name: partName(split.template, doc.name, i + 1) }));
-  const { saveLocation } = useSettings.getState().settings;
-  let folder: string | null = folderOf(doc.path);
-  if (saveLocation === "ask") {
-    const start = folder;
-    folder = await showDialog(() => open({ directory: true, defaultPath: start }));
-  } else if (saveLocation !== "next-to-original") {
-    folder = saveLocation;
-  }
-  if (folder === null) return;
-  const outDir = folder;
+  const outDir = await resolveFolder(doc.path);
+  if (outDir === null) return;
   const result = await useJob.getState().run("split", docId, (jobId) =>
     splitPdf(jobId, docId, parts, outDir, split.newFolder ? partsFolder(doc.name) : null, split.keepBookmarks),
   );
@@ -131,4 +143,69 @@ export async function saveCompressed(docId: string, options: CompressOptions): P
     .getState()
     .run("compress", docId, (jobId) => compressPdf(jobId, docId, options, path), doc.sizeBytes);
   if (result && result.outputPaths.length > 0) void useStats.getState().record(1, doc.sizeBytes, result.outputBytes);
+}
+
+/** Several images go into a new folder, unless the user chose where. */
+const imagesFolder = (doc: OpenDocument, to: SaveTo, count: number): string | null =>
+  to.folder === null && count > 1 ? `${stem(doc.name)} - images` : null;
+
+/** The folder as shown before saving. */
+export function exportFolder(doc: OpenDocument, to: SaveTo, count: number): string {
+  if (to.folder !== null) return to.folder;
+  const { saveLocation } = useSettings.getState().settings;
+  const parent = saveLocation === "next-to-original" || saveLocation === "ask" ? folderOf(doc.path) : saveLocation;
+  const name = imagesFolder(doc, to, count);
+  return name === null ? parent : joinPath(parent, name);
+}
+
+async function saveMany(
+  tool: JobTool,
+  doc: OpenDocument | undefined,
+  to: SaveTo,
+  count: number,
+  work: (jobId: string, outDir: string, newFolder: string | null) => ReturnType<typeof exportImages>,
+): Promise<void> {
+  if (!doc || count === 0 || isBusy()) return;
+  const outDir = to.folder ?? (await resolveFolder(doc.path));
+  if (outDir === null) return;
+  const result = await useJob.getState().run(tool, doc.docId, (jobId) => work(jobId, outDir, imagesFolder(doc, to, count)));
+  if (!result) return;
+  if (to.openFolder && result.outputPaths[0]) revealFile(result.outputPaths[0]);
+  void useStats.getState().record(1);
+}
+
+export async function saveImages(docId: string, images: ImageInfo[], format: ImageFormat, to: SaveTo): Promise<void> {
+  const doc = source(docId);
+  const names = exportNames(images.map((i) => i.page), to.template, stem(doc?.name ?? ""));
+  const list = images.map((image, i) => ({ id: image.id, name: names[i]! }));
+  await saveMany("extract-images", doc, to, list.length, (jobId, outDir, newFolder) =>
+    exportImages(jobId, docId, list, format, outDir, newFolder),
+  );
+}
+
+/** `pages` are 1-based. */
+export async function savePageImages(docId: string, pages: number[], options: PageImages): Promise<void> {
+  const doc = source(docId);
+  const { format, dpi, saveTo } = options;
+  const names = exportNames(pages, saveTo.template, stem(doc?.name ?? ""));
+  const list = pages.map((page, i) => ({ index: page - 1, name: names[i]! }));
+  await saveMany("pdf-to-images", doc, saveTo, list.length, (jobId, outDir, newFolder) =>
+    pagesToImages(jobId, docId, list, format, dpi, outDir, newFolder),
+  );
+}
+
+export function imagesPdfName(): string {
+  const { images, outName } = useImageBoard.getState();
+  if (outName?.trim()) return withPdf(safeName(outName));
+  return images.length === 0 ? "Images.pdf" : mergedName(images.map((i) => i.name.replace(/\.[^.]+$/, "")));
+}
+
+export async function saveImagesPdf(): Promise<void> {
+  const { images, setup } = useImageBoard.getState();
+  if (!images[0] || isBusy()) return;
+  const path = await resolvePath(images[0].path, imagesPdfName(), false);
+  if (path === null) return;
+  const list = images.map(({ path: from, rotation }) => ({ path: from, rotation }));
+  const result = await useJob.getState().run("images-to-pdf", IMAGES_ID, (jobId) => imagesToPdf(jobId, list, setup, path));
+  if (result) void useStats.getState().record(images.length);
 }

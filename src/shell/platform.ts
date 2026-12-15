@@ -32,5 +32,8 @@ export const IN_TAURI = isTauri();
 /** Uses native traffic lights instead of drawing window controls. */
 export const NATIVE_WINDOW_CONTROLS = IS_MAC;
 
+/** File types for images to PDF. Only macOS can read HEIC photos by itself. */
+export const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", ...(IS_MAC ? ["heic", "heif"] : [])];
+
 /** Shortcut modifier label shown in the UI: CTRL on Windows, CMD on macOS. */
 export const MOD_LABEL = IS_MAC ? "CMD" : "CTRL";

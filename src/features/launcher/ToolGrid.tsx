@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { Icon } from "../../components/Icon";
-import { startTool } from "../../shell/openFiles";
+import { startImages, startTool } from "../../shell/openFiles";
+import type { Tool } from "../../store/ui";
 import { TILE_TOOL, TOOL_GROUPS, type ToolTileDef } from "./tools";
+
+const start = (tool: Tool | "images") => void (tool === "images" ? startImages() : startTool(tool));
 
 /** PDF / Tool tile (Figma 126:610). Asks for files, then opens them in the tool. */
 function ToolTile({ tool }: { tool: ToolTileDef }) {
@@ -11,7 +14,7 @@ function ToolTile({ tool }: { tool: ToolTileDef }) {
       type="button"
       disabled={!opens}
       title={opens ? undefined : "Not available yet"}
-      onClick={() => opens && void startTool(opens)}
+      onClick={() => opens && start(opens)}
       className="disabled:opacity-50 disabled:hover:bg-bg-base flex min-w-0 flex-col items-start gap-2.5 border border-border-default bg-bg-base p-3.5 text-left transition-colors duration-150 hover:bg-bg-hover"
     >
       <span className="flex w-full items-center">
@@ -34,7 +37,7 @@ function useTileKeys() {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target instanceof HTMLInputElement) return;
       const tile = TOOL_GROUPS.flatMap((g) => g.tools).find((t) => t.key === e.key.toUpperCase());
       const tool = tile && TILE_TOOL[tile.id];
-      if (tool) void startTool(tool);
+      if (tool) start(tool);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

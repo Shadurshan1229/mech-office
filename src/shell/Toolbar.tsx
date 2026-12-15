@@ -15,7 +15,7 @@ const Sep = () => <span className="h-5 w-px shrink-0 bg-border-default" aria-hid
 /** Undo, redo and save (Figma 129:959). They act on the merge board; other tools change nothing in place. */
 function DocumentActions() {
   const docId = useActiveDocument()?.docId;
-  const editing = useUi((s) => s.tool === "merge");
+  const editing = useUi((s) => s.screen === "workspace" && s.tool === "merge");
   const board = useBoards((s) => (docId && editing ? s.boards[docId] : undefined));
   const { undo, redo } = useBoards.getState();
   const busy = useJob((s) => s.job?.status === "running");

@@ -52,7 +52,7 @@ export const useDocuments = create<DocumentsState>((set, get) => {
   /** Opens one file, or finds it if it is open. Returns its id, or a message to show if it failed. */
   const openOne = async (path: string): Promise<{ docId: string } | { error: string }> => {
     const name = fileName(path);
-    if (!isPdf(path)) return { error: `${name}: only PDF files can be opened for now.` };
+    if (!isPdf(path)) return { error: `${name} is not a PDF.` };
     const existing = get().docs.find((d) => d.path === path);
     if (existing) {
       patch(existing.docId, { hidden: false });

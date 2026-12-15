@@ -1,7 +1,8 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { CompressOptions } from "./compress";
-import type { PageRef } from "./pagePlan";
+import type { ImageFormat, ImageInfo, PageSetup } from "./images";
+import type { PageRef, Rotation } from "./pagePlan";
 
 /** Typed wrappers over the Rust commands (docs/spec/DATA_MODELS.md). The UI never reads PDF bytes. */
 
@@ -86,6 +87,52 @@ export async function previewCompressed(
 /** `outputPaths` is empty if a compressed copy would not have been smaller. */
 export const compressPdf = (jobId: string, docId: string, options: CompressOptions, outPath: string) =>
   invoke<JobResult>("compress_pdf", { jobId, docId, options, outPath });
+
+export const listImages = (docId: string) => invoke<ImageInfo[]>("list_images", { docId });
+
+/** `side` is the longest side in pixels. Resolves to a URL the webview can load. */
+export async function previewImage(docId: string, id: number, side: number): Promise<string> {
+  const image = await invoke<PageImage>("preview_image", { docId, id, side });
+  return convertFileSrc(image.pngPath);
+}
+
+/** `{ext}` in a name becomes the file type, which depends on the image when `format` is "original". */
+export const exportImages = (
+  jobId: string,
+  docId: string,
+  images: { id: number; name: string }[],
+  format: ImageFormat,
+  outDir: string,
+  newFolder: string | null,
+) => invoke<JobResult>("export_images", { jobId, docId, images, format, outDir, newFolder });
+
+/** `index` is 0-based. */
+export const pagesToImages = (
+  jobId: string,
+  docId: string,
+  pages: { index: number; name: string }[],
+  format: "png" | "jpg",
+  dpi: number,
+  outDir: string,
+  newFolder: string | null,
+) => invoke<JobResult>("pages_to_images", { jobId, docId, pages, format, dpi, outDir, newFolder });
+
+export async function openImage(path: string, side: number) {
+  const { previewPath, ...image } = await invoke<{
+    widthPx: number;
+    heightPx: number;
+    sizeBytes: number;
+    previewPath: string;
+  }>("open_image", { path, side });
+  return { ...image, url: convertFileSrc(previewPath) };
+}
+
+export const imagesToPdf = (
+  jobId: string,
+  images: { path: string; rotation: Rotation }[],
+  setup: PageSetup,
+  outPath: string,
+) => invoke<JobResult>("images_to_pdf", { jobId, images, setup, outPath });
 
 export const cancelJob = (jobId: string) => invoke<void>("cancel_job", { jobId });
 

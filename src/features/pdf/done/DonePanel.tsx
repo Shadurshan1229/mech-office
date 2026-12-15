@@ -1,4 +1,3 @@
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
   ArrowRight,
   Check,
@@ -19,7 +18,8 @@ import { fileName, formatBytes } from "../../../lib/format";
 import { folderOf } from "../../../lib/outputName";
 import { openInTool, startTool } from "../../../shell/openFiles";
 import { useJob, type Job, type JobTool } from "../../../store/job";
-import { useUi, type Tool } from "../../../store/ui";
+import { revealFile } from "../../../store/saveActions";
+import type { Tool } from "../../../store/ui";
 import { InspectorSection } from "../tools/Inspector";
 
 /** Tools that can take the new file further. Others join this list in their own phase. */
@@ -29,19 +29,21 @@ const CHAIN: { tool: Tool; name: string; blurb: string; icon: LucideIcon }[] = [
   { tool: "compress", name: "Compress", blurb: "Make the file smaller", icon: Shrink },
 ];
 
-const TEXT: Record<JobTool, { title: string; tool: Tool; back: string }> = {
+const TEXT: Record<JobTool, { title: string; tool: Tool | null; back: string }> = {
   merge: { title: "Merged", tool: "merge", back: "Back to the board" },
   organize: { title: "Saved", tool: "merge", back: "Back to the board" },
   "extract-pages": { title: "Extracted", tool: "merge", back: "Back to the board" },
   split: { title: "Split", tool: "split", back: "Back to the parts" },
   compress: { title: "Compressed", tool: "compress", back: "Change settings" },
+  "extract-images": { title: "Exported", tool: "extract-images", back: "Back to the images" },
+  "pdf-to-images": { title: "Saved as images", tool: "pdf-to-images", back: "Change settings" },
+  "images-to-pdf": { title: "PDF ready", tool: null, back: "Back to the images" },
 };
 
 const duration = (ms: number) => (ms < 60_000 ? `${Math.max(0.1, ms / 1000).toFixed(1)} S` : `${Math.round(ms / 60_000)} MIN`);
 
-function reveal(path: string) {
-  revealItemInDir(path).catch(() => useUi.getState().showNotice(`${fileName(path)} is not there any more.`));
-}
+/** One PDF can be opened here and passed on to another tool. Images and sets of files cannot. */
+const isOnePdf = (job: Job) => job.outputPaths.length === 1 && /\.pdf$/i.test(job.outputPaths[0]!);
 
 function Result({ job }: { job: Job }) {
   const { inputBytes, outputBytes, outputPaths } = job;
@@ -83,16 +85,16 @@ function SavedAs({ job }: { job: Job }) {
         </div>
       </div>
       <div className="flex gap-2">
-        <Button variant="secondary" icon={FolderOpen} onClick={() => reveal(first)} className="flex-1">
+        <Button variant="secondary" icon={FolderOpen} onClick={() => revealFile(first)} className="flex-1">
           Reveal in folder
         </Button>
-        {count === 1 && (
+        {isOnePdf(job) && (
           <Button variant="secondary" icon={ExternalLink} onClick={() => void openInTool(first, "pages")}>
             Open
           </Button>
         )}
       </div>
-      <p className="t-mono-caps text-text-muted">ORIGINAL KEPT UNTOUCHED</p>
+      <p className="t-mono-caps text-text-muted">{job.tool === "images-to-pdf" ? "IMAGES" : "ORIGINAL"} KEPT UNTOUCHED</p>
     </InspectorSection>
   );
 }
@@ -155,7 +157,7 @@ export function DonePanel({ job }: { job: Job }) {
           <>
             <Result job={job} />
             <SavedAs job={job} />
-            {job.outputPaths.length === 1 && <Chain job={job} />}
+            {isOnePdf(job) && <Chain job={job} />}
           </>
         ) : (
           <div className="flex flex-col gap-2.5 border border-border-default bg-bg-raised p-4">
