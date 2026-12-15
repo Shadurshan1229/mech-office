@@ -1,6 +1,10 @@
 import { Download, LayoutGrid, Plus, Redo2, Undo2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
+import { useBoards } from "../store/boards";
+import { useActiveDocument } from "../store/documents";
+import { useJob } from "../store/job";
+import { saveBoard } from "../store/saveActions";
 import { useUi } from "../store/ui";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { DocTabs } from "./DocTabs";
@@ -8,20 +12,34 @@ import { pickAndOpen } from "./openFiles";
 
 const Sep = () => <span className="h-5 w-px shrink-0 bg-border-default" aria-hidden />;
 
-/** Undo, redo and save (Figma 129:959). Nothing changes a document until Phase 3, so they stay disabled. */
+/** Undo, redo and save (Figma 129:959). They act on the merge board; other tools change nothing in place. */
 function DocumentActions() {
+  const docId = useActiveDocument()?.docId;
+  const editing = useUi((s) => s.tool === "merge");
+  const board = useBoards((s) => (docId && editing ? s.boards[docId] : undefined));
+  const { undo, redo } = useBoards.getState();
+  const busy = useJob((s) => s.job?.status === "running");
+  const hasPages = board?.plan.some((s) => s.pages.length > 0) ?? false;
   return (
     <>
       {[
-        { icon: Undo2, label: "Undo" },
-        { icon: Redo2, label: "Redo" },
-      ].map(({ icon, label }) => (
-        <button key={label} type="button" disabled aria-label={label} className="flex size-7 shrink-0 items-center justify-center text-icon-muted">
+        { icon: Undo2, label: "Undo", run: undo, enabled: board && board.past.length > 0 },
+        { icon: Redo2, label: "Redo", run: redo, enabled: board && board.future.length > 0 },
+      ].map(({ icon, label, run, enabled }) => (
+        <button
+          key={label}
+          type="button"
+          disabled={!enabled}
+          aria-label={label}
+          title={label}
+          onClick={() => docId && run(docId)}
+          className="flex size-7 shrink-0 items-center justify-center text-icon-default transition-colors duration-150 hover:bg-bg-hover disabled:text-icon-muted disabled:hover:bg-transparent"
+        >
           <Icon icon={icon} />
         </button>
       ))}
       <Sep />
-      <Button variant="secondary" icon={Download} disabled>
+      <Button variant="secondary" icon={Download} disabled={!hasPages || busy} onClick={() => docId && void saveBoard(docId, true)}>
         Save as
       </Button>
     </>

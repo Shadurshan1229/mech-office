@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 2 complete (Windows 11 + macOS, 2026-12-15). Phase 3 not started
+Current phase: Phase 2 complete (Windows 11 + macOS, 2026-12-15). Phase 3 built, checked on Windows 11; macOS, Acrobat and Preview checks pending
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -50,12 +50,12 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Goal:** Restructure PDFs without leaving the app.
 
 **Tasks:**
-- [ ] Pick the write library for structure ops (lopdf vs qpdf). Record in ADR-003
-- [ ] Page board with drag reorder (@dnd-kit), multi-select, rotate, duplicate, extract, delete
-- [ ] Merge: add files, file order list, tag A/B per file, output name
-- [ ] Split: ranges / every N / each page, cut markers on the board
-- [ ] `write_page_plan`, `split_pdf`
-- [ ] Outputs never overwrite the source (ADR-004)
+- [x] Pick the write library for structure ops (lopdf vs qpdf). Record in ADR-003
+- [x] Page board with drag reorder (@dnd-kit), multi-select, rotate, duplicate, extract, delete
+- [x] Merge: add files, file order list, tag A/B per file, output name
+- [x] Split: ranges / every N / each page, cut markers on the board
+- [x] `write_page_plan`, `split_pdf`
+- [x] Outputs never overwrite the source (ADR-004)
 
 **Completion criteria:** Merging 3 files, reordering pages and splitting by ranges produce files that open cleanly in Acrobat, macOS Preview and Chrome.
 

@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDocuments, type OpenDocument } from "../../../store/documents";
+import { PaperThumb } from "./PaperThumb";
 
-/** PDF / Page thumb (Figma 126:643): 96 x 124 paper area, every row the same height. */
-const BOX_W = 96;
-const BOX_H = 124;
+/** Every row has the same height, whatever the page's shape. */
 const ROW_H = 158;
 const STRIDE = ROW_H + 6;
 const OVERSCAN = 3;
@@ -48,10 +47,7 @@ export function ThumbColumn({ doc }: { doc: OpenDocument }) {
       >
         <div className="relative" style={{ height: pageCount * STRIDE }}>
           {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((index) => {
-            const [w, h] = pageSizes[index]!;
-            const fit = Math.min(BOX_W / w, BOX_H / h);
             const selected = index === page;
-            const src = thumbs[index];
             return (
               <button
                 key={index}
@@ -64,14 +60,7 @@ export function ThumbColumn({ doc }: { doc: OpenDocument }) {
                   selected ? "border-border-signal bg-bg-signal-subtle" : "border-transparent hover:bg-bg-hover"
                 }`}
               >
-                <span className="flex items-center justify-center" style={{ height: BOX_H }}>
-                  <span
-                    className="block border border-border-default bg-paper"
-                    style={{ width: Math.round(w * fit), height: Math.round(h * fit) }}
-                  >
-                    {src && <img src={src} alt="" draggable={false} className="block size-full" />}
-                  </span>
-                </span>
+                <PaperThumb src={thumbs[index]} size={pageSizes[index]!} />
                 <span className={`t-mono-caps ${selected ? "text-text-signal" : "text-text-muted"}`}>
                   {String(index + 1).padStart(2, "0")}
                 </span>

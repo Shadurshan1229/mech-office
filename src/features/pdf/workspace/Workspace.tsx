@@ -1,10 +1,13 @@
 import { formatBytes, formatPageSize } from "../../../lib/format";
 import type { OpenDocument } from "../../../store/documents";
+import { useUi } from "../../../store/ui";
+import { MergeTool } from "../tools/merge-organize/MergeTool";
+import { SplitTool } from "../tools/split/SplitTool";
 import { Canvas } from "./Canvas";
 import { ThumbColumn } from "./ThumbColumn";
 import { ToolRail } from "./ToolRail";
 
-/** Inspector frame (Figma 129:1138). Tool options land here from Phase 3; until then, file facts. */
+/** File facts, shown while no tool is active (Figma 129:1138). */
 function Inspector({ doc }: { doc: OpenDocument }) {
   const facts: [string, string][] = [
     ["Pages", String(doc.pageCount)],
@@ -29,14 +32,21 @@ function Inspector({ doc }: { doc: OpenDocument }) {
   );
 }
 
-/** Viewer workspace: tool rail, thumbnails, canvas, inspector. */
+/** Tool rail, then the viewer or the active tool with its own inspector. */
 export function Workspace({ doc }: { doc: OpenDocument }) {
+  const tool = useUi((s) => s.tool);
   return (
     <div className="flex min-h-0 min-w-0 flex-1 gap-px bg-border-default">
       <ToolRail />
-      <ThumbColumn key={`thumbs-${doc.docId}`} doc={doc} />
-      <Canvas key={doc.docId} doc={doc} />
-      <Inspector doc={doc} />
+      {tool === "pages" && (
+        <>
+          <ThumbColumn key={`thumbs-${doc.docId}`} doc={doc} />
+          <Canvas key={doc.docId} doc={doc} />
+          <Inspector doc={doc} />
+        </>
+      )}
+      {tool === "merge" && <MergeTool key={`merge-${doc.docId}`} docId={doc.docId} />}
+      {tool === "split" && <SplitTool doc={doc} />}
     </div>
   );
 }

@@ -122,6 +122,15 @@
     cursor: default;
   }
 
+  /* The body turns selection off, which would also block typing in WebKit. */
+  input {
+    font: inherit;
+    color: inherit;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
   :focus-visible {
     outline: var(--stroke-heavy) solid var(--focus-ring);
     outline-offset: 0;

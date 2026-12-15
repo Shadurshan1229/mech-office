@@ -1,12 +1,18 @@
+import { useEffect } from "react";
 import { Icon } from "../../components/Icon";
-import { TOOL_GROUPS, type ToolTileDef } from "./tools";
+import { startTool } from "../../shell/openFiles";
+import { TILE_TOOL, TOOL_GROUPS, type ToolTileDef } from "./tools";
 
-/** PDF / Tool tile (Figma 126:610). Not wired in Phase 1. */
+/** PDF / Tool tile (Figma 126:610). Asks for files, then opens them in the tool. */
 function ToolTile({ tool }: { tool: ToolTileDef }) {
+  const opens = TILE_TOOL[tool.id];
   return (
     <button
       type="button"
-      className="flex min-w-0 flex-col items-start gap-2.5 border border-border-default bg-bg-base p-3.5 text-left transition-colors duration-150 hover:bg-bg-hover"
+      disabled={!opens}
+      title={opens ? undefined : "Not available yet"}
+      onClick={() => opens && void startTool(opens)}
+      className="disabled:opacity-50 disabled:hover:bg-bg-base flex min-w-0 flex-col items-start gap-2.5 border border-border-default bg-bg-base p-3.5 text-left transition-colors duration-150 hover:bg-bg-hover"
     >
       <span className="flex w-full items-center">
         <span className="flex size-8 items-center justify-center bg-bg-hover">
@@ -21,7 +27,22 @@ function ToolTile({ tool }: { tool: ToolTileDef }) {
   );
 }
 
+/** The letter on a tile starts its tool. */
+function useTileKeys() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target instanceof HTMLInputElement) return;
+      const tile = TOOL_GROUPS.flatMap((g) => g.tools).find((t) => t.key === e.key.toUpperCase());
+      const tool = tile && TILE_TOOL[tile.id];
+      if (tool) void startTool(tool);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
 export function ToolGrid() {
+  useTileKeys();
   return (
     <>
       {TOOL_GROUPS.map((group) => (

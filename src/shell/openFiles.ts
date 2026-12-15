@@ -1,20 +1,21 @@
 import { useEffect } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { open } from "@tauri-apps/plugin-dialog";
+import { ask, open } from "@tauri-apps/plugin-dialog";
 import { stepZoom } from "../lib/zoom";
-import { useDocuments } from "../store/documents";
-import { useUi } from "../store/ui";
+import { hasUnsavedWork, useBoards } from "../store/boards";
+import { activeDocument, useDocuments } from "../store/documents";
+import { saveBoard } from "../store/saveActions";
+import { useUi, type Tool } from "../store/ui";
 import { IN_TAURI, IS_MAC } from "./platform";
 
 let picking = false;
 
-/** Shows the system file dialog and opens what the user picks. */
-export async function pickAndOpen(): Promise<void> {
+async function pick(use: (paths: string[]) => Promise<void>): Promise<void> {
   if (!IN_TAURI || picking) return;
   picking = true;
   try {
     const picked = await open({ multiple: true, filters: [{ name: "PDF", extensions: ["pdf"] }] });
-    if (picked) await useDocuments.getState().openPaths(picked);
+    if (picked) await use(picked);
   } catch (e) {
     useUi.getState().showNotice(`The file dialog could not open: ${e instanceof Error ? e.message : String(e)}`);
   } finally {
@@ -22,7 +23,46 @@ export async function pickAndOpen(): Promise<void> {
   }
 }
 
-/** Opens files dropped anywhere on the window. */
+/** Shows the system file dialog and opens what the user picks. */
+export const pickAndOpen = (): Promise<void> => pick((paths) => useDocuments.getState().openPaths(paths));
+
+/** Picks files and adds them to a document's merge board. */
+export const pickAndAppend = (docId: string): Promise<void> =>
+  pick((paths) => useDocuments.getState().appendPaths(docId, paths));
+
+/** Launcher tile: pick files, then open them in a tool. Merge puts them all on one board. */
+export const startTool = (tool: Tool): Promise<void> =>
+  pick(async (paths) => {
+    const { openPaths, appendPaths } = useDocuments.getState();
+    if (tool === "merge" && paths.length > 1) {
+      await openPaths(paths.slice(0, 1));
+      const first = activeDocument();
+      if (first && first.path === paths[0]) await appendPaths(first.docId, paths.slice(1));
+      else await openPaths(paths.slice(1)); // the first one failed; show the rest as tabs
+    } else {
+      await openPaths(paths);
+    }
+    const opened = activeDocument();
+    if (opened && paths.includes(opened.path)) useUi.getState().setTool(tool);
+  });
+
+/** Closes a tab, asking first if its board has changes that were never saved. */
+export async function closeTab(docId: string): Promise<void> {
+  const doc = useDocuments.getState().docs.find((d) => d.docId === docId);
+  if (!doc) return;
+  if (IN_TAURI && hasUnsavedWork(docId)) {
+    const discard = await ask("The page changes in this tab were not saved as a file. The original PDF is not affected.", {
+      title: `Close ${doc.name}?`,
+      kind: "warning",
+      okLabel: "Close without saving",
+      cancelLabel: "Keep open",
+    }).catch(() => true);
+    if (!discard) return;
+  }
+  useDocuments.getState().close(docId);
+}
+
+/** Opens dropped files, or adds them to the board when one is on screen. */
 export function useFileDrop(): void {
   useEffect(() => {
     if (!IN_TAURI) return;
@@ -32,7 +72,10 @@ export function useFileDrop(): void {
       else if (payload.type === "leave") setDragging(false);
       else if (payload.type === "drop") {
         setDragging(false);
-        void useDocuments.getState().openPaths(payload.paths);
+        const { openPaths, appendPaths } = useDocuments.getState();
+        const { screen, tool } = useUi.getState();
+        const doc = activeDocument();
+        void (screen === "workspace" && tool === "merge" && doc ? appendPaths(doc.docId, payload.paths) : openPaths(payload.paths));
       }
     });
     return () => {
@@ -41,7 +84,9 @@ export function useFileDrop(): void {
   }, []);
 }
 
-/** Ctrl/Cmd + O opens. Ctrl/Cmd + plus, minus and 0 zoom the current document. */
+const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
+
+/** Ctrl/Cmd + O opens, S saves the board as, Z and Y undo and redo. Plus, minus and 0 zoom the pages. */
 export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,9 +97,22 @@ export function useShortcuts(): void {
         return;
       }
       if (useUi.getState().screen !== "workspace") return;
-      const { docs, activeId, setZoom } = useDocuments.getState();
-      const doc = docs.find((d) => d.docId === activeId);
+      const { setZoom } = useDocuments.getState();
+      const { tool } = useUi.getState();
+      const doc = activeDocument();
       if (!doc) return;
+      if (tool === "merge") {
+        const key = e.key.toLowerCase();
+        if (key === "s" && !e.repeat) {
+          e.preventDefault();
+          void saveBoard(doc.docId, true);
+        } else if ((key === "z" || key === "y") && !isTyping(e)) {
+          e.preventDefault();
+          const { undo, redo } = useBoards.getState();
+          (key === "y" || e.shiftKey ? redo : undo)(doc.docId);
+        }
+      }
+      if (tool !== "pages") return;
       const zoom = doc.zoom ?? 1;
       const next =
         e.key === "+" || e.key === "=" ? stepZoom(zoom, 1) : e.key === "-" ? stepZoom(zoom, -1) : e.key === "0" ? 1 : null;

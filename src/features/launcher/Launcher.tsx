@@ -3,7 +3,7 @@ import { RecentList } from "./RecentList";
 import { SuiteList } from "./SuiteList";
 import { ToolGrid } from "./ToolGrid";
 
-/** PDF / Launcher - Desktop (Figma 127:575). Opening files works; tool tiles are wired from Phase 3. */
+/** PDF / Launcher - Desktop (Figma 127:575). Tiles of later phases are disabled. */
 export function Launcher() {
   return (
     <div className="flex min-h-0 flex-1 gap-px bg-border-default">

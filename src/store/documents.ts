@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import { closePdf, onThumbReady, openPdf, renderThumbs, toEngineError } from "../lib/engine";
 import { fileName } from "../lib/format";
+import { addFile } from "../lib/pagePlan";
 import { clampZoom } from "../lib/zoom";
+import { useBoards, usedElsewhere } from "./boards";
 import { useRecent } from "./recent";
 import { useUi } from "./ui";
 
-/** A PDF open in a tab (DATA_MODELS.md). The page plan (`pages`, `dirty`) arrives with Phase 3. */
+/** A PDF open in the engine (DATA_MODELS.md). Its page plan lives in the boards store. */
 export type OpenDocument = {
   docId: string;
   path: string;
@@ -18,6 +20,8 @@ export type OpenDocument = {
   zoom: number | null;
   /** 0-based page in view. */
   page: number;
+  /** The tab was closed, but another document's board still uses the file. */
+  hidden: boolean;
 };
 
 type DocumentsState = {
@@ -29,6 +33,8 @@ type DocumentsState = {
   jump: { docId: string; page: number; nonce: number } | null;
   opening: boolean;
   openPaths: (paths: string[]) => Promise<void>;
+  /** Opens files and adds them to this document's merge board, without leaving it. */
+  appendPaths: (docId: string, paths: string[]) => Promise<void>;
   close: (docId: string) => void;
   activate: (docId: string) => void;
   setZoom: (docId: string, zoom: number) => void;
@@ -43,33 +49,66 @@ export const useDocuments = create<DocumentsState>((set, get) => {
   const patch = (docId: string, change: Partial<OpenDocument>) =>
     set((s) => ({ docs: s.docs.map((d) => (d.docId === docId ? { ...d, ...change } : d)) }));
 
-  /** Opens one file. Returns a message to show if it failed. */
-  const openOne = async (path: string): Promise<string | null> => {
+  /** Opens one file, or finds it if it is open. Returns its id, or a message to show if it failed. */
+  const openOne = async (path: string): Promise<{ docId: string } | { error: string }> => {
     const name = fileName(path);
-    if (!isPdf(path)) return `${name}: only PDF files can be opened for now.`;
+    if (!isPdf(path)) return { error: `${name}: only PDF files can be opened for now.` };
     const existing = get().docs.find((d) => d.path === path);
     if (existing) {
-      get().activate(existing.docId);
-      return null;
+      patch(existing.docId, { hidden: false });
+      useBoards.getState().ensure(existing.docId, existing.pageCount);
+      return { docId: existing.docId };
     }
     try {
       const { docId, pageCount, sizeBytes, pageSizes } = await openPdf(path);
-      const doc: OpenDocument = { docId, path, name, sizeBytes, pageCount, pageSizes, zoom: null, page: 0 };
+      const doc: OpenDocument = { docId, path, name, sizeBytes, pageCount, pageSizes, zoom: null, page: 0, hidden: false };
       set((s) => ({ docs: [...s.docs, doc], thumbs: { ...s.thumbs, [docId]: [] } }));
-      get().activate(docId);
+      useBoards.getState().ensure(docId, pageCount);
       renderThumbs(docId, Math.ceil(THUMB_WIDTH * window.devicePixelRatio)).catch(() => {
         /* pages keep their blank placeholder */
       });
       void useRecent.getState().add({ path, name, sizeBytes, pageCount, openedAt: new Date().toISOString() });
-      return null;
+      return { docId };
     } catch (e) {
       void useRecent.getState().checkMissing();
-      return `${name}: ${toEngineError(e).message}`;
+      return { error: `${name}: ${toEngineError(e).message}` };
     }
   };
 
   // Opens run one after another, so dropping the same file twice cannot open two tabs.
   let queue: Promise<void> = Promise.resolve();
+  const enqueue = (paths: string[], onOpen: (docId: string) => void): Promise<void> => {
+    if (paths.length === 0) return queue;
+    queue = queue.then(async () => {
+      useUi.getState().clearNotice();
+      set({ opening: true });
+      const errors: string[] = [];
+      for (const path of paths) {
+        const result = await openOne(path);
+        if ("error" in result) errors.push(result.error);
+        else onOpen(result.docId);
+      }
+      set({ opening: false });
+      if (errors.length > 0) useUi.getState().showNotice(errors.join("\n"));
+    });
+    return queue;
+  };
+
+  /** Lets go of files that have no tab and are on no board any more. */
+  const releaseHidden = () => {
+    const gone = get().docs.filter((d) => d.hidden && !usedElsewhere(d.docId));
+    if (gone.length === 0) return;
+    const ids = new Set(gone.map((d) => d.docId));
+    set((s) => ({
+      docs: s.docs.filter((d) => !ids.has(d.docId)),
+      thumbs: Object.fromEntries(Object.entries(s.thumbs).filter(([id]) => !ids.has(id))),
+    }));
+    for (const id of ids) {
+      closePdf(id).catch(() => {
+        /* already gone */
+      });
+    }
+  };
 
   return {
     docs: [],
@@ -78,34 +117,31 @@ export const useDocuments = create<DocumentsState>((set, get) => {
     jump: null,
     opening: false,
 
-    openPaths: (paths) => {
-      if (paths.length === 0) return queue;
-      queue = queue.then(async () => {
-        useUi.getState().clearNotice();
-        set({ opening: true });
-        const errors: string[] = [];
-        for (const path of paths) {
-          const error = await openOne(path);
-          if (error) errors.push(error);
-        }
-        set({ opening: false });
-        if (errors.length > 0) useUi.getState().showNotice(errors.join("\n"));
-      });
-      return queue;
-    },
+    openPaths: (paths) =>
+      enqueue(paths, (docId) => {
+        // From home, a file opens for reading. A launcher tile picks its tool afterwards.
+        if (useUi.getState().screen === "launcher") useUi.getState().setTool("pages");
+        get().activate(docId);
+      }),
+
+    appendPaths: (owner, paths) =>
+      enqueue(paths, (docId) => {
+        const doc = get().docs.find((d) => d.docId === docId);
+        if (doc) useBoards.getState().edit(owner, (plan) => addFile(plan, docId, doc.pageCount));
+      }),
 
     close: (docId) => {
-      const { docs, activeId, thumbs } = get();
-      const index = docs.findIndex((d) => d.docId === docId);
+      const { docs, activeId } = get();
+      const tabs = docs.filter((d) => !d.hidden);
+      const index = tabs.findIndex((d) => d.docId === docId);
       if (index === -1) return;
-      const rest = docs.filter((d) => d.docId !== docId);
-      const { [docId]: _closed, ...otherThumbs } = thumbs;
+      const rest = tabs.filter((d) => d.docId !== docId);
       const next = activeId === docId ? (rest[Math.min(index, rest.length - 1)]?.docId ?? null) : activeId;
-      set({ docs: rest, thumbs: otherThumbs, activeId: next });
+      patch(docId, { hidden: true });
+      useBoards.getState().drop(docId);
+      set({ activeId: next });
       if (rest.length === 0 && useUi.getState().screen === "workspace") useUi.getState().setScreen("launcher");
-      closePdf(docId).catch(() => {
-        /* already gone */
-      });
+      releaseHidden();
     },
 
     activate: (docId) => {
@@ -126,6 +162,11 @@ export const useDocuments = create<DocumentsState>((set, get) => {
     },
   };
 });
+
+export const activeDocument = () => {
+  const { docs, activeId } = useDocuments.getState();
+  return docs.find((d) => d.docId === activeId) ?? null;
+};
 
 export const useActiveDocument = () => useDocuments((s) => s.docs.find((d) => d.docId === s.activeId) ?? null);
 

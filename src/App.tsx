@@ -6,8 +6,37 @@ import { zoomLabel } from "./lib/zoom";
 import { AppShell } from "./shell/AppShell";
 import { useFileDrop, useShortcuts } from "./shell/openFiles";
 import { useThemeSync } from "./shell/theme";
-import { useActiveDocument, useDocuments } from "./store/documents";
+import { flatten } from "./lib/pagePlan";
+import { useBoards } from "./store/boards";
+import { useActiveDocument, useDocuments, type OpenDocument } from "./store/documents";
+import { splitParts } from "./store/saveActions";
 import { useUi } from "./store/ui";
+
+/** Title and status bar of the workspace, which depend on the tool. */
+function useWorkspaceFrame(doc: OpenDocument | null) {
+  const tool = useUi((s) => s.tool);
+  const board = useBoards((s) => (doc ? s.boards[doc.docId] : undefined));
+  const split = useBoards((s) => (doc ? s.splits[doc.docId] : undefined));
+  const docs = useDocuments((s) => s.docs);
+  if (!doc) return null;
+  const title = `${doc.name}  -  MECH PDF`;
+  const meta = `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(doc.sizeBytes)}`;
+  if (tool === "merge" && board) {
+    const files = docs.filter((d) => board.plan.some((s) => s.docId === d.docId));
+    const bytes = files.reduce((sum, d) => sum + d.sizeBytes, 0);
+    return {
+      title: "Merge  -  MECH PDF",
+      path: `${files.length} ${files.length === 1 ? "FILE" : "FILES"} OPEN`,
+      meta: `${pagesLabel(flatten(board.plan).length)}   ·   ${formatBytes(bytes)}`,
+      right: `${board.selected.size} SELECTED`,
+    };
+  }
+  if (tool === "split" && split) {
+    const parts = splitParts(split, doc.pageCount).length;
+    return { title, path: doc.path, meta, right: `${parts} ${parts === 1 ? "PART" : "PARTS"}` };
+  }
+  return { title, path: doc.path, meta, right: `PDFIUM   ·   ${zoomLabel(doc.zoom ?? 1)}` };
+}
 
 /** Screen switch: launcher | workspace | settings (Phase 8). */
 export default function App() {
@@ -18,15 +47,13 @@ export default function App() {
   const opening = useDocuments((s) => s.opening);
   const doc = useActiveDocument();
 
-  if (screen === "workspace" && doc) {
+  const frame = useWorkspaceFrame(doc);
+
+  if (screen === "workspace" && doc && frame) {
     return (
       <AppShell
-        title={`${doc.name}  -  MECH PDF`}
-        status={{
-          path: opening ? "OPENING" : doc.path,
-          meta: `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(doc.sizeBytes)}`,
-          right: `PDFIUM   ·   ${zoomLabel(doc.zoom ?? 1)}`,
-        }}
+        title={frame.title}
+        status={{ path: opening ? "OPENING" : frame.path, meta: frame.meta, right: frame.right }}
       >
         <Workspace doc={doc} />
       </AppShell>

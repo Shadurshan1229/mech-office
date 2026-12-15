@@ -2,10 +2,14 @@ import { create } from "zustand";
 
 /** Single window, no router: the current screen lives here (CLAUDE.md). */
 export type Screen = "launcher" | "workspace" | "settings";
+/** What the workspace shows. Organize and extract pages share the merge board. */
+export type Tool = "pages" | "merge" | "split";
 
 type UiState = {
   screen: Screen;
   setScreen: (s: Screen) => void;
+  tool: Tool;
+  setTool: (t: Tool) => void;
   /** Error shown under the toolbar until dismissed. */
   notice: string | null;
   showNotice: (message: string) => void;
@@ -18,6 +22,8 @@ type UiState = {
 export const useUi = create<UiState>((set) => ({
   screen: "launcher",
   setScreen: (screen) => set({ screen }),
+  tool: "pages",
+  setTool: (tool) => set({ tool }),
   notice: null,
   showNotice: (notice) => set({ notice }),
   clearNotice: () => set({ notice: null }),

@@ -1,5 +1,6 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { PageRef } from "./pagePlan";
 
 /** Typed wrappers over the Rust commands (docs/spec/DATA_MODELS.md). The UI never reads PDF bytes. */
 
@@ -35,6 +36,40 @@ export const renderThumbs = (docId: string, width: number) => invoke<void>("rend
 export const closePdf = (docId: string) => invoke<void>("close_pdf", { docId });
 
 export const filesExist = (paths: string[]) => invoke<boolean[]>("files_exist", { paths });
+
+export type WriteOptions = {
+  keepBookmarksAndLinks: boolean;
+  bookmarkPerFile: boolean;
+  normalizeA4: boolean;
+  keepAttachments: boolean;
+};
+/** Pages are 1-based and inclusive. */
+export type SplitPart = { start: number; end: number; name: string };
+/** `outputPaths` can differ from the requested name when that was taken. */
+export type JobResult = { jobId: string; outputPaths: string[]; durationMs: number };
+export type JobProgress = { jobId: string; progress: number; label: string };
+
+export const writePagePlan = (jobId: string, pages: PageRef[], outPath: string, options: WriteOptions) =>
+  invoke<JobResult>("write_page_plan", {
+    jobId,
+    pages: pages.map(({ sourceDocId, sourceIndex, rotation }) => ({ sourceDocId, sourceIndex, rotation })),
+    outPath,
+    options,
+  });
+
+export const splitPdf = (
+  jobId: string,
+  docId: string,
+  parts: SplitPart[],
+  outDir: string,
+  newFolder: string | null,
+  keepBookmarks: boolean,
+) => invoke<JobResult>("split_pdf", { jobId, docId, parts, outDir, newFolder, keepBookmarks });
+
+export const cancelJob = (jobId: string) => invoke<void>("cancel_job", { jobId });
+
+export const onJobProgress = (handler: (progress: JobProgress) => void): Promise<UnlistenFn> =>
+  listen<JobProgress>("job-progress", ({ payload }) => handler(payload));
 
 export function onThumbReady(handler: (docId: string, index: number, url: string) => void): Promise<UnlistenFn> {
   return listen<ThumbReady>("thumb-ready", ({ payload }) =>

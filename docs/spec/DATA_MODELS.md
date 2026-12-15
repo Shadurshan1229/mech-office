@@ -72,8 +72,15 @@ Signatures never leave the app data dir except when stamped into a user's PDF.
 | name | string | yes | |
 | sizeBytes | number | yes | |
 | pageCount | number | yes | |
-| pages | PageRef[] | yes | Current order, after reorder / rotate / delete in the UI |
-| dirty | boolean | yes | True if the page plan differs from the file on disk |
+
+The page plan of a document lives next to it, in the `boards` store:
+
+| Field | Type | Notes |
+|---|---|---|
+| plan | Section[] | `{ docId, tag, pages: PageRef[] }`, one per file on the board, in output order |
+| savedPlan | Section[] | Plan as last saved. If `plan` differs, closing the tab asks first |
+| past / future | Section[][] | Undo and redo, 100 steps |
+| selected | Set of page keys | UI only |
 
 ### PageRef
 
@@ -81,8 +88,8 @@ Signatures never leave the app data dir except when stamped into a user's PDF.
 |---|---|---|
 | sourceDocId | string | Lets merge boards mix pages from several files (tag A, B...) |
 | sourceIndex | number | 0-based page index in the source file |
-| rotation | `0 \| 90 \| 180 \| 270` | |
-| selected | boolean | UI only |
+| rotation | `0 \| 90 \| 180 \| 270` | Added to the page's own rotation |
+| key | string | UI only. Unique per board, so a page and its duplicate differ |
 
 Organize / merge / split work on a page plan (`PageRef[]`) in the UI. Rust only writes the output when the user presses the action button.
 

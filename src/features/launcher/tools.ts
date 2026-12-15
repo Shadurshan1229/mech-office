@@ -13,6 +13,7 @@ import {
   Type,
   type LucideIcon,
 } from "lucide-react";
+import type { Tool } from "../../store/ui";
 
 export type ToolId =
   | "merge"
@@ -31,7 +32,15 @@ export type ToolId =
 export type ToolTileDef = { id: ToolId; name: string; blurb: string; key: string; icon: LucideIcon };
 export type ToolGroup = { label: string; tools: ToolTileDef[] };
 
-/** Launcher tiles, per Figma "PDF / Launcher - Desktop". Not wired in Phase 1. */
+/** Tiles that work, and the workspace tool each one opens. The others arrive in later phases. */
+export const TILE_TOOL: Partial<Record<ToolId, Tool>> = {
+  merge: "merge",
+  organize: "merge",
+  "extract-pages": "merge",
+  split: "split",
+};
+
+/** Launcher tiles, per Figma "PDF / Launcher - Desktop". */
 export const TOOL_GROUPS: ToolGroup[] = [
   {
     label: "ORGANIZE",

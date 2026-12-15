@@ -1,6 +1,7 @@
 import { FileText, X } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { useDocuments } from "../store/documents";
+import { closeTab } from "./openFiles";
 import { useUi } from "../store/ui";
 
 /** Open documents (Figma 129:981). Active tab = raised fill + full border. Tabs shrink to fit. */
@@ -8,16 +9,15 @@ export function DocTabs() {
   const docs = useDocuments((s) => s.docs);
   const activeId = useDocuments((s) => s.activeId);
   const activate = useDocuments((s) => s.activate);
-  const close = useDocuments((s) => s.close);
   const inWorkspace = useUi((s) => s.screen === "workspace");
 
-  return docs.map((doc) => {
+  return docs.filter((d) => !d.hidden).map((doc) => {
     const active = inWorkspace && doc.docId === activeId;
     return (
       <div
         key={doc.docId}
         title={doc.path}
-        onAuxClick={(e) => e.button === 1 && close(doc.docId)}
+        onAuxClick={(e) => e.button === 1 && void closeTab(doc.docId)}
         className={`flex min-w-16 max-w-55 items-center border transition-colors duration-150 ${
           active ? "border-border-default bg-bg-raised" : "border-transparent hover:bg-bg-hover"
         }`}
@@ -34,7 +34,7 @@ export function DocTabs() {
         <button
           type="button"
           aria-label={`Close ${doc.name}`}
-          onClick={() => close(doc.docId)}
+          onClick={() => void closeTab(doc.docId)}
           className="mx-1 flex size-5 shrink-0 items-center justify-center text-icon-default hover:bg-bg-panel"
         >
           <Icon icon={X} size={12} />
