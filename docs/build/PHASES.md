@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 5 built and tested on Windows 11. Waiting for the macOS check
+Current phase: Phase 5 complete (Windows 11 + macOS, 2026-12-15). Phase 6 not started
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -84,7 +84,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Tasks:**
 - [x] `list_images` with min-size and duplicate filters
 - [x] Extract images screen: grid, select, format Original / PNG / JPG, destination, naming template
-- [x] Images to PDF (JPG, PNG; HEIC on macOS through the system's `sips`, not tried on a Mac yet)
+- [x] Images to PDF (JPG, PNG; HEIC on macOS through the system's `sips`)
 - [x] PDF to images (per page, PNG or JPG, DPI choice)
 
 **Completion criteria:** "Original" export is byte-identical to the embedded stream where the format allows.

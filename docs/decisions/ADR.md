@@ -77,7 +77,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Images to PDF puts JPEG data in without re-encoding. Location, camera details and other metadata are removed, the colour profile stays. The photo's orientation is applied
 - HEIC: no permissive decoder exists, so macOS converts it with its own `/usr/bin/sips`. Windows does not offer HEIC
 - PDF to images stops at 150 megapixels per page and says so
-- macOS: not checked yet
+- macOS (Apple silicon): the image tools were checked by hand by Ajai. No separate result recorded for HEIC
 
 **Consequences:** Run `npm run setup:pdfium` once per machine before the first build, otherwise the build stops on a missing resource path.
 
