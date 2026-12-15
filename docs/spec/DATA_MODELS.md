@@ -154,6 +154,7 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `list_signatures` | none | `(Signature & { pngPath })[]`, newest first |
 | `add_signature` | `{ name, kind, createdAt, png: number[] }` | `Signature & { pngPath }` |
 | `remove_signature` | `{ id }` | none |
+| `take_opened_files` | none | `string[]`: files from "Open with". The event `files-opened` says there are new ones |
 | `import_signature` | `{ path, clearBackground }` | `{ png: number[], opaque }`. Nothing is saved yet |
 
 `CompressOptions` = `{ dpi: number | null, quality: number | null, stripMetadata, removeUnused, grayscale }`. `dpi` null keeps the resolution, `quality` null is lossless. Presets exist only in the UI (`src/lib/compress.ts`).

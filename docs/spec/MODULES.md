@@ -48,7 +48,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Images to PDF / PDF to images | COMPLETE | 5 | Images | Not in Figma: built from the existing layouts. Images to PDF has its own tab, PDF to images is in the tool rail |
 | Sign | COMPLETE | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
 | Done state | COMPLETE | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
-| Packaging | PLANNED | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
+| Packaging | IN PROGRESS | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
 
 ### Deferred
 

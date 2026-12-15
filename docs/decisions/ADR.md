@@ -167,3 +167,16 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Page content stays light in dark mode.
 - macOS window uses native traffic lights instead of the in-window controls.
 - Signature ink colour in the drawing pad is a hardcoded set (navy, black, blue), not tokens, because it is document content.
+
+---
+
+## ADR-011 - Packaging
+
+**Date:** 2026-12-15
+**Status:** Accepted, installers not built yet
+
+**Decision:**
+- Windows: one NSIS installer for the current user, no administrator rights. The WebView2 bootstrapper is embedded. It only runs, and only needs internet, if WebView2 is missing, and Windows 11 includes it. The full offline WebView2 would add about 127 MB.
+- macOS: `.dmg` for Apple silicon, macOS 13.3 or later (the CSS needs Safari 16.4). Signed ad hoc, without the hardened runtime: with it, macOS refuses to load PDFium, because an ad hoc signature has no team.
+- PDFs: the app offers itself under "Open with" and never takes over as default. On Windows the installer hooks do this (`src-tauri/windows/hooks.nsh`), because Tauri's own associations would change the default.
+- One window: a second start passes its files to the running app (`tauri-plugin-single-instance`, MIT/Apache). Off in dev builds, so that dev and the installed app can run side by side.
