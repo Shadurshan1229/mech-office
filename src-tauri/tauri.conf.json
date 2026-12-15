@@ -54,7 +54,7 @@
       "endpoints": [
         "https://github.com/Shadurshan1229/mech-office/releases/latest/download/latest.json"
       ],
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg0REM5RThGQzlGREFBOTAKUldTUXF2M0pqNTdjaEtmNmFlVzl3NzlyZHZIdUZsTStmNjYwMGw4bzRnQnpNRXBNcVZmU1o2MFEK",
       "requireSignedVersion": true,
       "windows": {
         "installMode": "passive"

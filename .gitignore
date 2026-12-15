@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Update signing keys: the private one must never be committed (docs/build/RELEASING.md)
+*.key
+*.key.pub
