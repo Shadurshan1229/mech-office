@@ -1,3 +1,29 @@
+mod commands;
+mod engine;
+mod jobs;
+
+use commands::EngineState;
+use engine::Engine;
+use tauri::{App, Manager, RunEvent, path::BaseDirectory};
+
+/// Starts the PDF engine and lets the webview read its render cache, and nothing else on disk.
+fn start_engine(app: &App) -> Result<Engine, String> {
+    let library_dir = app
+        .path()
+        .resolve("pdfium", BaseDirectory::Resource)
+        .map_err(|e| e.to_string())?;
+    let cache_root = app
+        .path()
+        .temp_dir()
+        .map_err(|e| e.to_string())?
+        .join("mech-office");
+    let engine = Engine::start(&library_dir, &cache_root).map_err(|e| e.to_string())?;
+    app.asset_protocol_scope()
+        .allow_directory(engine.cache().dir(), true)
+        .map_err(|e| e.to_string())?;
+    Ok(engine)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -6,6 +32,30 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_os::init())
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .manage(jobs::JobRunner::default())
+        .setup(|app| {
+            let engine = start_engine(app);
+            if let Err(e) = &engine {
+                eprintln!("{e}");
+            }
+            app.manage(EngineState(engine));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::open_pdf,
+            commands::render_page,
+            commands::render_thumbs,
+            commands::close_pdf,
+            commands::files_exist,
+            commands::cancel_job,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                if let Ok(engine) = &app.state::<EngineState>().0 {
+                    engine.cache().clear();
+                }
+            }
+        });
 }

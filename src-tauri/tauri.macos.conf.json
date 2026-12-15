@@ -20,5 +20,11 @@
         }
       }
     ]
+  },
+  "bundle": {
+    "resources": {
+      "resources/pdfium/libpdfium.dylib": "pdfium/libpdfium.dylib",
+      "resources/pdfium/licenses/": "pdfium/licenses/"
+    }
   }
 }

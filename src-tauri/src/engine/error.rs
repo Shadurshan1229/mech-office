@@ -1,0 +1,73 @@
+use pdfium_render::prelude::{PdfiumError, PdfiumInternalError};
+use serde::{Serialize, Serializer, ser::SerializeStruct};
+
+/// Every engine failure, with a message fit to show the user.
+/// Serialised to the UI as `{ code, message }` (docs/spec/DATA_MODELS.md).
+#[derive(Debug, thiserror::Error)]
+pub enum EngineError {
+    #[error("The PDF engine could not start: {0}")]
+    EngineUnavailable(String),
+    #[error("This file could not be found. It may have been moved or deleted.")]
+    NotFound,
+    #[error("MECH Office does not have permission to read this file.")]
+    PermissionDenied,
+    #[error("This PDF is password protected. Opening protected files is not supported yet.")]
+    PasswordRequired,
+    #[error("This file is damaged or is not a PDF.")]
+    Damaged,
+    #[error("This document is no longer open.")]
+    DocumentClosed,
+    #[error("Page {0} does not exist in this document.")]
+    PageOutOfRange(u32),
+    #[error("This page could not be displayed: {0}")]
+    Render(String),
+    #[error("A temporary file could not be written: {0}")]
+    Cache(String),
+    #[error("Cancelled.")]
+    Cancelled,
+}
+
+impl EngineError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::EngineUnavailable(_) => "engine_unavailable",
+            Self::NotFound => "not_found",
+            Self::PermissionDenied => "permission_denied",
+            Self::PasswordRequired => "password_required",
+            Self::Damaged => "damaged",
+            Self::DocumentClosed => "document_closed",
+            Self::PageOutOfRange(_) => "page_out_of_range",
+            Self::Render(_) => "render_failed",
+            Self::Cache(_) => "cache_failed",
+            Self::Cancelled => "cancelled",
+        }
+    }
+
+    /// For errors met while opening a file.
+    pub fn from_open(e: PdfiumError) -> Self {
+        match e {
+            PdfiumError::IoError(io) => Self::from_file_io(io),
+            PdfiumError::PdfiumLibraryInternalError(PdfiumInternalError::PasswordError) => {
+                Self::PasswordRequired
+            }
+            _ => Self::Damaged,
+        }
+    }
+
+    pub fn from_file_io(e: std::io::Error) -> Self {
+        match e.kind() {
+            std::io::ErrorKind::NotFound => Self::NotFound,
+            std::io::ErrorKind::PermissionDenied => Self::PermissionDenied,
+            _ => Self::Damaged,
+        }
+    }
+}
+
+impl Serialize for EngineError {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut s = serializer.serialize_struct("EngineError", 2)?;
+        s.serialize_field("code", self.code())?;
+        s.serialize_field("message", &self.to_string())?;
+        s.end()
+    }
+}

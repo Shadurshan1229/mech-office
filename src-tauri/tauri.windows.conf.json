@@ -15,5 +15,11 @@
         "shadow": true
       }
     ]
+  },
+  "bundle": {
+    "resources": {
+      "resources/pdfium/pdfium.dll": "pdfium/pdfium.dll",
+      "resources/pdfium/licenses/": "pdfium/licenses/"
+    }
   }
 }
