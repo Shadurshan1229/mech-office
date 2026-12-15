@@ -1,7 +1,9 @@
 [package]
 name = "mech-office"
 version = "0.1.0"
-description = "MECH Office - offline PDF tools"
+description = "MECH Office - PDF tools that run on your own computer"
+license = "MIT"
+repository = "https://github.com/Shadurshan1229/mech-office"
 authors = ["THE MECH STUDIO"]
 edition = "2024"
 
@@ -38,6 +40,7 @@ rayon = "1.12.0"
 jpeg-decoder = { version = "0.3.2", default-features = false }
 png = "0.18.1"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
 
 # Dependencies are optimised in dev too, otherwise page rendering and PNG encoding crawl.
 [profile.dev.package."*"]

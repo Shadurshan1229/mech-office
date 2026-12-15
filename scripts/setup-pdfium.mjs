@@ -1,6 +1,6 @@
 // Fetches the PDFium dynamic library for this OS into src-tauri/resources/pdfium/.
 // Run once per machine: npm run setup:pdfium
-// Dev-time only. The app itself never makes a network request (ADR-002).
+// Dev-time only. The app itself only goes online to look for updates (ADR-012).
 // The version must match the pdfium-render crate's target build (feature pdfium_8179).
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";

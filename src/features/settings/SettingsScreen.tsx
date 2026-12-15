@@ -18,6 +18,8 @@ import {
   SaveLocationRow,
   SuffixRow,
   ThemeRow,
+  UpdateCheckRow,
+  VersionRow,
 } from "./rows";
 import { ShortcutsPage } from "./ShortcutsPage";
 import { SignaturesPage } from "./SignaturesPage";
@@ -39,6 +41,7 @@ const General = () => (
     </Group>
     <Group label="PRIVACY">
       <NetworkRow />
+      <UpdateCheckRow />
       <RecentRow />
     </Group>
   </>
@@ -62,6 +65,7 @@ function Privacy() {
     <>
       <Group label="PRIVACY">
         <NetworkRow />
+        <UpdateCheckRow />
         <RecentRow />
         <RecentLimitRow />
       </Group>
@@ -79,20 +83,19 @@ function Privacy() {
 
 function About() {
   const version = useAppVersion();
-  const licences = () => void resolveResource("pdfium/licenses").then(revealFile, () => {});
+  const licences = () => void resolveResource("licenses/THIRD-PARTY-NOTICES.txt").then(revealFile, () => {});
   const value = (text: string) => <span className="t-mono-sm text-text-primary">{text}</span>;
   return (
     <>
       <Group label="MECH OFFICE">
-        <Row title="Version" hint="Never checks for updates. Install a newer version over this one.">
-          {value(version ?? "-")}
-        </Row>
+        <VersionRow version={version} />
         <Row title="PDF engine" hint="Opens, draws and checks every PDF on this device.">
           {value(`PDFium ${PDFIUM_VERSION}`)}
         </Row>
       </Group>
       <Group label="LICENCES">
-        <Row title="PDFium and the libraries it uses" hint="Open source, under BSD, MIT, Apache and similar licences.">
+        <Row title="MECH Office" hint="Open source under the MIT licence. The MECH name and logo are not part of it." />
+        <Row title="PDFium and other libraries" hint="Open source, under MIT, Apache, BSD and similar licences.">
           <Button variant="secondary" onClick={licences}>
             Show folder
           </Button>

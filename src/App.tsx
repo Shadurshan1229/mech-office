@@ -89,7 +89,7 @@ function ImagesScreen() {
       status={{
         path: `${images.length} ${images.length === 1 ? "IMAGE" : "IMAGES"}`,
         meta: formatBytes(bytes),
-        right: "PDFIUM   ·   OFFLINE",
+        right: "PDFIUM   ·   NO UPLOAD",
       }}
     >
       <ImagesToPdf />
@@ -141,7 +141,7 @@ function Screen() {
   return (
     <AppShell
       toolbarMeta={`${saved} ${saved === 1 ? "SIGNATURE" : "SIGNATURES"} SAVED`}
-      status={{ path: opening ? "OPENING" : "READY", meta: "12 TOOLS · V1", right: "PDFIUM   ·   OFFLINE" }}
+      status={{ path: opening ? "OPENING" : "READY", meta: "12 TOOLS · V1", right: "PDFIUM   ·   NO UPLOAD" }}
     >
       <Launcher />
     </AppShell>

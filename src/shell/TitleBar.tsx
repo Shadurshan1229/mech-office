@@ -13,7 +13,7 @@ import { WindowControls } from "./WindowControls";
 export function TitleBar({ title = "MECH OFFICE" }: { title?: string }) {
   const chip = (
     <span data-tauri-drag-region className="flex shrink-0 justify-self-end">
-      <Badge dot="positive">LOCAL · OFFLINE</Badge>
+      <Badge dot="positive">LOCAL · NO UPLOAD</Badge>
     </span>
   );
   const identity = (

@@ -9,6 +9,7 @@ import { toolName } from "../../lib/outputName";
 import { useRecent } from "../../store/recent";
 import { pickFolder } from "../../store/saveActions";
 import { useSettings } from "../../store/settings";
+import { useUpdates } from "../../store/updates";
 import type { Settings } from "../../types/settings";
 import { Row } from "./parts";
 
@@ -121,10 +122,41 @@ export function PresetRow() {
 
 export function NetworkRow() {
   return (
-    <Row title="Network" hint="The app ships without network code. Nothing to switch on.">
+    <Row title="Your files" hint="Every tool runs on this device. No uploads, no accounts, no tracking.">
       <Badge tone="success" dot="positive">
-        OFF BY DESIGN
+        NEVER UPLOADED
       </Badge>
+    </Row>
+  );
+}
+
+export function UpdateCheckRow() {
+  const [check, setCheck] = useSetting("checkForUpdates");
+  return (
+    <Row
+      title="Check for updates on start"
+      hint="Asks GitHub for the latest version number. GitHub sees your IP address, as with any website. Nothing else goes online."
+    >
+      <Checkbox label="Check for updates on start" hideLabel checked={check} onChange={setCheck} />
+    </Row>
+  );
+}
+
+export function VersionRow({ version }: { version: string | null }) {
+  const { status, version: newer, check, install } = useUpdates();
+  const hint = {
+    idle: "Checks only when you ask, or on start if that is on in Privacy & storage.",
+    checking: "Looking for a newer version.",
+    latest: "This is the latest version.",
+    available: `Version ${newer} is available. Updating restarts the app.`,
+    installing: "Installing the update. The app restarts by itself.",
+  }[status];
+  const busy = status === "checking" || status === "installing";
+  return (
+    <Row title={`Version ${version ?? "-"}`} hint={hint}>
+      <Button variant="secondary" disabled={busy} onClick={() => void (status === "available" ? install() : check())}>
+        {status === "available" || status === "installing" ? "Update now" : "Check for updates"}
+      </Button>
     </Row>
   );
 }

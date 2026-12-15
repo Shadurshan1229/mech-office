@@ -1,0 +1,23 @@
+# Releasing a new version
+
+Installed copies look for a newer version when they start and offer "Update now" (ADR-012).
+
+## Once: the update key
+
+Every update is signed. The app refuses anything signed with another key, so **if the private key is lost, installed copies can never be updated again**. Keep it and its password in a password manager. Never commit it.
+
+1. `npx tauri signer generate -w <folder outside the repo>/mech-office.key`, with a password
+2. Put the content of `mech-office.key.pub` in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. This one is public
+3. On GitHub: Settings > Secrets and variables > Actions. Add `TAURI_SIGNING_PRIVATE_KEY` (content of `mech-office.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+
+The repository must be public: installed copies download from its releases page without signing in.
+
+## Every version
+
+1. `npm version <x.y.z> --no-git-tag-version`, then commit. The version lives only in `package.json`
+2. If dependencies changed: `npm run notices`, and check that every licence fits ADR-008
+3. `git tag v<x.y.z>` and `git push origin master v<x.y.z>`. GitHub builds the Windows and macOS installers into a draft release
+4. Install both from the draft and try them
+5. Write what is new and publish the release. From then on it is offered as an update
+
+Installed copies only update to higher version numbers. To take back a bad release, publish a higher one.

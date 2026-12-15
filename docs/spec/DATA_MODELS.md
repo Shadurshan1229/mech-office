@@ -23,6 +23,7 @@ App data dir: `%APPDATA%\MECH Office\` on Windows, `~/Library/Application Suppor
 | nameSuffix | string | yes | Default `' - {tool}'` -> `Q4 pack - compressed.pdf` |
 | reopenLastFiles | boolean | yes | Default `true` |
 | compressPreset | `'light' \| 'balanced' \| 'strong'` | yes | Default `balanced` |
+| checkForUpdates | boolean | yes | Default `true` (ADR-012) |
 | recentLimit | number | yes | Default `20` |
 
 Validate with Zod on load. On invalid or missing file, fall back to defaults and rewrite.

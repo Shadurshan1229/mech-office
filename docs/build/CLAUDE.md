@@ -3,13 +3,13 @@
 > Read this file at the start of every session before touching any code.
 > Check PHASES.md to confirm the active phase before starting work.
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ---
 
 ## Project Summary
 
-MECH Office is a single-user, offline-only desktop app for Windows 11 and macOS. It is a small suite with a launcher; V1 ships only the PDF app, an offline replacement for sites like iLovePDF. Tools: merge, organize, split, compress, extract images, images to PDF, PDF to images, and sign with a saved signature. There is no account, no backend, no sync and no network code. Files open from disk, the Rust engine does all PDF work, and every result is written as a new file next to the original. It must feel instant and stay small. Owner and only user: Ajai.
+MECH Office is an open source (MIT), single-user desktop app for Windows 11 and macOS. It is a small suite with a launcher; V1 ships only the PDF app, an offline replacement for sites like iLovePDF. Tools: merge, organize, split, compress, extract images, images to PDF, PDF to images, and sign with a saved signature. There is no account, no backend and no sync. The only network code is the update check (ADR-012). Files open from disk, the Rust engine does all PDF work, and every result is written as a new file next to the original. It must feel instant and stay small. Owner: Ajai.
 
 ---
 
@@ -25,15 +25,15 @@ Drag and drop:   @dnd-kit/core + @dnd-kit/sortable (page board, file order)
 Icons:           lucide-react (strokeWidth 1.5)
 Animation:       Framer Motion (opacity and position only, 80-300 ms)
 Fonts:           Space Grotesk, Poppins, JetBrains Mono - bundled locally via @fontsource packages
-Tauri plugins:   dialog, fs, store, opener (reveal in folder), os
+Tauri plugins:   dialog, fs, store, opener (reveal in folder), os, single-instance, updater
 Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, serde, serde_json, thiserror, tokio, uuid
 PDF engine:      PDFium dynamic library bundled as a Tauri resource (per OS)
 Unit tests:      cargo test (engine), Vitest (TS logic)
 Targets:         Windows 11 (WebView2), macOS latest (WKWebView)
-Repo:            https://github.com/Shadurshan1229/mech-office (private)
+Repo:            https://github.com/Shadurshan1229/mech-office
 ```
 
-Not used, on purpose: Supabase, TanStack Query, React Router (single window, screen state in Zustand), any HTTP client, Google Fonts CDN, Ghostscript, MuPDF.
+Not used, on purpose: Supabase, TanStack Query, React Router (single window, screen state in Zustand), any other HTTP client, Google Fonts CDN, Ghostscript, MuPDF.
 
 ---
 
@@ -83,14 +83,14 @@ No `.env` files. This app has no secrets.
 
 ### Data and state
 - Settings writes: update Zustand first, persist via store plugin, revert and show the error on failure
-- Never put secrets or keys anywhere; there should be none
+- Never put secrets or keys in the repo. The private update key stays with Ajai and in GitHub secrets (RELEASING.md)
 
 ---
 
 ## Project Rules
 
-### Offline and privacy (ADR-002)
-- No network requests of any kind. No fetch to remote URLs, no CDN assets, no analytics, no updater
+### Offline and privacy (ADR-002, ADR-012)
+- No network requests except the update check in `src-tauri/src/updates.rs`. No fetch to remote URLs, no CDN assets, no analytics
 - Tauri CSP stays `default-src 'self'`; do not loosen it
 - Capabilities: only the fs scopes and plugins listed in the stack. No `http` plugin
 

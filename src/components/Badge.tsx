@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type Tone = "positive" | "neutral";
 
-/** Mono caps chip with an optional 6 px status square (e.g. LOCAL · OFFLINE). */
+/** Mono caps chip with an optional 6 px status square (e.g. LOCAL · NO UPLOAD). */
 export function Badge({ children, dot, tone }: { children: ReactNode; dot?: Tone; tone?: "success" }) {
   return (
     <span className={`inline-flex shrink-0 items-center gap-1.5 px-2 ${

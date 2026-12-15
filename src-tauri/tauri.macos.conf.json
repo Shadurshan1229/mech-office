@@ -28,7 +28,9 @@
     ],
     "resources": {
       "resources/pdfium/libpdfium.dylib": "pdfium/libpdfium.dylib",
-      "resources/pdfium/licenses/": "pdfium/licenses/"
+      "resources/pdfium/licenses/": "licenses/pdfium/",
+      "resources/THIRD-PARTY-NOTICES.txt": "licenses/THIRD-PARTY-NOTICES.txt",
+      "../LICENSE": "licenses/LICENSE.txt"
     },
     "fileAssociations": [
       {

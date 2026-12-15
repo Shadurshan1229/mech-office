@@ -15,7 +15,7 @@
   WriteRegStr SHCTX "Software\Classes\${PDF_PROGID}\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
   WriteRegStr SHCTX "Software\Classes\.pdf\OpenWithProgids" "${PDF_PROGID}" ""
   WriteRegStr SHCTX "${CAPABILITIES}" "ApplicationName" "MECH Office"
-  WriteRegStr SHCTX "${CAPABILITIES}" "ApplicationDescription" "Offline PDF tools"
+  WriteRegStr SHCTX "${CAPABILITIES}" "ApplicationDescription" "PDF tools that run on your own computer"
   WriteRegStr SHCTX "${CAPABILITIES}\FileAssociations" ".pdf" "${PDF_PROGID}"
   WriteRegStr SHCTX "Software\RegisteredApplications" "MECH Office" "${CAPABILITIES}"
   !insertmacro MECH_REFRESH_ASSOCIATIONS

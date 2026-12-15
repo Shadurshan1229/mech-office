@@ -3,6 +3,7 @@ mod engine;
 mod jobs;
 mod opened;
 mod signatures;
+mod updates;
 
 use commands::EngineState;
 use engine::Engine;
@@ -54,6 +55,8 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_os::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::FoundUpdate::default())
         .manage(jobs::JobRunner::default())
         .manage(OpenedFiles::default())
         .setup(|app| {
@@ -93,6 +96,8 @@ pub fn run() {
             commands::import_signature,
             commands::cancel_job,
             opened::take_opened_files,
+            updates::check_update,
+            updates::install_update,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

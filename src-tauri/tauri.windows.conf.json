@@ -22,7 +22,9 @@
     ],
     "resources": {
       "resources/pdfium/pdfium.dll": "pdfium/pdfium.dll",
-      "resources/pdfium/licenses/": "pdfium/licenses/"
+      "resources/pdfium/licenses/": "licenses/pdfium/",
+      "resources/THIRD-PARTY-NOTICES.txt": "licenses/THIRD-PARTY-NOTICES.txt",
+      "../LICENSE": "licenses/LICENSE.txt"
     },
     "windows": {
       "webviewInstallMode": {

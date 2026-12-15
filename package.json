@@ -2,6 +2,8 @@
   "name": "mech-office",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
+  "repository": "github:Shadurshan1229/mech-office",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +11,8 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",
-    "setup:pdfium": "node scripts/setup-pdfium.mjs"
+    "setup:pdfium": "node scripts/setup-pdfium.mjs",
+    "notices": "node scripts/gen-notices.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
