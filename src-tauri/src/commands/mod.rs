@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, State, WebviewWindow};
 
 use crate::engine::compress::CompressOptions;
 use crate::engine::convert::{ImageInput, PageSetup, PickedImage};
@@ -13,6 +13,7 @@ use crate::engine::write::{Estimate, PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
 use crate::jobs::{JobProgress, JobResult, JobRunner, PROGRESS_EVENT};
 use crate::signatures::{self, Import, Kind, Library, Signature};
+use crate::windows::Previews;
 
 /// The engine, or why it could not start. A missing PDFium library must not stop the app
 /// from opening; the reason is shown when the user opens a file.
@@ -52,10 +53,14 @@ struct ThumbReady {
 
 #[tauri::command]
 pub async fn open_pdf(
+    window: WebviewWindow,
     engine: State<'_, EngineState>,
+    previews: State<'_, Previews>,
     path: PathBuf,
 ) -> Result<OpenedPdf, EngineError> {
-    engine.get()?.open(path).await
+    let pdf = engine.get()?.open(path).await?;
+    previews.opened_pdf(window.label(), &pdf.doc_id);
+    Ok(pdf)
 }
 
 /// `scale` is pixels per PDF point, including the display's pixel ratio.

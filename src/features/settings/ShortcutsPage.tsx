@@ -36,6 +36,13 @@ const GROUPS: { label: string; shortcuts: Shortcut[] }[] = [
     ],
   },
   {
+    label: "PREVIEW",
+    shortcuts: [
+      { name: "Close the preview", keys: [["ESC"]] },
+      { name: "Copy a cell", keys: [mod("C")], hint: "In Excel and CSV files." },
+    ],
+  },
+  {
     label: "MERGE AND ORGANIZE",
     shortcuts: [
       { name: "Save as", keys: [mod("S")] },

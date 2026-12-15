@@ -11,6 +11,7 @@ import { Group, Row } from "./parts";
 import {
   DensityRow,
   NetworkRow,
+  OpenFilesRow,
   PresetRow,
   RecentLimitRow,
   RecentRow,
@@ -37,6 +38,7 @@ const General = () => (
     <Group label="FILES">
       <SaveLocationRow />
       <SuffixRow />
+      <OpenFilesRow />
       <ReopenRow />
     </Group>
     <Group label="PRIVACY">

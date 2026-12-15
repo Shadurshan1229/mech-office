@@ -13,6 +13,9 @@ export default defineConfig(() => ({
   //
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
+
+  // The app, and the small preview window that loads without it.
+  build: { rollupOptions: { input: ["index.html", "preview.html"] } },
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,

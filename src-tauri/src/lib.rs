@@ -2,14 +2,21 @@ mod commands;
 mod engine;
 mod jobs;
 mod opened;
+mod sheets;
 mod signatures;
 mod updates;
+mod windows;
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use commands::EngineState;
 use engine::Engine;
 use opened::OpenedFiles;
+use sheets::Tables;
 use signatures::Library;
-use tauri::{App, Manager, RunEvent, path::BaseDirectory};
+use tauri::{App, Manager, RunEvent, WindowEvent, path::BaseDirectory};
+use windows::Previews;
 
 /// Opens the signature folder and lets the webview show the pictures in it.
 fn open_signatures(app: &App) -> tauri::Result<Library> {
@@ -38,6 +45,31 @@ fn start_engine(app: &App) -> Result<Engine, String> {
     Ok(engine)
 }
 
+/// Set once the first window has been chosen. Files that arrive earlier wait in `OpenedFiles`.
+#[derive(Default)]
+struct Started(AtomicBool);
+
+/// How long macOS gets to say which file was double-clicked, before the app itself opens.
+const FILE_EVENT_WAIT: Duration =
+    Duration::from_millis(if cfg!(target_os = "macos") { 200 } else { 0 });
+
+/// Opens a preview when the app was started by a file, so the rest never has to load.
+fn show_first_window(app: &App) {
+    if let Ok(folder) = std::env::current_dir() {
+        app.state::<OpenedFiles>()
+            .add(opened::from_args(std::env::args(), &folder));
+    }
+    let app = app.handle().clone();
+    std::thread::spawn(move || {
+        let files = app.state::<OpenedFiles>();
+        if files.is_empty() {
+            std::thread::sleep(FILE_EVENT_WAIT);
+        }
+        app.state::<Started>().0.store(true, Ordering::Release);
+        windows::open(&app, files.take());
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
@@ -46,7 +78,7 @@ pub fn run() {
         builder
     } else {
         builder.plugin(tauri_plugin_single_instance::init(|app, args, folder| {
-            opened::show(app, opened::from_args(args, folder.as_ref()));
+            windows::open_soon(app, opened::from_args(args, folder.as_ref()));
         }))
     };
     builder
@@ -59,6 +91,9 @@ pub fn run() {
         .manage(updates::FoundUpdate::default())
         .manage(jobs::JobRunner::default())
         .manage(OpenedFiles::default())
+        .manage(Previews::default())
+        .manage(Tables::default())
+        .manage(Started::default())
         .setup(|app| {
             let engine = start_engine(app);
             if let Err(e) = &engine {
@@ -66,10 +101,7 @@ pub fn run() {
             }
             app.manage(EngineState(engine));
             app.manage(open_signatures(app)?);
-            if let Ok(folder) = std::env::current_dir() {
-                app.state::<OpenedFiles>()
-                    .add(opened::from_args(std::env::args(), &folder));
-            }
+            show_first_window(app);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -96,6 +128,11 @@ pub fn run() {
             commands::import_signature,
             commands::cancel_job,
             opened::take_opened_files,
+            windows::preview_file,
+            windows::open_in_office,
+            windows::open_table,
+            windows::table_size,
+            windows::table_cells,
             updates::check_update,
             updates::install_update,
         ])
@@ -107,11 +144,23 @@ pub fn run() {
                     engine.cache().clear();
                 }
             }
+            RunEvent::WindowEvent {
+                label,
+                event: WindowEvent::Destroyed,
+                ..
+            } => windows::closed(app, &label),
             #[cfg(target_os = "macos")]
             RunEvent::Opened { urls } => {
                 let paths = urls.iter().filter_map(|url| url.to_file_path().ok());
-                opened::show(app, paths.collect());
+                if app.state::<Started>().0.load(Ordering::Acquire) {
+                    windows::open_soon(app, paths.collect());
+                } else {
+                    app.state::<OpenedFiles>().add(paths);
+                }
             }
+            // A click on the Dock icon while only previews are open, or nothing.
+            #[cfg(target_os = "macos")]
+            RunEvent::Reopen { .. } => windows::open_soon(app, Vec::new()),
             _ => {}
         });
 }

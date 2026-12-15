@@ -10,6 +10,7 @@ describe("parseSettings", () => {
       nameSuffix: " - {tool}",
       reopenLastFiles: true,
       compressPreset: "balanced",
+      openFilesIn: "preview",
       checkForUpdates: true,
       recentLimit: 20,
     });

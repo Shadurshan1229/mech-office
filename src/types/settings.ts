@@ -20,6 +20,8 @@ export const SettingsSchema = z.object({
   nameSuffix: z.string().default(" - {tool}").catch(" - {tool}"),
   reopenLastFiles: z.boolean().default(true).catch(true),
   compressPreset: z.enum(["light", "balanced", "strong"]).default("balanced").catch("balanced"),
+  /** Where PDFs and images from Explorer or Finder open. Read by the Rust side (windows.rs). */
+  openFilesIn: z.enum(["preview", "office"]).default("preview").catch("preview"),
   checkForUpdates: z.boolean().default(true).catch(true),
   recentLimit: z.number().int().min(1).max(100).default(20).catch(20),
 });

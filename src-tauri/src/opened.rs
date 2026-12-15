@@ -8,6 +8,8 @@ use std::sync::{Mutex, PoisonError};
 
 use tauri::{AppHandle, Emitter, Manager, State};
 
+use crate::windows;
+
 /// Told to the window when the list has something new.
 const EVENT: &str = "files-opened";
 
@@ -20,6 +22,13 @@ impl OpenedFiles {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .extend(paths);
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_empty()
     }
 
     pub fn take(&self) -> Vec<PathBuf> {
@@ -36,15 +45,18 @@ pub fn from_args(args: impl IntoIterator<Item = String>, folder: &Path) -> Vec<P
         .collect()
 }
 
-/// Passes files to the window and brings it to the front.
+/// Passes files to the app's own window and brings it to the front. A window that is only starting
+/// takes them from the list by itself.
 pub fn show(app: &AppHandle, paths: Vec<PathBuf>) {
     app.state::<OpenedFiles>().add(paths);
-    let _ = app.emit(EVENT, ());
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
+    if let Err(e) = windows::show_main(app) {
+        eprintln!("{e}");
     }
+    tell(app);
+}
+
+pub fn tell(app: &AppHandle) {
+    let _ = app.emit_to(windows::MAIN, EVENT, ());
 }
 
 /// Files that are not open yet. Each one is handed over once.

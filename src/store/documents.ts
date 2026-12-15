@@ -38,6 +38,8 @@ type DocumentsState = {
   /** Opens the tabs of the last session. Without `active`, the home screen stays in front. */
   restore: (paths: string[], active: string | null) => Promise<void>;
   openPaths: (paths: string[]) => Promise<void>;
+  /** Opens one file in a preview window: not in the recent list, and without thumbnails. */
+  preview: (path: string) => Promise<void>;
   /** Opens files and adds them to this document's merge board, without leaving it. */
   appendPaths: (docId: string, paths: string[]) => Promise<void>;
   close: (docId: string) => void;
@@ -55,7 +57,7 @@ export const useDocuments = create<DocumentsState>((set, get) => {
     set((s) => ({ docs: s.docs.map((d) => (d.docId === docId ? { ...d, ...change } : d)) }));
 
   /** Opens one file, or finds it if it is open. Returns its id, or a message to show if it failed. */
-  const openOne = async (path: string, remember = true): Promise<{ docId: string } | { error: string }> => {
+  const openOne = async (path: string, remember = true, withThumbs = true): Promise<{ docId: string } | { error: string }> => {
     const name = fileName(path);
     if (!isPdf(path)) return { error: `${name} is not a PDF.` };
     const existing = get().docs.find((d) => d.path === path);
@@ -69,9 +71,11 @@ export const useDocuments = create<DocumentsState>((set, get) => {
       const doc: OpenDocument = { docId, path, name, sizeBytes, pageCount, pageSizes, zoom: null, page: 0, hidden: false };
       set((s) => ({ docs: [...s.docs, doc], thumbs: { ...s.thumbs, [docId]: [] } }));
       useBoards.getState().ensure(docId, pageCount);
-      renderThumbs(docId, Math.ceil(THUMB_WIDTH * window.devicePixelRatio)).catch(() => {
-        /* pages keep their blank placeholder */
-      });
+      if (withThumbs) {
+        renderThumbs(docId, Math.ceil(THUMB_WIDTH * window.devicePixelRatio)).catch(() => {
+          /* pages keep their blank placeholder */
+        });
+      }
       if (remember) void useRecent.getState().add({ path, name, sizeBytes, pageCount, openedAt: new Date().toISOString() });
       return { docId };
     } catch (e) {
@@ -82,14 +86,14 @@ export const useDocuments = create<DocumentsState>((set, get) => {
 
   // Opens run one after another, so dropping the same file twice cannot open two tabs.
   let queue: Promise<void> = Promise.resolve();
-  const enqueue = (paths: string[], onOpen: (docId: string) => void, remember = true): Promise<void> => {
+  const enqueue = (paths: string[], onOpen: (docId: string) => void, remember = true, withThumbs = true): Promise<void> => {
     if (paths.length === 0) return queue;
     queue = queue.then(async () => {
       useUi.getState().clearNotice();
       set({ opening: true });
       const errors: string[] = [];
       for (const path of paths) {
-        const result = await openOne(path, remember);
+        const result = await openOne(path, remember, withThumbs);
         if ("error" in result) errors.push(result.error);
         else onOpen(result.docId);
       }
@@ -144,6 +148,8 @@ export const useDocuments = create<DocumentsState>((set, get) => {
         },
         false,
       ),
+
+    preview: (path) => enqueue([path], (docId) => get().activate(docId), false, false),
 
     openPaths: (paths) =>
       enqueue(paths, (docId) => {

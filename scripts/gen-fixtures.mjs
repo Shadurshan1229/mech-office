@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crc32 } from "node:zlib";
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "src-tauri", "tests", "fixtures");
 mkdirSync(out, { recursive: true });
@@ -161,3 +162,66 @@ write("forms.pdf", forms());
 write("encrypted.pdf", pdf(many(1), { password: "fixture" }));
 // Damaged beyond repair: valid header, then the file is cut off.
 write("broken-xref.pdf", Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R\n"));
+
+// --- book.xlsx: a small workbook for MECH Office Preview ---
+const zip = (files) => {
+  const parts = [];
+  const index = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const body = Buffer.from(text);
+    const head = Buffer.alloc(26);
+    head.writeUInt16LE(20, 0);
+    head.writeUInt32LE(crc32(body), 10);
+    head.writeUInt32LE(body.length, 14);
+    head.writeUInt32LE(body.length, 18);
+    head.writeUInt16LE(name.length, 22);
+    parts.push(Buffer.from("PK\x03\x04"), head, Buffer.from(name), body);
+    const entry = Buffer.alloc(16);
+    entry.writeUInt32LE(offset, 12);
+    index.push(Buffer.from("PK\x01\x02"), Buffer.from([20, 0]), head, entry.subarray(2), Buffer.from(name));
+    offset += 30 + name.length + body.length;
+  }
+  const list = Buffer.concat(index);
+  const end = Buffer.alloc(18);
+  end.writeUInt16LE(Object.keys(files).length, 4);
+  end.writeUInt16LE(Object.keys(files).length, 6);
+  end.writeUInt32LE(list.length, 8);
+  end.writeUInt32LE(offset, 12);
+  return Buffer.concat([...parts, list, Buffer.from("PK\x05\x06"), end]);
+};
+const xml = (body) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${body}`;
+const MAIN_NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+const text = (ref, value, style = 0) => `<c r="${ref}" s="${style}" t="inlineStr"><is><t>${value}</t></is></c>`;
+const cell = (ref, value, style = 0, type = "n") => `<c r="${ref}" s="${style}" t="${type}"><v>${value}</v></c>`;
+const sheet = (rows) => xml(`<worksheet ${MAIN_NS}><sheetData>${rows.map(([n, cells]) => `<row r="${n}">${cells}</row>`).join("")}</sheetData></worksheet>`);
+const names = ["Sales", "Hidden", "Sparse"];
+writeFileSync(
+  join(out, "book.xlsx"),
+  zip({
+    "[Content_Types].xml": xml(
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${TYPE}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${TYPE}.styles+xml"/>${names.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${TYPE}.worksheet+xml"/>`).join("")}</Types>`,
+    ),
+    "_rels/.rels": xml(
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    ),
+    "xl/workbook.xml": xml(
+      `<workbook ${MAIN_NS} xmlns:r="${REL}"><sheets>${names.map((name, i) => `<sheet name="${name}" sheetId="${i + 1}"${name === "Hidden" ? ' state="hidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`,
+    ),
+    "xl/_rels/workbook.xml.rels": xml(
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId9" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
+    ),
+    "xl/styles.xml": xml(
+      `<styleSheet ${MAIN_NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="11"/></font><font><b/><sz val="11"/></font></fonts><fills count="1"><fill><patternFill patternType="none"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0"/><xf numFmtId="0" fontId="1" applyFont="1"/><xf numFmtId="4" fontId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" applyNumberFormat="1"/><xf numFmtId="15" fontId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+    ),
+    "xl/worksheets/sheet1.xml": sheet([
+      [1, ["Item", "Price", "Share", "Date", "Ok"].map((t, i) => text(`${"ABCDE"[i]}1`, t, 1)).join("")],
+      [2, text("A2", "Pens") + cell("B2", 1234.5, 2) + cell("C2", 0.256, 3) + cell("D2", 46372, 4) + cell("E2", 1, 0, "b")],
+      [3, text("A3", "Paper &amp; ink") + cell("B3", -7, 2) + cell("C3", 0, 3) + cell("D3", 46027, 4) + cell("E3", 0, 0, "b")],
+    ]),
+    "xl/worksheets/sheet2.xml": sheet([[1, text("A1", "secret")]]),
+    "xl/worksheets/sheet3.xml": sheet([[2, text("B2", "near")], [4, text("C4", "far")]]),
+  }),
+);

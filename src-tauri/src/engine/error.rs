@@ -61,6 +61,14 @@ pub enum EngineError {
     NoInk,
     #[error("{0} is damaged or is not a PNG or JPG image.")]
     NotAPicture(String),
+    #[error("This spreadsheet is damaged or is not an Excel, OpenDocument or CSV file.")]
+    SheetDamaged,
+    #[error("This spreadsheet is password protected. Protected files cannot be previewed.")]
+    SheetPassword,
+    #[error("There are no sheets to show in this file.")]
+    NoSheets,
+    #[error("This file is too large to preview.")]
+    PreviewTooLarge,
     #[error("Cancelled.")]
     Cancelled,
 }
@@ -95,6 +103,10 @@ impl EngineError {
             Self::SignatureNotRemoved(_) => "signature_not_removed",
             Self::NoInk => "no_ink",
             Self::NotAPicture(_) => "not_a_picture",
+            Self::SheetDamaged => "sheet_damaged",
+            Self::SheetPassword => "sheet_password",
+            Self::NoSheets => "no_sheets",
+            Self::PreviewTooLarge => "preview_too_large",
             Self::Cancelled => "cancelled",
         }
     }

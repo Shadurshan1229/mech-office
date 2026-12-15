@@ -41,6 +41,9 @@ jpeg-decoder = { version = "0.3.2", default-features = false }
 png = "0.18.1"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
+calamine = "0.40.0"
+csv = "1.4.0"
+encoding_rs = "0.8.44"
 
 # Dependencies are optimised in dev too, otherwise page rendering and PNG encoding crawl.
 [profile.dev.package."*"]

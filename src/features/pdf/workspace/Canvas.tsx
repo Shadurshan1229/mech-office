@@ -181,7 +181,8 @@ export function Canvas({
     <section className="flex min-w-0 flex-1 flex-col bg-bg-raised" aria-label="Pages">
       <CanvasBar doc={doc} zoom={zoom} left={left} />
       <div ref={scroller} tabIndex={0} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto focus-visible:outline-none">
-        <div className="relative mx-auto" style={{ height: layout.height, width: Math.max(layout.width, view.width) }}>
+        {/* Not the measured width: it is rounded, and half a pixel too much brings up a scrollbar. */}
+        <div className="relative min-w-full" style={{ height: layout.height, width: layout.width }}>
           {view.height > 0 &&
             doc.zoom !== null &&
             layout.pages.slice(first, last + 1).map((box, i) => (

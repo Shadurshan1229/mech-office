@@ -6,6 +6,7 @@ import { Select } from "../../components/Select";
 import { PRESETS, type PresetId } from "../../lib/compress";
 import { fileName } from "../../lib/format";
 import { toolName } from "../../lib/outputName";
+import { IS_MAC } from "../../shell/platform";
 import { useRecent } from "../../store/recent";
 import { pickFolder } from "../../store/saveActions";
 import { useSettings } from "../../store/settings";
@@ -92,6 +93,26 @@ export function SuffixRow() {
         options={options.map((value) => ({ value, label: value.trim() || "None" }))}
         onChange={setSuffix}
         className="w-55"
+      />
+    </Row>
+  );
+}
+
+export function OpenFilesRow() {
+  const [target, setTarget] = useSetting("openFilesIn");
+  return (
+    <Row
+      title={IS_MAC ? "Files opened from Finder" : "Files opened from Explorer"}
+      hint="PDFs and images. Excel and CSV files always open in Preview."
+    >
+      <Segmented
+        label="Files opened from outside"
+        value={target}
+        options={[
+          { value: "preview", label: "Preview" },
+          { value: "office", label: "MECH Office" },
+        ]}
+        onChange={setTarget}
       />
     </Row>
   );

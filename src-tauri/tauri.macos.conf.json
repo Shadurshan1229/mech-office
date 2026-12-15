@@ -17,7 +17,8 @@
         "trafficLightPosition": {
           "x": 14,
           "y": 21
-        }
+        },
+        "create": false
       }
     ]
   },
@@ -41,6 +42,60 @@
           "com.adobe.pdf"
         ],
         "name": "PDF document",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "xlsx",
+          "xlsm",
+          "xlsb",
+          "xls",
+          "ods",
+          "csv",
+          "tsv"
+        ],
+        "contentTypes": [
+          "org.openxmlformats.spreadsheetml.sheet",
+          "org.openxmlformats.spreadsheetml.sheet.macroenabled",
+          "com.microsoft.excel.sheet.binary.macroenabled",
+          "com.microsoft.excel.xls",
+          "org.oasis-open.opendocument.spreadsheet",
+          "public.comma-separated-values-text",
+          "public.tab-separated-values-text"
+        ],
+        "name": "Spreadsheet",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "png",
+          "jpg",
+          "jpeg",
+          "gif",
+          "webp",
+          "bmp",
+          "avif",
+          "svg",
+          "heic",
+          "heif",
+          "tif",
+          "tiff"
+        ],
+        "contentTypes": [
+          "public.png",
+          "public.jpeg",
+          "com.compuserve.gif",
+          "org.webmproject.webp",
+          "com.microsoft.bmp",
+          "public.avif",
+          "public.svg-image",
+          "public.heic",
+          "public.heif",
+          "public.tiff"
+        ],
+        "name": "Image",
         "role": "Viewer",
         "rank": "Alternate"
       }
