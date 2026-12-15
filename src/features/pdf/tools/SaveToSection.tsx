@@ -31,7 +31,7 @@ export function SaveToSection({
   return (
     <InspectorSection label="SAVE TO">
       <div className="flex flex-col gap-1.5">
-        <span className="t-mono-caps text-text-muted">FOLDER</span>
+        <span className="t-label-lg text-text-secondary">Folder</span>
         <button
           type="button"
           aria-label={`Folder: ${folder}. Choose another one`}

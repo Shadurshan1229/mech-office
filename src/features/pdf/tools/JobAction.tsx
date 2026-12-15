@@ -76,7 +76,7 @@ export function JobAction({
       <Button variant="signal" icon={icon} disabled={disabled || running} onClick={onRun} className="w-full">
         {label}
       </Button>
-      <p className="t-mono-caps truncate text-text-muted" title={target ?? note}>
+      <p className="t-mono-caps truncate text-text-secondary" title={target ?? note}>
         {target === undefined ? note : `→ ${target}`}
       </p>
     </>

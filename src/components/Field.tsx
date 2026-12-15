@@ -56,7 +56,7 @@ export function Field({ label, value, commit }: { label: string; value: string; 
   const [error, setError] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="t-mono-caps text-text-muted">{label.toUpperCase()}</span>
+      <span className="t-label-lg text-text-secondary">{label}</span>
       <DraftInput label={label} value={value} commit={commit} onError={setError} />
       {error && (
         <span role="alert" className="t-body-sm text-text-error">

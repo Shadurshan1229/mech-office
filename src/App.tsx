@@ -1,9 +1,11 @@
+import { MotionConfig } from "framer-motion";
 import { Launcher } from "./features/launcher/Launcher";
 import { MOCK_SIGNATURES_SAVED } from "./features/launcher/mock";
 import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
 import { formatBytes, pagesLabel } from "./lib/format";
 import { zoomLabel } from "./lib/zoom";
+import { DoneToast } from "./shell/DoneToast";
 import { AppShell } from "./shell/AppShell";
 import { useFileDrop, useShortcuts } from "./shell/openFiles";
 import { useThemeSync } from "./shell/theme";
@@ -78,7 +80,7 @@ function ImagesScreen() {
 }
 
 /** Screen switch: launcher | workspace | images | settings (Phase 8). */
-export default function App() {
+function Screen() {
   useThemeSync();
   useFileDrop();
   useShortcuts();
@@ -108,5 +110,14 @@ export default function App() {
     >
       <Launcher />
     </AppShell>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <Screen />
+      <DoneToast />
+    </MotionConfig>
   );
 }

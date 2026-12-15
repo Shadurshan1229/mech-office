@@ -27,7 +27,8 @@ export function SelectRow<T extends string | number>({
             const picked = options.find((o) => String(o.value) === e.target.value);
             if (picked) onChange(picked.value);
           }}
-          className="absolute inset-0 size-full cursor-default opacity-0"
+          // The open list takes its text size from here.
+          className="t-mono-sm absolute inset-0 size-full cursor-default opacity-0"
         >
           {options.map((o) => (
             <option key={o.value} value={String(o.value)}>

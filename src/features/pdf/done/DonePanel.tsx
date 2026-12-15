@@ -11,10 +11,12 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "../../../components/Button";
 import { ChangeBadge } from "../../../components/ChangeBadge";
 import { Icon } from "../../../components/Icon";
-import { fileName, formatBytes } from "../../../lib/format";
+import { formatBytes } from "../../../lib/format";
+import { doneTitle, savedAs } from "../../../lib/jobText";
 import { folderOf } from "../../../lib/outputName";
 import { openInTool, startTool } from "../../../shell/openFiles";
 import { useJob, type Job, type JobTool } from "../../../store/job";
@@ -29,15 +31,15 @@ const CHAIN: { tool: Tool; name: string; blurb: string; icon: LucideIcon }[] = [
   { tool: "compress", name: "Compress", blurb: "Make the file smaller", icon: Shrink },
 ];
 
-const TEXT: Record<JobTool, { title: string; tool: Tool | null; back: string }> = {
-  merge: { title: "Merged", tool: "merge", back: "Back to the board" },
-  organize: { title: "Saved", tool: "merge", back: "Back to the board" },
-  "extract-pages": { title: "Extracted", tool: "merge", back: "Back to the board" },
-  split: { title: "Split", tool: "split", back: "Back to the parts" },
-  compress: { title: "Compressed", tool: "compress", back: "Change settings" },
-  "extract-images": { title: "Exported", tool: "extract-images", back: "Back to the images" },
-  "pdf-to-images": { title: "Saved as images", tool: "pdf-to-images", back: "Change settings" },
-  "images-to-pdf": { title: "PDF ready", tool: null, back: "Back to the images" },
+const TEXT: Record<JobTool, { tool: Tool | null; back: string }> = {
+  merge: { tool: "merge", back: "Back to the board" },
+  organize: { tool: "merge", back: "Back to the board" },
+  "extract-pages": { tool: "merge", back: "Back to the board" },
+  split: { tool: "split", back: "Back to the parts" },
+  compress: { tool: "compress", back: "Change settings" },
+  "extract-images": { tool: "extract-images", back: "Back to the images" },
+  "pdf-to-images": { tool: "pdf-to-images", back: "Change settings" },
+  "images-to-pdf": { tool: null, back: "Back to the images" },
 };
 
 const duration = (ms: number) => (ms < 60_000 ? `${Math.max(0.1, ms / 1000).toFixed(1)} S` : `${Math.round(ms / 60_000)} MIN`);
@@ -77,9 +79,9 @@ function SavedAs({ job }: { job: Job }) {
         <Icon icon={count === 1 ? FileCheck : FolderCheck} size={18} className="shrink-0 text-icon-default" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="t-label-md truncate text-text-primary" title={first}>
-            {count === 1 ? fileName(first) : `${count} files in ${fileName(folder)}`}
+            {savedAs(job.outputPaths)}
           </span>
-          <span className="t-mono-caps truncate text-text-muted" title={folder}>
+          <span className="t-mono-caps truncate text-text-secondary" title={folder}>
             {folder}
           </span>
         </div>
@@ -94,7 +96,7 @@ function SavedAs({ job }: { job: Job }) {
           </Button>
         )}
       </div>
-      <p className="t-mono-caps text-text-muted">{job.tool === "images-to-pdf" ? "IMAGES" : "ORIGINAL"} KEPT UNTOUCHED</p>
+      <p className="t-mono-caps text-text-secondary">{job.tool === "images-to-pdf" ? "IMAGES" : "ORIGINAL"} KEPT UNTOUCHED</p>
     </InspectorSection>
   );
 }
@@ -129,8 +131,13 @@ export function DonePanel({ job }: { job: Job }) {
   const text = TEXT[job.tool];
   const saved = job.outputPaths.length > 0;
   return (
-    <aside className="flex w-80 shrink-0 flex-col bg-bg-base" aria-label="Result">
-      <div className="flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto p-4.5">
+    <aside className="flex w-80 shrink-0 flex-col overflow-hidden bg-bg-base" aria-label="Result">
+      <motion.div
+        initial={{ opacity: 0, x: 32 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto p-4.5"
+      >
         <header className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
             {saved && (
@@ -138,8 +145,8 @@ export function DonePanel({ job }: { job: Job }) {
                 <Icon icon={Check} size={14} />
               </span>
             )}
-            <h2 role="status" className="t-display-sm m-0 flex-1 text-text-primary">
-              {saved ? text.title : "Already small"}
+            <h2 className="t-display-sm m-0 flex-1 text-text-primary">
+              {doneTitle(job)}
             </h2>
             <button
               type="button"
@@ -151,7 +158,7 @@ export function DonePanel({ job }: { job: Job }) {
               <Icon icon={X} size={14} />
             </button>
           </div>
-          <p className="t-mono-caps text-text-muted">DONE IN {duration(job.durationMs)} · ON THIS MACHINE</p>
+          <p className="t-mono-caps text-text-secondary">DONE IN {duration(job.durationMs)} · ON THIS MACHINE</p>
         </header>
         {saved ? (
           <>
@@ -167,7 +174,7 @@ export function DonePanel({ job }: { job: Job }) {
             </p>
           </div>
         )}
-      </div>
+      </motion.div>
       <div className="flex shrink-0 flex-col gap-2 px-4.5 pt-2 pb-4.5">
         {job.tool === "compress" && saved ? (
           <Button variant="secondary" onClick={() => void startTool("compress")} className="w-full">

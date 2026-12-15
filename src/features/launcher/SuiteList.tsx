@@ -16,7 +16,7 @@ const APPS: SuiteApp[] = [
 export function SuiteList() {
   return (
     <aside className="flex w-55 shrink-0 flex-col gap-1 overflow-hidden bg-bg-base px-3 py-4">
-      <p className="t-mono-caps pb-2 text-text-muted">SUITE</p>
+      <p className="t-mono-caps pb-2 text-text-secondary">SUITE</p>
       {APPS.map((app) => (
         <div
           key={app.name}
@@ -28,14 +28,14 @@ export function SuiteList() {
           <Icon icon={app.icon} className={app.active ? "text-icon-active" : "text-icon-default"} />
           <span className={`t-label-md ${app.active ? "text-text-primary" : "text-text-secondary"}`}>{app.name}</span>
           <span className="flex-1" />
-          <span className="t-mono-caps text-text-muted">{app.tag}</span>
+          <span className="t-mono-caps text-text-secondary">{app.tag}</span>
         </div>
       ))}
       <span className="flex-1" />
       <div className="flex flex-col gap-1.5 border border-border-default px-2.5 py-3">
-        <p className="t-mono-caps text-text-muted">ENGINE</p>
+        <p className="t-mono-caps text-text-secondary">ENGINE</p>
         <p className="t-mono-sm text-text-secondary">PDFium 160.0.8179</p>
-        <p className="t-mono-caps text-text-muted">NETWORK</p>
+        <p className="t-mono-caps text-text-secondary">NETWORK</p>
         <p className="flex items-center gap-1.5">
           <span className="size-1.5 bg-data-positive" />
           <span className="t-mono-sm text-text-secondary">Disabled by design</span>

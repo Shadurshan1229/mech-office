@@ -68,7 +68,7 @@ const BoardPage = memo(function BoardPage({
       } ${dragged ? "opacity-40" : ""}`}
     >
       <PaperThumb src={src} size={size} rotation={page.rotation} />
-      <span className={`t-mono-caps ${selected ? "text-text-signal" : "text-text-muted"}`}>{label}</span>
+      <span className={`t-mono-caps ${selected ? "text-text-signal" : "text-text-secondary"}`}>{label}</span>
     </button>
   );
 });
@@ -120,7 +120,7 @@ function FileSection({
       <header className="flex items-center gap-2.5">
         <FileTag tag={section.tag} />
         <h3 className="t-label-lg m-0 truncate text-text-primary">{doc?.name}</h3>
-        <span className="t-mono-caps shrink-0 text-text-muted">
+        <span className="t-mono-caps shrink-0 text-text-secondary">
           {pagesLabel(pages.length)} · {formatBytes(doc?.sizeBytes ?? 0)}
         </span>
       </header>
@@ -143,7 +143,7 @@ function FileSection({
           </div>
         )}
         {pages.length === 0 && dropIndex === null && (
-          <p className="t-body-sm self-center text-text-muted">No pages left from this file. Drag some here, or undo.</p>
+          <p className="t-body-sm self-center text-text-secondary">No pages left from this file. Drag some here, or undo.</p>
         )}
       </div>
     </section>
@@ -253,7 +253,7 @@ export function PageBoard({ owner, board }: { owner: string; board: Board }) {
 
   return (
     <section className="relative flex min-w-0 flex-1 flex-col bg-bg-raised" aria-label="Page board">
-      <p className="t-mono-caps shrink-0 truncate px-4 py-2.5 text-text-muted">
+      <p className="t-mono-caps shrink-0 truncate px-4 py-2.5 text-text-secondary">
         {plan.length} {plan.length === 1 ? "FILE" : "FILES"} · {pagesLabel(total)} · DRAG TO REORDER · SHIFT-CLICK TO SELECT
       </p>
       <DndContext

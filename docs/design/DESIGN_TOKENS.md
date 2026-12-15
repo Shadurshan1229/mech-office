@@ -35,6 +35,7 @@ Text styles are classes: `display/sm` -> `.t-display-sm`, `mono/caps` -> `.t-mon
 | Active tab, active nav row | fill `--bg-raised` + 1px `--border-default` |
 | Primary action per screen | Signal button (`--bg-signal`), exactly one per screen |
 | Floating selection bar, inverse chips | `--bg-inverse` + `--text-inverse` |
+| "Done" message after every job | `--bg-inverse` + `--data-positive` check, beside the action button, 6 s (`src/shell/DoneToast.tsx`) |
 | Modal backdrop | `--bg-scrim` |
 | Success result | `--bg-success-subtle` + `--border-success` |
 | PDF page | `#FFFFFF` + 1px `--border-default`, forced light |
@@ -42,6 +43,11 @@ Text styles are classes: `display/sm` -> `.t-display-sm`, `mono/caps` -> `.t-mon
 ## Typography
 
 Uses MECH DS standard: Space Grotesk (UI), Poppins (body), JetBrains Mono (data, paths, sizes, caps labels). Bundled locally.
+
+Small text (decided by Ajai, 2026-12-15, differs from Figma): `--text-muted` is too faint at 11 px (contrast 3.6 in light, 4.4 in dark). Use `--text-secondary` for anything that has to be read, and keep muted for placeholders and missing files.
+
+- Section heading in an inspector: `.t-mono-caps` in `--text-primary`, with a full-width 1px line above it
+- Field label inside a section: `.t-label-lg`, normal case, `--text-secondary`
 
 ## Hard rules
 - Zero radius everywhere except toggle track

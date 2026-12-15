@@ -62,7 +62,7 @@ export function AppearanceMenu({ placement = "toolbar" }: { placement?: "toolbar
             rail ? "bottom-0 left-full ml-3" : "top-full right-0 mt-1"
           }`}
         >
-          <p className="t-mono-caps text-text-muted">THEME</p>
+          <p className="t-mono-caps text-text-secondary">THEME</p>
           <Segmented label="Theme" value={theme} options={THEMES} onChange={(v) => void update("theme", v)} />
           {error && <p className="t-body-sm text-text-error">{error}</p>}
         </div>

@@ -22,7 +22,7 @@ function ToolTile({ tool }: { tool: ToolTileDef }) {
           <Icon icon={tool.icon} className="text-icon-default" />
         </span>
         <span className="flex-1" />
-        <span className="t-mono-caps text-text-muted">{tool.key}</span>
+        <span className="t-mono-caps text-text-secondary">{tool.key}</span>
       </span>
       <span className="t-label-lg text-text-primary">{tool.name}</span>
       <span className="t-body-sm text-text-secondary">{tool.blurb}</span>
@@ -50,7 +50,7 @@ export function ToolGrid() {
     <>
       {TOOL_GROUPS.map((group) => (
         <section key={group.label} className="flex w-full flex-col gap-2.5">
-          <p className="t-mono-caps text-text-muted">{group.label}</p>
+          <p className="t-mono-caps text-text-secondary">{group.label}</p>
           <div className="grid w-full grid-cols-4 items-start gap-3">
             {group.tools.map((t) => (
               <ToolTile key={t.id} tool={t} />

@@ -69,17 +69,17 @@ function ImageCard({
     >
       <span className="relative flex min-h-0 w-full flex-1 items-center justify-center bg-bg-panel">
         {preview && <img src={preview} alt="" draggable={false} className="size-full object-contain" />}
-        {broken && <span className="t-body-sm text-text-muted">Cannot be read</span>}
+        {broken && <span className="t-body-sm text-text-secondary">Cannot be read</span>}
         <span className="absolute top-2.5 left-2.5">
           <CheckSquare checked={selected} />
         </span>
       </span>
       <span className="t-mono-caps flex h-7.5 w-full shrink-0 items-center gap-2 px-2.5">
-        <span className={selected ? "text-text-signal" : "text-text-muted"}>P{image.page}</span>
+        <span className={selected ? "text-text-signal" : "text-text-secondary"}>P{image.page}</span>
         <span className="t-mono-sm whitespace-nowrap text-text-primary">
           {image.widthPx} × {image.heightPx}
         </span>
-        <span className="min-w-0 flex-1 truncate text-right text-text-muted">
+        <span className="min-w-0 flex-1 truncate text-right text-text-secondary">
           {image.format.toUpperCase()} · {formatBytes(image.bytes)}
         </span>
       </span>
@@ -110,7 +110,7 @@ function ImageGrid({ docId, entry, filtered }: { docId: string; entry: Extractio
   return (
     <>
       <div className="flex h-15 shrink-0 items-center gap-3 px-6">
-        <p className="t-mono-caps min-w-0 flex-1 truncate text-text-muted">
+        <p className="t-mono-caps min-w-0 flex-1 truncate text-text-secondary">
           {[`${images.length} FOUND`, `${selected} SELECTED`, ...hidden].join(" · ")}
         </p>
         <Button variant="ghost" disabled={shown.length === 0} onClick={() => patch(docId, { off: new Set(unreadable) })}>
@@ -211,7 +211,7 @@ export function ExtractImagesTool({ doc }: { doc: OpenDocument }) {
     <>
       <section className="flex min-w-0 flex-1 flex-col bg-bg-raised" aria-label="Images">
         {ready && filtered && <ImageGrid docId={docId} entry={ready} filtered={filtered} />}
-        {!entry && <p className="t-mono-caps m-auto text-text-muted">LOOKING FOR IMAGES</p>}
+        {!entry && <p className="t-mono-caps m-auto text-text-secondary">LOOKING FOR IMAGES</p>}
         {entry && "error" in entry && <Message>{entry.error}</Message>}
       </section>
       {done ? (

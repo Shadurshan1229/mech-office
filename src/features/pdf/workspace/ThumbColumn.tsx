@@ -36,7 +36,7 @@ export function ThumbColumn({ doc }: { doc: OpenDocument }) {
 
   return (
     <aside className="flex w-35 shrink-0 flex-col bg-bg-base pt-3.5" aria-label="Page thumbnails">
-      <p className="t-mono-caps shrink-0 pb-3 text-center text-text-muted">PAGES · {pageCount}</p>
+      <p className="t-mono-caps shrink-0 pb-3 text-center text-text-secondary">PAGES · {pageCount}</p>
       <div
         ref={list}
         onScroll={(e) => {
@@ -61,7 +61,7 @@ export function ThumbColumn({ doc }: { doc: OpenDocument }) {
                 }`}
               >
                 <PaperThumb src={thumbs[index]} size={pageSizes[index]!} />
-                <span className={`t-mono-caps ${selected ? "text-text-signal" : "text-text-muted"}`}>
+                <span className={`t-mono-caps ${selected ? "text-text-signal" : "text-text-secondary"}`}>
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </button>

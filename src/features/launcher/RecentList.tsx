@@ -18,10 +18,10 @@ export function RecentList() {
   return (
     <aside className="flex w-80 shrink-0 flex-col gap-0.5 overflow-hidden bg-bg-base p-4">
       <div className="flex shrink-0 pb-2.5">
-        <p className="t-mono-caps text-text-muted">RECENT · {files.length}</p>
+        <p className="t-mono-caps text-text-secondary">RECENT · {files.length}</p>
         <span className="flex-1" />
         {files.length > 0 && (
-          <button type="button" onClick={() => void clear()} className="t-mono-caps text-text-muted hover:text-text-primary">
+          <button type="button" onClick={() => void clear()} className="t-mono-caps text-text-secondary hover:text-text-primary">
             CLEAR
           </button>
         )}
@@ -41,7 +41,7 @@ export function RecentList() {
                 <Icon icon={FileText} className={`shrink-0 ${gone ? "text-icon-muted" : "text-icon-default"}`} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.75">
                   <span className={`t-label-md truncate ${gone ? "text-text-muted" : "text-text-primary"}`}>{f.name}</span>
-                  <span className="t-mono-caps truncate text-text-muted">
+                  <span className="t-mono-caps truncate text-text-secondary">
                     {gone ? "MISSING" : `${formatBytes(f.sizeBytes)} · ${pagesLabel(f.pageCount)} · ${formatAge(f.openedAt)}`}
                   </span>
                 </span>

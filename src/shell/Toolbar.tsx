@@ -80,7 +80,7 @@ export function Toolbar({ meta }: { meta?: string }) {
       <span className="flex-1" />
       {home ? (
         <>
-          {meta && <span className="t-mono-caps whitespace-nowrap text-text-muted">{meta}</span>}
+          {meta && <span className="t-mono-caps whitespace-nowrap text-text-secondary">{meta}</span>}
           {meta && <Sep />}
           <AppearanceMenu />
         </>

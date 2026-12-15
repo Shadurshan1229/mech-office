@@ -50,7 +50,7 @@ function FileRow({ owner, section, board }: { owner: string; section: Section; b
         <span className="t-label-md truncate text-text-primary" title={name}>
           {name}
         </span>
-        <span className="t-mono-caps text-text-muted">
+        <span className="t-mono-caps text-text-secondary">
           {pagesLabel(section.pages.length)}
           {selected > 0 && ` · ${selected} SELECTED`}
         </span>

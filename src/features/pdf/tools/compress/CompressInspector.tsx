@@ -41,7 +41,7 @@ function EstimateBox({ doc, options }: { doc: OpenDocument; options: CompressOpt
   return (
     <div className="flex flex-col gap-2.5 border border-border-default bg-bg-raised p-3.5">
       <div className="flex items-center gap-2">
-        <span className="t-mono-md whitespace-nowrap text-text-muted">{formatBytes(before)}</span>
+        <span className="t-mono-md whitespace-nowrap text-text-secondary">{formatBytes(before)}</span>
         <Icon icon={ArrowRight} size={14} className="shrink-0 text-icon-muted" />
         <span className="t-mono-metric flex-1 whitespace-nowrap text-text-primary">
           {after === null ? "..." : formatBytes(after)}
@@ -54,7 +54,7 @@ function EstimateBox({ doc, options }: { doc: OpenDocument; options: CompressOpt
           style={{ width: `${after === null ? 0 : Math.max(1, (after / before) * 100)}%` }}
         />
       </div>
-      <p className="t-mono-caps text-text-muted">
+      <p className="t-mono-caps text-text-secondary">
         {after === null
           ? "WORKING OUT THE SIZE"
           : `${after < before ? "ESTIMATE" : "NOTHING TO GAIN"} · ${images} · ${pagesLabel(doc.pageCount)}`}

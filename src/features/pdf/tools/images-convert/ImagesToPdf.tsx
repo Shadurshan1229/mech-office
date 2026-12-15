@@ -25,7 +25,7 @@ const AREA = { width: 160, height: 184 };
 
 /** The page as it will be in the PDF: its shape, the margins, and the turned image. */
 function PagePreview({ image, setup }: { image: BoardImage; setup: PageSetup }) {
-  if (!image.file) return <span className="t-mono-caps text-text-muted">READING</span>;
+  if (!image.file) return <span className="t-mono-caps text-text-secondary">READING</span>;
   const { widthPx, heightPx, url } = image.file;
   const sideways = turned(image.rotation);
   const page = sideways ? pageLayout(heightPx, widthPx, setup) : pageLayout(widthPx, heightPx, setup);
@@ -201,7 +201,7 @@ export function ImagesToPdf() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 gap-px bg-border-default">
       <section className="flex min-w-0 flex-1 flex-col gap-3 bg-bg-raised pt-3" aria-label="Pages">
-        <p className="t-mono-caps shrink-0 truncate px-6 text-text-muted">
+        <p className="t-mono-caps shrink-0 truncate px-6 text-text-secondary">
           {images.length > 0 ? "ORDER HERE = ORDER IN THE PDF · DRAG TO MOVE" : "NO IMAGES YET"}
         </p>
         <Board images={images} setup={setup} />

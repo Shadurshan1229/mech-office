@@ -22,7 +22,7 @@ export function DropZone() {
         <p className="t-body-sm text-text-secondary">Opens instantly. Nothing leaves this machine.</p>
       </div>
       <span className="flex-1" />
-      <span className="t-mono-caps text-text-muted">{MOD_LABEL} O</span>
+      <span className="t-mono-caps text-text-secondary">{MOD_LABEL} O</span>
       <Button variant="primary" icon={FolderOpen} onClick={() => void pickAndOpen()}>
         Open file
       </Button>

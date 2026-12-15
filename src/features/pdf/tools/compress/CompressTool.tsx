@@ -77,7 +77,7 @@ function VersionSwitch({ original, onChange }: { original: boolean; onChange: (o
       type="button"
       aria-pressed={original === value}
       onClick={() => onChange(value)}
-      className={`t-mono-caps ${original === value ? "text-text-inverse" : "text-text-muted"}`}
+      className={`t-mono-caps text-text-inverse ${original === value ? "" : "opacity-65"}`}
     >
       {label}
     </button>
@@ -85,11 +85,12 @@ function VersionSwitch({ original, onChange }: { original: boolean; onChange: (o
   return (
     <span className="flex shrink-0 items-center gap-2 bg-bg-inverse px-2 py-1">
       {item("ORIGINAL", true)}
-      <span aria-hidden className="t-mono-caps text-text-muted">
+      <span aria-hidden className="t-mono-caps text-text-inverse opacity-65">
         |
       </span>
       {item("COMPRESSED", false)}
-      <span className="t-mono-caps text-text-muted">HOLD SPACE</span>
+      {/* Makes room for the zoom buttons in a narrow window. */}
+      <span className="t-mono-caps text-text-inverse opacity-65 max-[1160px]:hidden">HOLD SPACE</span>
     </span>
   );
 }
@@ -129,7 +130,7 @@ export function CompressTool({ doc }: { doc: OpenDocument }) {
         showOver={!original}
         left={
           <>
-            <span className="t-mono-caps min-w-0 truncate text-text-muted">
+            <span className="t-mono-caps min-w-0 truncate text-text-secondary">
               {result ? "SHOWING · COMPRESSED RESULT" : previewLabel(options)}
             </span>
             <VersionSwitch original={original} onChange={setPinned} />

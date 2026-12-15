@@ -21,7 +21,7 @@ function Inspector({ doc }: { doc: OpenDocument }) {
     <aside className="flex w-80 shrink-0 flex-col gap-4.5 overflow-hidden bg-bg-base p-4.5" aria-label="Document details">
       <header className="flex flex-col gap-1">
         <h2 className="t-display-sm m-0 text-text-primary">Document</h2>
-        <p className="t-mono-caps text-text-muted">RUNS LOCALLY · NO UPLOAD</p>
+        <p className="t-mono-caps text-text-secondary">RUNS LOCALLY · NO UPLOAD</p>
       </header>
       <dl className="m-0 flex flex-col gap-2">
         {facts.map(([label, value]) => (

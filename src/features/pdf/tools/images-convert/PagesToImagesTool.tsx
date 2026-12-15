@@ -80,7 +80,7 @@ function PagesInspector({ doc }: { doc: OpenDocument }) {
           options={DPI_CHOICES.map((value) => ({ value, label: `${value} DPI` }))}
           onChange={(value) => patch({ dpi: value })}
         />
-        <p className="t-mono-caps text-text-muted">
+        <p className="t-mono-caps text-text-secondary">
           PAGE {doc.page + 1} = {width} × {height} PX
         </p>
       </InspectorSection>

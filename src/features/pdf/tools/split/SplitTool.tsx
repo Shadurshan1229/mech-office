@@ -62,7 +62,7 @@ function PartCard({
           {index + 1}
         </span>
         <h3 className="t-label-lg m-0 shrink-0 text-text-primary">Part {index + 1}</h3>
-        <span className="t-mono-caps shrink-0 text-text-muted">
+        <span className="t-mono-caps shrink-0 text-text-secondary">
           {pageSpan(range)} · {pagesLabel(numberOfPages(range))}
         </span>
         <span className="flex-1" />
@@ -76,7 +76,7 @@ function PartCard({
           <div key={page} className="flex">
             <div className="flex w-27.5 flex-col items-center gap-1.5 p-1.5">
               <PaperThumb src={thumbs[page - 1]} size={doc.pageSizes[page - 1]!} />
-              <span className="t-mono-caps text-text-muted">{String(page).padStart(2, "0")}</span>
+              <span className="t-mono-caps text-text-secondary">{String(page).padStart(2, "0")}</span>
             </div>
             {page < range.end && (
               <button
@@ -114,7 +114,7 @@ function SplitBoard({ doc, split, parts }: { doc: OpenDocument; split: SplitPlan
   const cut = (page: number) => patchSplit(doc.docId, { mode: "ranges", ranges: toggleCut(parts, page) });
   return (
     <section className="flex min-w-0 flex-1 flex-col gap-3 bg-bg-raised pt-3" aria-label="Parts">
-      <p className="t-mono-caps shrink-0 truncate px-6 text-text-muted">
+      <p className="t-mono-caps shrink-0 truncate px-6 text-text-secondary">
         {pagesLabel(doc.pageCount)} → {parts.length} {parts.length === 1 ? "FILE" : "FILES"} · CLICK BETWEEN PAGES TO CUT
       </p>
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 pb-6">
@@ -164,7 +164,7 @@ function RangeRows({ doc, split }: { doc: OpenDocument; split: SplitPlan }) {
             value={String(range.start)}
             commit={(text) => setRange(i, { start: Number(text) })}
           />
-          <span className="t-mono-caps text-text-muted">TO</span>
+          <span className="t-mono-caps text-text-secondary">TO</span>
           <DraftInput
             numeric
             label={`Last page of part ${i + 1}`}
