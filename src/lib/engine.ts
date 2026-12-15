@@ -183,6 +183,9 @@ export const stampImages = (
   outPath: string,
 ) => invoke<JobResult>("stamp_images", { jobId, docId, images, stamps, flatten, outPath });
 
+/** Files the system asked the app to open ("Open with"). Each one is returned once. */
+export const takeOpenedFiles = () => invoke<string[]>("take_opened_files");
+
 export const cancelJob = (jobId: string) => invoke<void>("cancel_job", { jobId });
 
 export const onJobProgress = (handler: (progress: JobProgress) => void): Promise<UnlistenFn> =>

@@ -6,7 +6,7 @@ import { formatBytes, pagesLabel } from "./lib/format";
 import { zoomLabel } from "./lib/zoom";
 import { DoneToast } from "./shell/DoneToast";
 import { AppShell } from "./shell/AppShell";
-import { useFileDrop, useShortcuts } from "./shell/openFiles";
+import { useFileDrop, useOpenWith, useShortcuts } from "./shell/openFiles";
 import { useThemeSync } from "./shell/theme";
 import { flatten } from "./lib/pagePlan";
 import { useBoards } from "./store/boards";
@@ -95,6 +95,7 @@ function ImagesScreen() {
 function Screen() {
   useThemeSync();
   useFileDrop();
+  useOpenWith();
   useShortcuts();
   const screen = useUi((s) => s.screen);
   const opening = useDocuments((s) => s.opening);

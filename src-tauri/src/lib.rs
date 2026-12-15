@@ -1,10 +1,12 @@
 mod commands;
 mod engine;
 mod jobs;
+mod opened;
 mod signatures;
 
 use commands::EngineState;
 use engine::Engine;
+use opened::OpenedFiles;
 use signatures::Library;
 use tauri::{App, Manager, RunEvent, path::BaseDirectory};
 
@@ -37,13 +39,23 @@ fn start_engine(app: &App) -> Result<Engine, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // One window for all files. Not in dev, where it would hand over to the installed app.
+    let builder = if cfg!(debug_assertions) {
+        builder
+    } else {
+        builder.plugin(tauri_plugin_single_instance::init(|app, args, folder| {
+            opened::show(app, opened::from_args(args, folder.as_ref()));
+        }))
+    };
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_os::init())
         .manage(jobs::JobRunner::default())
+        .manage(OpenedFiles::default())
         .setup(|app| {
             let engine = start_engine(app);
             if let Err(e) = &engine {
@@ -51,6 +63,10 @@ pub fn run() {
             }
             app.manage(EngineState(engine));
             app.manage(open_signatures(app)?);
+            if let Ok(folder) = std::env::current_dir() {
+                app.state::<OpenedFiles>()
+                    .add(opened::from_args(std::env::args(), &folder));
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -76,14 +92,21 @@ pub fn run() {
             commands::remove_signature,
             commands::import_signature,
             commands::cancel_job,
+            opened::take_opened_files,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|app, event| {
-            if let RunEvent::Exit = event
-                && let Ok(engine) = &app.state::<EngineState>().0
-            {
-                engine.cache().clear();
+        .run(|app, event| match event {
+            RunEvent::Exit => {
+                if let Ok(engine) = &app.state::<EngineState>().0 {
+                    engine.cache().clear();
+                }
             }
+            #[cfg(target_os = "macos")]
+            RunEvent::Opened { urls } => {
+                let paths = urls.iter().filter_map(|url| url.to_file_path().ok());
+                opened::show(app, paths.collect());
+            }
+            _ => {}
         });
 }

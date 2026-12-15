@@ -22,9 +22,31 @@
     ]
   },
   "bundle": {
+    "targets": [
+      "app",
+      "dmg"
+    ],
     "resources": {
       "resources/pdfium/libpdfium.dylib": "pdfium/libpdfium.dylib",
       "resources/pdfium/licenses/": "pdfium/licenses/"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "pdf"
+        ],
+        "contentTypes": [
+          "com.adobe.pdf"
+        ],
+        "name": "PDF document",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.3",
+      "signingIdentity": "-",
+      "hardenedRuntime": false
     }
   }
 }

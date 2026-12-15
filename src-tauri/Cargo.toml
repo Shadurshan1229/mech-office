@@ -37,6 +37,7 @@ flate2 = "1.1.11"
 rayon = "1.12.0"
 jpeg-decoder = { version = "0.3.2", default-features = false }
 png = "0.18.1"
+tauri-plugin-single-instance = "2"
 
 # Dependencies are optimised in dev too, otherwise page rendering and PNG encoding crawl.
 [profile.dev.package."*"]

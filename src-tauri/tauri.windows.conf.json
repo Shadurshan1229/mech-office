@@ -17,9 +17,22 @@
     ]
   },
   "bundle": {
+    "targets": [
+      "nsis"
+    ],
     "resources": {
       "resources/pdfium/pdfium.dll": "pdfium/pdfium.dll",
       "resources/pdfium/licenses/": "pdfium/licenses/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsh"
+      }
     }
   }
 }

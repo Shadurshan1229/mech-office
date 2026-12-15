@@ -1,6 +1,8 @@
 import { useEffect } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, open, type DialogFilter } from "@tauri-apps/plugin-dialog";
+import { takeOpenedFiles } from "../lib/engine";
 import { stepZoom } from "../lib/zoom";
 import { hasUnsavedWork, useBoards } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
@@ -122,6 +124,23 @@ export function useFileDrop(): void {
         void (screen === "workspace" && tool === "merge" && doc ? appendPaths(doc.docId, payload.paths) : openFiles(payload.paths));
       }
     });
+    return () => {
+      unlisten.then((stop) => stop()).catch(() => {});
+    };
+  }, []);
+}
+
+/** Opens files from Explorer and Finder: the ones the app was started with, and later ones. */
+export function useOpenWith(): void {
+  useEffect(() => {
+    if (!IN_TAURI) return;
+    const take = () =>
+      takeOpenedFiles()
+        .then((paths) => (paths.length > 0 ? openFiles(paths) : undefined))
+        .catch(() => {});
+    // Listen first, so that nothing falls in between.
+    const unlisten = listen("files-opened", take);
+    void unlisten.then(take);
     return () => {
       unlisten.then((stop) => stop()).catch(() => {});
     };
