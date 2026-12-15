@@ -150,7 +150,11 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `pages_to_images` | `{ jobId, docId, pages: { index, name }[], format: 'png' \| 'jpg', dpi, outDir, newFolder }` | `JobResult`. `index` is 0-based |
 | `open_image` | `{ path, side }` | `{ widthPx, heightPx, sizeBytes, previewPath }`, turned upright |
 | `images_to_pdf` | `{ jobId, images: { path, rotation }[], setup: { a4, orientation: 'auto' \| 'portrait' \| 'landscape', marginMm }, outPath }` | `JobResult` |
-| `stamp_image` | `{ docId, pngPath, page, rect, flatten, outPath }` | `{ outPath }` |
+| `stamp_images` | `{ jobId, docId, images, stamps, flatten, outPath }` | `JobResult`. `images`: `{ signature: id }` or `{ png: number[] }` (the date). `stamps`: `{ image, page, rect }`, page 0-based, `rect` = `[x, y, w, h]` in points from the top left of the page as shown |
+| `list_signatures` | none | `(Signature & { pngPath })[]`, newest first |
+| `add_signature` | `{ name, kind, createdAt, png: number[] }` | `Signature & { pngPath }` |
+| `remove_signature` | `{ id }` | none |
+| `import_signature` | `{ path, clearBackground }` | `{ png: number[], opaque }`. Nothing is saved yet |
 
 `CompressOptions` = `{ dpi: number | null, quality: number | null, stripMetadata, removeUnused, grayscale }`. `dpi` null keeps the resolution, `quality` null is lossless. Presets exist only in the UI (`src/lib/compress.ts`).
 

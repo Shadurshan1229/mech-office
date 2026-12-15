@@ -127,6 +127,14 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 
 **Consequences:** This is a visual signature, not a cryptographic digital signature (no certificates). Say so in the Sign tool's help text if asked.
 
+**Details (Phase 6, 2026-12-15):**
+- Flattened: the picture is appended to the page's own content. Not flattened: a Stamp annotation that other programs can move. A picture used on many pages is stored once.
+- Every signed file is rendered again and compared with the original before it is published. It fails if anything but the signature changed, or if the signature did not arrive.
+- A cryptographic signature already in the document is dropped from the copy, because any change makes it invalid. The original keeps it.
+- Importing an opaque PNG turns its paper transparent and crops the margin. The user can keep the background.
+- The date is drawn by the UI as a picture, so it looks the same on screen and in the file.
+- Typed signatures use Homemade Apple, Yellowtail and Satisfy: handwriting fonts under Apache 2.0 (ADR-008). They are document content and never used in the interface.
+
 ---
 
 ## ADR-008 - Licence boundary

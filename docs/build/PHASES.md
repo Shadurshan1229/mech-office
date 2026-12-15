@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 5 complete (Windows 11 + macOS, 2026-12-15). Phase 6 not started
+Current phase: Phase 6 built and tested on Windows 11 (2026-12-15). Waiting for the macOS check
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -96,11 +96,11 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Goal:** Sign a PDF with a saved signature in under 10 seconds.
 
 **Tasks:**
-- [ ] Signature library in app data dir (index + PNGs)
-- [ ] New signature modal: Draw (ink colour, weight, undo, clear), Type, Import PNG
-- [ ] Place on page: drag, resize with handles, aspect lock, optional date beside it
-- [ ] `stamp_image` with flatten
-- [ ] "Same spot on every page" option
+- [x] Signature library in app data dir (index + PNGs)
+- [x] New signature modal: Draw (ink colour, weight, undo, clear), Type, Import PNG
+- [x] Place on page: drag, resize with handles, aspect lock, optional date beside it
+- [x] `stamp_images` with flatten
+- [x] "Same spot on every page" option
 
 **Completion criteria:** Signed file opens in Acrobat and Preview with the signature in the right place and not selectable as a separate object when flattened.
 

@@ -17,7 +17,8 @@ The engine is where files can get damaged, so it gets automated tests. The UI is
 | Engine: structure ops | Rust unit tests (`cargo test`) against fixtures; assert page count, order, rotation | High |
 | Engine: compress | Rust tests: output smaller, page count same, text still extractable | High |
 | Engine: images | Rust tests: count, dimensions, Original export byte-match | High |
-| Engine: stamp | Rust test: output opens, page count same, image XObject present on target page | High |
+| Engine: stamp | Rust test: output opens, page count same, image XObject present on target page, rotated pages, flattened and not, a missing signature is noticed | High |
+| Sign: placement | Vitest: start size, page edges, corner resize, date spot, same spot on pages of other sizes | High |
 | Settings store | Vitest: defaults, Zod fallback on corrupt JSON | Medium |
 | Page plan logic (reorder / select / split ranges) | Vitest | Medium |
 | UI screens | Manual on both OSes against Figma | Medium |
