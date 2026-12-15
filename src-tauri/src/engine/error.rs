@@ -59,8 +59,8 @@ pub enum EngineError {
     SignatureNotRemoved(String),
     #[error("There is nothing to see in this picture.")]
     NoInk,
-    #[error("{0} is damaged or is not a PNG image.")]
-    NotAPng(String),
+    #[error("{0} is damaged or is not a PNG or JPG image.")]
+    NotAPicture(String),
     #[error("Cancelled.")]
     Cancelled,
 }
@@ -94,7 +94,7 @@ impl EngineError {
             Self::SignatureNotSaved(_) => "signature_not_saved",
             Self::SignatureNotRemoved(_) => "signature_not_removed",
             Self::NoInk => "no_ink",
-            Self::NotAPng(_) => "not_a_png",
+            Self::NotAPicture(_) => "not_a_picture",
             Self::Cancelled => "cancelled",
         }
     }

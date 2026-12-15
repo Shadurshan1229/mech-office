@@ -111,9 +111,9 @@ export function useFileDrop(): void {
         setDragging(false);
         const { creating, setCreating } = useSign.getState();
         if (creating) {
-          // The New signature window is open. It takes a PNG and nothing else.
-          const png = payload.paths.find((p) => /\.png$/i.test(p));
-          if (png) setCreating({ mode: "import", file: png });
+          // The New signature window is open. It takes a picture and nothing else.
+          const picture = payload.paths.find((p) => /\.(png|jpe?g)$/i.test(p));
+          if (picture) setCreating({ mode: "import", file: picture });
           return;
         }
         const { appendPaths } = useDocuments.getState();

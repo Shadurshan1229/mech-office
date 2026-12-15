@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 6 built and tested on Windows 11 (2026-12-15). Waiting for the macOS check
+Current phase: Phase 6 complete (Windows 11 + macOS, 2026-12-15). Phase 7 not started
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -97,7 +97,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 **Tasks:**
 - [x] Signature library in app data dir (index + PNGs)
-- [x] New signature modal: Draw (ink colour, weight, undo, clear), Type, Import PNG
+- [x] New signature modal: Draw (ink colour, weight, undo, clear), Type, Import PNG or JPG
 - [x] Place on page: drag, resize with handles, aspect lock, optional date beside it
 - [x] `stamp_images` with flatten
 - [x] "Same spot on every page" option

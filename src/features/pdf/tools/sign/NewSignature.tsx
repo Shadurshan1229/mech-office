@@ -26,7 +26,7 @@ import { DrawPad } from "./DrawPad";
 const MODES: { mode: NewMode; name: string; icon: LucideIcon; kind: SignatureKind }[] = [
   { mode: "draw", name: "Draw", icon: Pencil, kind: "drawn" },
   { mode: "type", name: "Type", icon: Type, kind: "typed" },
-  { mode: "import", name: "Import PNG", icon: Upload, kind: "imported" },
+  { mode: "import", name: "Import image", icon: Upload, kind: "imported" },
 ];
 
 const FIELD = "t-mono-sm w-full border border-border-default bg-bg-base px-2.5 py-2 text-text-primary placeholder:text-text-muted";
@@ -86,7 +86,7 @@ function InkChoice({ color, onChange }: { color: string; onChange: (color: strin
 
 type Picked = { png: Uint8Array<ArrayBuffer>; url: string; opaque: boolean };
 
-/** Reads the chosen PNG again whenever the file or the background switch changes. */
+/** Reads the chosen picture again whenever the file or the background switch changes. */
 function useImport(path: string | undefined, clearBackground: boolean) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -158,12 +158,12 @@ export function NewSignature({ mode, file }: { mode: NewMode; file?: string }) {
     mode === "type" && text.trim()
       ? text.trim()
       : mode === "import" && file
-        ? fileName(file).replace(/\.png$/i, "")
+        ? fileName(file).replace(/\.(png|jpe?g)$/i, "")
         : `Signature ${count + 1}`;
   const ready = mode === "draw" ? strokes.length > 0 : mode === "type" ? typed !== null : picked !== null;
 
   const chooseFile = async () => {
-    const path = await open({ filters: [{ name: "PNG image", extensions: ["png"] }] }).catch(() => null);
+    const path = await open({ filters: [{ name: "Image", extensions: ["png", "jpg", "jpeg"] }] }).catch(() => null);
     if (path) setCreating({ mode: "import", file: path });
   };
 
@@ -294,13 +294,13 @@ export function NewSignature({ mode, file }: { mode: NewMode; file?: string }) {
 
           {mode === "import" && (
             <>
-              <Preview url={picked?.url ?? null} alt="The imported signature" empty="A PNG OF YOUR SIGNATURE" />
+              <Preview url={picked?.url ?? null} alt="The imported signature" empty="A PNG OR JPG OF YOUR SIGNATURE ON PAPER" />
               <div className="flex h-10 items-center gap-4">
                 <Button variant="secondary" icon={Upload} onClick={() => void chooseFile()}>
-                  {file ? "Choose another" : "Choose PNG"}
+                  {file ? "Choose another" : "Choose image"}
                 </Button>
                 {picked?.opaque && (
-                  <Checkbox label="Remove white background" checked={clearBackground} onChange={setClearBackground} />
+                  <Checkbox label="Remove paper background" checked={clearBackground} onChange={setClearBackground} />
                 )}
               </div>
             </>

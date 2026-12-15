@@ -131,7 +131,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Flattened: the picture is appended to the page's own content. Not flattened: a Stamp annotation that other programs can move. A picture used on many pages is stored once.
 - Every signed file is rendered again and compared with the original before it is published. It fails if anything but the signature changed, or if the signature did not arrive.
 - A cryptographic signature already in the document is dropped from the copy, because any change makes it invalid. The original keeps it.
-- Importing an opaque PNG turns its paper transparent and crops the margin. The user can keep the background.
+- Signatures can be imported from PNG and JPG (a phone photo). Paper turns transparent and the margin is cropped. Each spot is compared with the paper around it, so shadows and uneven light go too, and dust smaller than the dot of an i is dropped. The user can keep the background.
 - The date is drawn by the UI as a picture, so it looks the same on screen and in the file.
 - Typed signatures use Homemade Apple, Yellowtail and Satisfy: handwriting fonts under Apache 2.0 (ADR-008). They are document content and never used in the interface.
 

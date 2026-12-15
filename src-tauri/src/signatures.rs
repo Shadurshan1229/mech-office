@@ -7,7 +7,8 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use image::{ImageFormat, Rgba, RgbaImage};
+use image::metadata::Orientation;
+use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::engine::error::EngineError;
@@ -211,38 +212,213 @@ fn brightness(p: &Rgba<u8>) -> f32 {
     0.299 * f32::from(p[0]) + 0.587 * f32::from(p[1]) + 0.114 * f32::from(p[2])
 }
 
-/// Turns the paper of a scanned signature transparent. The edges of the strokes become half
-/// transparent instead of keeping a light fringe.
-fn clear_paper(image: &mut RgbaImage) {
-    let (w, h) = image.dimensions();
-    let mut edge: Vec<&Rgba<u8>> = image
-        .enumerate_pixels()
-        .filter(|(x, y, _)| *x == 0 || *y == 0 || x + 1 == w || y + 1 == h)
-        .map(|(_, _, p)| p)
-        .collect();
-    edge.sort_by(|a, b| brightness(a).total_cmp(&brightness(b)));
-    let paper = *edge[edge.len() / 2];
-    // Uneven light on the paper reaches down to here.
-    let light = brightness(&paper) * 0.88;
-    let dark = image.pixels().map(brightness).fold(f32::MAX, f32::min);
-    if light < 110.0 || light - dark < 20.0 {
-        return; // Light ink on dark paper, or nothing written on it.
+/// Decodes a JPG upright. Phone photos are far larger than needed, so it is read at a smaller scale.
+fn decode_jpeg(bytes: &[u8]) -> Option<RgbaImage> {
+    let mut decoder = jpeg_decoder::Decoder::new(bytes);
+    decoder
+        .scale((MAX_SIDE * 2) as u16, (MAX_SIDE * 2) as u16)
+        .ok()?;
+    let pixels = decoder.decode().ok()?;
+    let info = decoder.info()?;
+    let (w, h) = (u32::from(info.width), u32::from(info.height));
+    let mut image = match info.pixel_format {
+        jpeg_decoder::PixelFormat::L8 => {
+            DynamicImage::ImageLuma8(image::GrayImage::from_raw(w, h, pixels)?)
+        }
+        jpeg_decoder::PixelFormat::RGB24 => {
+            DynamicImage::ImageRgb8(image::RgbImage::from_raw(w, h, pixels)?)
+        }
+        _ => return None,
+    };
+    if let Some(turn) = decoder.exif_data().and_then(Orientation::from_exif_chunk) {
+        image.apply_orientation(turn);
     }
-    // The strokes are rarely as dark as their darkest spot.
-    let full = dark + (light - dark) * 0.35;
-    for p in image.pixels_mut() {
-        let alpha = ((light - brightness(p)) / (light - full)).clamp(0.0, 1.0);
+    Some(image.into_rgba8())
+}
+
+/// The colour of the paper in each part of the picture. Light falls off across a photo, and the
+/// phone itself often throws a shadow, so one colour for the whole sheet is not enough.
+struct Paper {
+    cell: u32,
+    columns: u32,
+    rows: u32,
+    colors: Vec<[f32; 3]>,
+}
+
+impl Paper {
+    fn of(image: &RgbaImage) -> Self {
+        let (w, h) = image.dimensions();
+        // Much wider than a pen stroke, so that every part shows some paper.
+        let cell = (w.max(h) / 40).max(24);
+        let (columns, rows) = (w.div_ceil(cell), h.div_ceil(cell));
+        let mut colors = Vec::with_capacity((columns * rows) as usize);
+        for row in 0..rows {
+            for column in 0..columns {
+                let mut part: Vec<&Rgba<u8>> = (row * cell..((row + 1) * cell).min(h))
+                    .flat_map(|y| {
+                        (column * cell..((column + 1) * cell).min(w)).map(move |x| (x, y))
+                    })
+                    .map(|(x, y)| image.get_pixel(x, y))
+                    .collect();
+                part.sort_by(|a, b| brightness(a).total_cmp(&brightness(b)));
+                // Ink is darker than paper. The very brightest pixels are noise.
+                let light =
+                    &part[part.len() * 7 / 10..(part.len() * 19 / 20).max(part.len() * 7 / 10 + 1)];
+                colors.push([0, 1, 2].map(|c| {
+                    light.iter().map(|p| f32::from(p[c])).sum::<f32>() / light.len() as f32
+                }));
+            }
+        }
+        let mut paper = Self {
+            cell,
+            columns,
+            rows,
+            colors,
+        };
+        paper.fill_ink();
+        paper
+    }
+
+    fn level(color: [f32; 3]) -> f32 {
+        0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]
+    }
+
+    /// A part that is all ink takes the paper of its neighbours. Shadows are never that dark.
+    fn fill_ink(&mut self) {
+        let before = self.colors.clone();
+        for row in 0..self.rows {
+            for column in 0..self.columns {
+                let brightest = (row.saturating_sub(2)..(row + 3).min(self.rows))
+                    .flat_map(|r| {
+                        (column.saturating_sub(2)..(column + 3).min(self.columns))
+                            .map(move |c| (r, c))
+                    })
+                    .map(|(r, c)| before[(r * self.columns + c) as usize])
+                    .max_by(|a, b| Self::level(*a).total_cmp(&Self::level(*b)))
+                    .unwrap_or([255.0; 3]);
+                let own = &mut self.colors[(row * self.columns + column) as usize];
+                if Self::level(*own) < Self::level(brightest) * 0.7 {
+                    *own = brightest.map(|v| v * 0.7);
+                }
+            }
+        }
+    }
+
+    /// Blends between the middles of the parts around this pixel.
+    fn at(&self, x: u32, y: u32) -> [f32; 3] {
+        let place = |v: u32, count: u32| {
+            let v = ((v as f32 + 0.5) / self.cell as f32 - 0.5).clamp(0.0, (count - 1) as f32);
+            (v as u32, (v as u32 + 1).min(count - 1), v.fract())
+        };
+        let (x0, x1, fx) = place(x, self.columns);
+        let (y0, y1, fy) = place(y, self.rows);
+        let color = |x: u32, y: u32| self.colors[(y * self.columns + x) as usize];
+        let (a, b, c, d) = (color(x0, y0), color(x1, y0), color(x0, y1), color(x1, y1));
+        [0, 1, 2].map(|i| {
+            let top = a[i] + (b[i] - a[i]) * fx;
+            let bottom = c[i] + (d[i] - c[i]) * fx;
+            (top + (bottom - top) * fy).max(1.0)
+        })
+    }
+}
+
+/// Turns the paper of a scanned or photographed signature transparent. The edges of the strokes
+/// become half transparent instead of keeping a light fringe.
+fn clear_paper(image: &mut RgbaImage) {
+    let paper = Paper::of(image);
+    let mut levels: Vec<f32> = paper.colors.iter().map(|c| Paper::level(*c)).collect();
+    levels.sort_by(f32::total_cmp);
+    if levels[levels.len() / 2] < 80.0 {
+        return; // Light ink on dark paper.
+    }
+    // First as if it lay on evenly lit, pure white paper.
+    let mut white = image.clone();
+    for (x, y, p) in white.enumerate_pixels_mut() {
+        let own = paper.at(x, y);
+        for c in 0..3 {
+            p[c] = (f32::from(p[c]) / own[c] * 255.0).min(255.0) as u8;
+        }
+    }
+    const LIGHT: f32 = 255.0 * 0.86;
+    let mut dark: Vec<f32> = white
+        .pixels()
+        .map(brightness)
+        .filter(|v| *v < LIGHT - 15.0)
+        .collect();
+    if dark.is_empty() {
+        return; // Nothing written on it.
+    }
+    dark.sort_by(f32::total_cmp);
+    // Most of a stroke is at least this dark.
+    let full = dark[dark.len() / 3].min(LIGHT - 20.0);
+    for p in white.pixels_mut() {
+        let alpha = ((LIGHT - brightness(p)) / (LIGHT - full)).clamp(0.0, 1.0);
         if alpha > 0.0 {
             for c in 0..3 {
-                let ink = (f32::from(p[c]) - (1.0 - alpha) * f32::from(paper[c])) / alpha;
+                let ink = (f32::from(p[c]) - (1.0 - alpha) * 255.0) / alpha;
                 p[c] = ink.clamp(0.0, 255.0) as u8;
             }
         }
         p[3] = (alpha * 255.0).round() as u8;
     }
+    remove_specks(&mut white);
+    *image = white;
 }
 
-/// Reads a PNG the user picked, cuts off its empty margin, and scales it down if it is large.
+/// Dust and camera noise: marks smaller than the dot of an i, and faint smudges.
+fn remove_specks(image: &mut RgbaImage) {
+    let (w, h) = image.dimensions();
+    let mut seen = vec![false; (w * h) as usize];
+    let mut marks: Vec<(Vec<(u32, u32)>, u8)> = Vec::new();
+    for start in (0..h).flat_map(|y| (0..w).map(move |x| (x, y))) {
+        if seen[(start.1 * w + start.0) as usize] || image.get_pixel(start.0, start.1)[3] == 0 {
+            continue;
+        }
+        seen[(start.1 * w + start.0) as usize] = true;
+        let (mut mark, mut next, mut darkest) = (vec![start], 0, 0);
+        while next < mark.len() {
+            let (x, y) = mark[next];
+            next += 1;
+            darkest = darkest.max(image.get_pixel(x, y)[3]);
+            for ny in y.saturating_sub(1)..(y + 2).min(h) {
+                for nx in x.saturating_sub(1)..(x + 2).min(w) {
+                    let at = (ny * w + nx) as usize;
+                    if !seen[at] && image.get_pixel(nx, ny)[3] > 0 {
+                        seen[at] = true;
+                        mark.push((nx, ny));
+                    }
+                }
+            }
+        }
+        marks.push((mark, darkest));
+    }
+    let Some((largest, _)) = marks.iter().max_by_key(|(m, _)| m.len()) else {
+        return;
+    };
+    // A stroke has an edge on both sides, so its area says how wide the pen is.
+    let is_edge = |&&(x, y): &&(u32, u32)| {
+        [
+            (x.wrapping_sub(1), y),
+            (x + 1, y),
+            (x, y.wrapping_sub(1)),
+            (x, y + 1),
+        ]
+        .iter()
+        .any(|&(x, y)| x >= w || y >= h || image.get_pixel(x, y)[3] == 0)
+    };
+    let edge = largest.iter().filter(is_edge).count().max(1);
+    let pen = 2.0 * largest.len() as f32 / edge as f32;
+    let dot = (pen * pen * 0.4).min(largest.len() as f32);
+    for (mark, darkest) in marks {
+        if (mark.len() as f32) < dot || darkest < 128 {
+            for (x, y) in mark {
+                image.get_pixel_mut(x, y)[3] = 0;
+            }
+        }
+    }
+}
+
+/// Reads a PNG or JPG the user picked, cuts off its empty margin, and scales it down if it is large.
 pub fn import(path: &Path, clear_background: bool) -> Result<Import, EngineError> {
     let name = || {
         path.file_name()
@@ -250,10 +426,16 @@ pub fn import(path: &Path, clear_background: bool) -> Result<Import, EngineError
             .unwrap_or_default()
     };
     let bytes = fs::read(path).map_err(|e| match EngineError::from_file_io(e) {
-        EngineError::Damaged => EngineError::NotAPng(name()),
+        EngineError::Damaged => EngineError::NotAPicture(name()),
         e => e,
     })?;
-    let mut image = decode(&bytes).ok_or_else(|| EngineError::NotAPng(name()))?;
+    // By what is in the file: pictures often have the wrong ending.
+    let picture = if bytes.starts_with(&[0xFF, 0xD8]) {
+        decode_jpeg(&bytes)
+    } else {
+        decode(&bytes)
+    };
+    let mut image = picture.ok_or_else(|| EngineError::NotAPicture(name()))?;
     let opaque = image.pixels().all(|p| p[3] == 255);
     if image.width().max(image.height()) > MAX_SIDE * 2 {
         image = fit(image, MAX_SIDE * 2);
@@ -389,7 +571,80 @@ mod tests {
         bar(Rgba([0, 0, 0, 0])).save(&file).unwrap();
         assert!(!import(&file, true).unwrap().opaque);
         fs::write(&file, b"not a picture").unwrap();
-        assert!(matches!(import(&file, true), Err(EngineError::NotAPng(_))));
+        assert!(matches!(
+            import(&file, true),
+            Err(EngineError::NotAPicture(_))
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// A phone photo: warm light that falls off, a soft shadow, noise and a speck of dust.
+    #[test]
+    fn a_photo_loses_its_paper_shadow_and_dust() {
+        let (w, h) = (1600_u32, 1200_u32);
+        let mut random = 7_u32;
+        let mut pixels = Vec::new();
+        for y in 0..h {
+            for x in 0..w {
+                random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let noise = (random >> 24) as f32 / 255.0 * 12.0 - 6.0;
+                let falloff = 1.0 - 0.35 * (x as f32 / w as f32);
+                let shadow = 1.0 - 0.35 * ((y as f32 - 500.0) / 300.0).clamp(0.0, 1.0);
+                let ink = (500..1100).contains(&x) && (600..616).contains(&y);
+                let dust = (200..203).contains(&x) && (200..203).contains(&y);
+                let color = if ink || dust {
+                    [45.0, 60.0, 110.0]
+                } else {
+                    [235.0, 222.0, 196.0]
+                };
+                pixels.extend(
+                    color.map(|v: f32| (v * falloff * shadow + noise).clamp(0.0, 255.0) as u8),
+                );
+            }
+        }
+        let mut jpeg = Vec::new();
+        jpeg_encoder::Encoder::new(&mut jpeg, 80)
+            .encode(&pixels, w as u16, h as u16, jpeg_encoder::ColorType::Rgb)
+            .unwrap();
+        let dir = temp_dir();
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("photo.jpg");
+        fs::write(&file, &jpeg).unwrap();
+
+        let result = import(&file, true).unwrap();
+        assert!(result.opaque);
+        let image = decode(&result.png).unwrap();
+        assert!(
+            image.width().abs_diff(600) < 8 && image.height().abs_diff(16) < 8,
+            "cut to the ink: {:?}",
+            image.dimensions()
+        );
+        for x in [20, 300, 580] {
+            let p = image.get_pixel(x, image.height() / 2);
+            assert!(p[3] > 230 && p[2] > p[0], "blue ink at {x}: {p:?}");
+        }
+        assert_eq!(
+            decode(&import(&file, false).unwrap().png)
+                .unwrap()
+                .dimensions(),
+            (1200, 900)
+        );
+
+        // Held sideways: the file says turn it a quarter clockwise.
+        let exif = b"\xFF\xE1\0\x22Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+        let turned = [&jpeg[..2], exif, &jpeg[2..]].concat();
+        fs::write(&file, turned).unwrap();
+        let image = decode(&import(&file, true).unwrap().png).unwrap();
+        assert!(
+            image.height() > image.width() * 10,
+            "{:?}",
+            image.dimensions()
+        );
+        fs::write(&file, &jpeg[..300]).unwrap();
+        assert!(matches!(
+            import(&file, true),
+            Err(EngineError::NotAPicture(_))
+        ));
         fs::remove_dir_all(dir).unwrap();
     }
 
