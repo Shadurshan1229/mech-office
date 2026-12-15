@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { cancelJob, onJobProgress, toEngineError, type JobResult } from "../lib/engine";
 
-export type JobTool = "merge" | "organize" | "extract-pages" | "split" | "compress" | "extract-images" | "images-to-pdf" | "pdf-to-images";
+export type JobTool = "merge" | "organize" | "extract-pages" | "split" | "compress" | "sign" | "extract-images" | "images-to-pdf" | "pdf-to-images";
 
 /** The running or last finished tool operation (DATA_MODELS.md). One at a time. */
 export type Job = {

@@ -8,6 +8,7 @@ const DONE: Record<JobTool, string> = {
   "extract-pages": "Extracted",
   split: "Split",
   compress: "Compressed",
+  sign: "Signed",
   "extract-images": "Exported",
   "pdf-to-images": "Saved as images",
   "images-to-pdf": "PDF ready",

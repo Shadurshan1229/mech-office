@@ -1,11 +1,21 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { compressPdf, exportImages, imagesToPdf, pagesToImages, splitPdf, writePagePlan } from "../lib/engine";
+import {
+  compressPdf,
+  exportImages,
+  imagesToPdf,
+  pagesToImages,
+  splitPdf,
+  stampImages,
+  writePagePlan,
+  type StampImage,
+} from "../lib/engine";
 import type { CompressOptions } from "../lib/compress";
 import { fileName } from "../lib/format";
 import { exportNames, type ImageFormat, type ImageInfo } from "../lib/images";
 import { flatten, type PlanPage } from "../lib/pagePlan";
 import { folderOf, joinPath, mergedName, partName, safeName, stem, toolName, withPdf } from "../lib/outputName";
+import { stamps } from "../lib/sign";
 import { everyN, type Range } from "../lib/splitRanges";
 import { useBoards, type Board, type SplitPlan } from "./boards";
 import { useDocuments, type OpenDocument } from "./documents";
@@ -14,6 +24,7 @@ import { IMAGES_ID, useImageBoard } from "./imageBoard";
 import { useJob, type JobTool } from "./job";
 import type { PageImages } from "./pageImages";
 import { useSettings } from "./settings";
+import { useSign } from "./sign";
 import { useStats } from "./stats";
 import { useUi } from "./ui";
 
@@ -143,6 +154,25 @@ export async function saveCompressed(docId: string, options: CompressOptions): P
     .getState()
     .run("compress", docId, (jobId) => compressPdf(jobId, docId, options, path), doc.sizeBytes);
   if (result && result.outputPaths.length > 0) void useStats.getState().record(1, doc.sizeBytes, result.outputBytes);
+}
+
+export const signedName = (name: string): string => toolName(name, useSettings.getState().settings.nameSuffix, "signed");
+
+export async function saveSigned(docId: string): Promise<void> {
+  const doc = source(docId);
+  const { placements, options, date } = useSign.getState();
+  const placed = placements[docId] ?? [];
+  if (!doc || placed.length === 0 || isBusy()) return;
+  const path = await resolvePath(doc.path, signedName(doc.name), false);
+  if (path === null) return;
+  const shownDate = options.addDate ? date : null;
+  const work = stamps(placed, doc.pageSizes, options.everyPage, shownDate);
+  const images: StampImage[] = work.signatures.map((signature) => ({ signature }));
+  if (shownDate) images.push({ png: Array.from(shownDate.png) });
+  const result = await useJob
+    .getState()
+    .run("sign", docId, (jobId) => stampImages(jobId, docId, images, work.stamps, options.flatten, path));
+  if (result) void useStats.getState().record(1);
 }
 
 /** Several images go into a new folder, unless the user chose where. */

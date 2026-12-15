@@ -10,7 +10,7 @@ const TOOLS: { id?: Tool; name: string; icon: LucideIcon }[] = [
   { id: "split", name: "Split", icon: Scissors },
   { id: "compress", name: "Compress", icon: Shrink },
   { name: "Edit", icon: Type },
-  { name: "Sign", icon: PenTool },
+  { id: "sign", name: "Sign", icon: PenTool },
   { name: "Watermark", icon: Droplet },
   { id: "extract-images", name: "Extract images", icon: Images },
   { id: "pdf-to-images", name: "PDF to images", icon: Image },

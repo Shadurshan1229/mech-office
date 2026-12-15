@@ -68,12 +68,15 @@ export function Canvas({
   doc,
   over = null,
   showOver = false,
+  overlay,
   left,
 }: {
   doc: OpenDocument;
   /** Draws another version of the pages, shown on top while `showOver` is set. */
   over?: RenderPage | null;
   showOver?: boolean;
+  /** What a tool puts on top of a page. `px` is CSS pixels per PDF point. */
+  overlay?: (page: number, px: number) => ReactNode;
   /** Left side of the bar above the pages. */
   left?: ReactNode;
 }) {
@@ -191,6 +194,8 @@ export function Canvas({
                 {...box}
                 scale={scale}
                 thumb={thumbs[first + i]}
+                overlay={overlay}
+                px={zoom * PX_PER_PT}
               />
             ))}
         </div>

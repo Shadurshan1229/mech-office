@@ -1,6 +1,5 @@
 import { MotionConfig } from "framer-motion";
 import { Launcher } from "./features/launcher/Launcher";
-import { MOCK_SIGNATURES_SAVED } from "./features/launcher/mock";
 import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
 import { formatBytes, pagesLabel } from "./lib/format";
@@ -17,6 +16,8 @@ import { useImageBoard } from "./store/imageBoard";
 import { useJob } from "./store/job";
 import { filterImages } from "./lib/images";
 import { splitParts } from "./store/saveActions";
+import { useSign } from "./store/sign";
+import { useSignatures } from "./store/signatures";
 import { useUi } from "./store/ui";
 
 /** Title and status bar of the workspace, which depend on the tool. */
@@ -27,6 +28,8 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
   const docs = useDocuments((s) => s.docs);
   const job = useJob((s) => s.job);
   const extraction = useExtractImages((s) => (doc ? s.docs[doc.docId] : undefined));
+  const placed = useSign((s) => (doc ? (s.placements[doc.docId]?.length ?? 0) : 0));
+  const everyPage = useSign((s) => s.options.everyPage);
   if (!doc) return null;
   const title = `${doc.name}  -  MECH PDF`;
   const meta = `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(doc.sizeBytes)}`;
@@ -56,6 +59,15 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
       path: job.outputPaths[0],
       meta: `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(job.outputBytes)}`,
       right: `SAVED TO DISK ${time}   ·   ${zoomLabel(doc.zoom ?? 1)}`,
+    };
+  }
+  if (tool === "sign") {
+    const count = placed * (everyPage ? doc.pageCount : 1);
+    return {
+      title,
+      path: doc.path,
+      meta: `PAGE ${doc.page + 1} / ${doc.pageCount}   ·   ${formatBytes(doc.sizeBytes)}`,
+      right: `${count} ${count === 1 ? "SIGNATURE" : "SIGNATURES"} PLACED   ·   ${zoomLabel(doc.zoom ?? 1)}`,
     };
   }
   return { title, path: doc.path, meta, right: `PDFIUM   ·   ${zoomLabel(doc.zoom ?? 1)}` };
@@ -89,6 +101,7 @@ function Screen() {
   const doc = useActiveDocument();
 
   const frame = useWorkspaceFrame(doc);
+  const saved = useSignatures((s) => s.list.length);
 
   if (screen === "images") return <ImagesScreen />;
 
@@ -105,7 +118,7 @@ function Screen() {
 
   return (
     <AppShell
-      toolbarMeta={`${MOCK_SIGNATURES_SAVED} SIGNATURES SAVED`}
+      toolbarMeta={`${saved} ${saved === 1 ? "SIGNATURE" : "SIGNATURES"} SAVED`}
       status={{ path: opening ? "OPENING" : "READY", meta: "12 TOOLS · V1", right: "PDFIUM   ·   OFFLINE" }}
     >
       <Launcher />

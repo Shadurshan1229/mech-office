@@ -6,6 +6,7 @@ import { hasUnsavedWork, useBoards } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
 import { isImage, useImageBoard } from "../store/imageBoard";
 import { saveBoard } from "../store/saveActions";
+import { useSign } from "../store/sign";
 import { useUi, type Tool } from "../store/ui";
 import { IMAGE_EXTENSIONS, IN_TAURI, IS_MAC } from "./platform";
 
@@ -108,6 +109,13 @@ export function useFileDrop(): void {
       else if (payload.type === "leave") setDragging(false);
       else if (payload.type === "drop") {
         setDragging(false);
+        const { creating, setCreating } = useSign.getState();
+        if (creating) {
+          // The New signature window is open. It takes a PNG and nothing else.
+          const png = payload.paths.find((p) => /\.png$/i.test(p));
+          if (png) setCreating({ mode: "import", file: png });
+          return;
+        }
         const { appendPaths } = useDocuments.getState();
         const { screen, tool } = useUi.getState();
         const doc = activeDocument();
@@ -126,7 +134,7 @@ const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
 export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(IS_MAC ? e.metaKey : e.ctrlKey) || e.altKey) return;
+      if (!(IS_MAC ? e.metaKey : e.ctrlKey) || e.altKey || useSign.getState().creating) return;
       if (e.key.toLowerCase() === "o" && !e.shiftKey) {
         e.preventDefault();
         if (!e.repeat) void pickAndOpen();
@@ -148,7 +156,7 @@ export function useShortcuts(): void {
           (key === "y" || e.shiftKey ? redo : undo)(doc.docId);
         }
       }
-      if (tool !== "pages" && tool !== "compress") return;
+      if (tool !== "pages" && tool !== "compress" && tool !== "sign") return;
       const zoom = doc.zoom ?? 1;
       const next =
         e.key === "+" || e.key === "=" ? stepZoom(zoom, 1) : e.key === "-" ? stepZoom(zoom, -1) : e.key === "0" ? 1 : null;

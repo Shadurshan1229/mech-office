@@ -5,6 +5,7 @@ import { CompressTool } from "../tools/compress/CompressTool";
 import { ExtractImagesTool } from "../tools/extract-images/ExtractImagesTool";
 import { PagesToImagesTool } from "../tools/images-convert/PagesToImagesTool";
 import { MergeTool } from "../tools/merge-organize/MergeTool";
+import { SignTool } from "../tools/sign/SignTool";
 import { SplitTool } from "../tools/split/SplitTool";
 import { Canvas } from "./Canvas";
 import { ThumbColumn } from "./ThumbColumn";
@@ -50,6 +51,7 @@ export function Workspace({ doc }: { doc: OpenDocument }) {
       )}
       {tool === "merge" && <MergeTool key={`merge-${doc.docId}`} docId={doc.docId} />}
       {tool === "compress" && <CompressTool key={`compress-${doc.docId}`} doc={doc} />}
+      {tool === "sign" && <SignTool key={`sign-${doc.docId}`} doc={doc} />}
       {tool === "extract-images" && <ExtractImagesTool key={`images-${doc.docId}`} doc={doc} />}
       {tool === "pdf-to-images" && <PagesToImagesTool key={`to-images-${doc.docId}`} doc={doc} />}
       {tool === "split" && <SplitTool doc={doc} />}

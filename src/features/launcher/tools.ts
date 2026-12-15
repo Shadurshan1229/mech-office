@@ -41,6 +41,7 @@ export const TILE_TOOL: Partial<Record<ToolId, Tool | "images">> = {
   merge: "merge",
   organize: "merge",
   compress: "compress",
+  sign: "sign",
   "extract-pages": "merge",
   split: "split",
   "extract-images": "extract-images",

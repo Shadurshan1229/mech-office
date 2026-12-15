@@ -6,6 +6,7 @@ import {
   FolderCheck,
   FolderOpen,
   GitMerge,
+  PenTool,
   Scissors,
   Shrink,
   X,
@@ -29,6 +30,7 @@ const CHAIN: { tool: Tool; name: string; blurb: string; icon: LucideIcon }[] = [
   { tool: "merge", name: "Merge", blurb: "Join with other files", icon: GitMerge },
   { tool: "split", name: "Split", blurb: "Cut into smaller files", icon: Scissors },
   { tool: "compress", name: "Compress", blurb: "Make the file smaller", icon: Shrink },
+  { tool: "sign", name: "Sign", blurb: "Place a saved signature", icon: PenTool },
 ];
 
 const TEXT: Record<JobTool, { tool: Tool | null; back: string }> = {
@@ -37,6 +39,7 @@ const TEXT: Record<JobTool, { tool: Tool | null; back: string }> = {
   "extract-pages": { tool: "merge", back: "Back to the board" },
   split: { tool: "split", back: "Back to the parts" },
   compress: { tool: "compress", back: "Change settings" },
+  sign: { tool: "sign", back: "Back to signing" },
   "extract-images": { tool: "extract-images", back: "Back to the images" },
   "pdf-to-images": { tool: "pdf-to-images", back: "Change settings" },
   "images-to-pdf": { tool: null, back: "Back to the images" },

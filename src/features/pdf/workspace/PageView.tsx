@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 
 /** Short wait before asking for a page, so fast scrolling skips pages that only fly past. */
 const SETTLE_MS = 60;
@@ -55,6 +55,9 @@ type Props = {
   scale: number;
   /** Shown stretched until the sharp render arrives. */
   thumb: string | undefined;
+  overlay: ((page: number, px: number) => ReactNode) | undefined;
+  /** CSS pixels per PDF point. */
+  px: number;
 };
 
 const NOTES: Partial<Record<string, string>> = { slow: "PREPARING PREVIEW", failed: "NO PREVIEW" };
@@ -70,6 +73,8 @@ export const PageView = memo(function PageView({
   height,
   scale,
   thumb,
+  overlay,
+  px,
 }: Props) {
   const page = usePageImage(render, index, scale);
   const second = usePageImage(over, index, scale);
@@ -91,6 +96,7 @@ export const PageView = memo(function PageView({
           className={`absolute inset-0 size-full ${showOver ? "" : "invisible"}`}
         />
       )}
+      {overlay?.(index, px)}
       {note && (
         <span className="t-mono-caps absolute top-2 right-2 bg-bg-inverse px-2 py-1 text-text-inverse">{note}</span>
       )}

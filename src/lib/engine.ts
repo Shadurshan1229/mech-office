@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { CompressOptions } from "./compress";
 import type { ImageFormat, ImageInfo, PageSetup } from "./images";
 import type { PageRef, Rotation } from "./pagePlan";
+import type { Stamp } from "./sign";
 
 /** Typed wrappers over the Rust commands (docs/spec/DATA_MODELS.md). The UI never reads PDF bytes. */
 
@@ -133,6 +134,54 @@ export const imagesToPdf = (
   setup: PageSetup,
   outPath: string,
 ) => invoke<JobResult>("images_to_pdf", { jobId, images, setup, outPath });
+
+export type SignatureKind = "drawn" | "typed" | "imported";
+export type Signature = {
+  id: string;
+  name: string;
+  kind: SignatureKind;
+  widthPx: number;
+  heightPx: number;
+  createdAt: string;
+  /** For showing it. The picture itself stays in the app data folder. */
+  url: string;
+};
+type StoredSignature = Omit<Signature, "url"> & { pngPath: string };
+
+const withUrl = ({ pngPath, ...signature }: StoredSignature): Signature => ({ ...signature, url: convertFileSrc(pngPath) });
+
+/** Newest first. */
+export const listSignatures = async () => (await invoke<StoredSignature[]>("list_signatures")).map(withUrl);
+
+export const addSignature = async (name: string, kind: SignatureKind, png: Uint8Array) =>
+  withUrl(
+    await invoke<StoredSignature>("add_signature", {
+      name,
+      kind,
+      createdAt: new Date().toISOString(),
+      png: Array.from(png),
+    }),
+  );
+
+export const removeSignature = (id: string) => invoke<void>("remove_signature", { id });
+
+/** `opaque` tells that the file has a background of its own. Nothing is saved yet. */
+export async function importSignature(path: string, clearBackground: boolean) {
+  const { png, opaque } = await invoke<{ png: number[]; opaque: boolean }>("import_signature", { path, clearBackground });
+  return { png: new Uint8Array(png), opaque };
+}
+
+/** A saved signature by its id, or a finished PNG. */
+export type StampImage = { signature: string } | { png: number[] };
+
+export const stampImages = (
+  jobId: string,
+  docId: string,
+  images: StampImage[],
+  stamps: Stamp[],
+  flatten: boolean,
+  outPath: string,
+) => invoke<JobResult>("stamp_images", { jobId, docId, images, stamps, flatten, outPath });
 
 export const cancelJob = (jobId: string) => invoke<void>("cancel_job", { jobId });
 
