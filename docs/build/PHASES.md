@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 11 (MECH Office Preview) built and tested on Windows 11 (2026-12-16), waiting for the macOS check. Phases 9 and 10 built, waiting for the first release. Repo is public. Phase 8 complete
+Current phase: none active. Phase 11 (MECH Office Preview) complete on Windows 11 and macOS (2026-12-16). Phases 9 and 10 built, waiting for the first release. Repo is public. Phase 8 complete
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -166,7 +166,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] "Open with" for the new file types on both systems, never as the default
 - [x] Setting: files from Explorer or Finder open in Preview or in MECH Office
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-16)
 
 **Measured (Windows, release build), from start to content:** PDF 0.5 s, small Excel file 0.4 s, CSV with 200,000 rows 0.5 s, Excel file with 100,000 rows (49 MB, uncompressed) 1.2 s. With the program already running: 0.2 s, large Excel file 0.65 s.
 
