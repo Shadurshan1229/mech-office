@@ -4,8 +4,8 @@
 //! page labels, forms and attachments stay. Only signature values go: a signature cannot stay
 //! valid once the file changes.
 
-mod pixels;
-mod usage;
+pub(super) mod pixels;
+pub(super) mod usage;
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -268,7 +268,7 @@ impl Prepared {
             if image.is_mask || (to_width, to_height) == (width, height) {
                 return None; // already well compressed, so only scaling helps
             }
-            let drawn = draw(self.single_image(image.id, to_width, to_height)?)?;
+            let drawn = draw(single_image(doc, image.id, to_width, to_height)?)?;
             if (drawn.width() as usize, drawn.height() as usize) != (to_width, to_height) {
                 return None;
             }
@@ -316,56 +316,6 @@ impl Prepared {
             .then(|| Stream::new(dict, content).with_compression(false))
     }
 
-    /// A one-page PDF that shows only this image, without its mask.
-    fn single_image(&self, id: ObjectId, width: usize, height: usize) -> Option<Vec<u8>> {
-        let source = self.source.doc();
-        let Object::Stream(stream) = source.objects.get(&id)? else {
-            return None;
-        };
-        let mut image = stream.clone();
-        for key in ["SMask", "Mask", "Metadata", "OC", "StructParent"] {
-            image.dict.remove(key.as_bytes());
-        }
-        let space = resolved(source, image.dict.get(b"ColorSpace").unwrap_or(&NULL), 0)?;
-        if !space.is_null() {
-            image.dict.set("ColorSpace", space);
-        }
-        let mut doc = Document::new();
-        // A colour profile is a stream, and streams cannot be stored inside other objects.
-        let mut spaces = image
-            .dict
-            .get(b"ColorSpace")
-            .cloned()
-            .unwrap_or(Object::Null);
-        if let Object::Array(a) = &mut spaces {
-            for item in a.iter_mut() {
-                if matches!(item, Object::Stream(_)) {
-                    let stream = std::mem::replace(item, Object::Null);
-                    *item = Object::Reference(doc.add_object(stream));
-                }
-            }
-            image.dict.set("ColorSpace", spaces);
-        }
-        let image = doc.add_object(Object::Stream(image));
-        let content = format!("{width} 0 0 {height} 0 0 cm /I Do").into_bytes();
-        let content = doc.add_object(Stream::new(Dictionary::new(), content));
-        let pages = doc.new_object_id();
-        let page = doc.add_object(dictionary! {
-            "Type" => "Page",
-            "Parent" => pages,
-            "MediaBox" => vec![0.into(), 0.into(), (width as i64).into(), (height as i64).into()],
-            "Resources" => dictionary! { "XObject" => dictionary! { "I" => image } },
-            "Contents" => content,
-        });
-        let tree = dictionary! { "Type" => "Pages", "Count" => 1, "Kids" => vec![page.into()] };
-        doc.objects.insert(pages, Object::Dictionary(tree));
-        let root = doc.add_object(dictionary! { "Type" => "Catalog", "Pages" => pages });
-        doc.trailer.set("Root", root);
-        let mut bytes = Vec::new();
-        structure::save(&mut doc, &mut bytes).ok()?;
-        Some(bytes)
-    }
-
     /// A copy of the document with the new images and all lossless savings.
     fn assemble(&self, replaced: HashMap<ObjectId, Stream>, options: CompressOptions) -> Document {
         let cleaned = self.cleaned();
@@ -407,6 +357,60 @@ impl Prepared {
         }
         doc
     }
+}
+
+/// A one-page PDF that shows only this image, without its mask.
+pub(super) fn single_image(
+    source: &Document,
+    id: ObjectId,
+    width: usize,
+    height: usize,
+) -> Option<Vec<u8>> {
+    let Object::Stream(stream) = source.objects.get(&id)? else {
+        return None;
+    };
+    let mut image = stream.clone();
+    for key in ["SMask", "Mask", "Metadata", "OC", "StructParent"] {
+        image.dict.remove(key.as_bytes());
+    }
+    let space = resolved(source, image.dict.get(b"ColorSpace").unwrap_or(&NULL), 0)?;
+    if !space.is_null() {
+        image.dict.set("ColorSpace", space);
+    }
+    let mut doc = Document::new();
+    // A colour profile is a stream, and streams cannot be stored inside other objects.
+    let mut spaces = image
+        .dict
+        .get(b"ColorSpace")
+        .cloned()
+        .unwrap_or(Object::Null);
+    if let Object::Array(a) = &mut spaces {
+        for item in a.iter_mut() {
+            if matches!(item, Object::Stream(_)) {
+                let stream = std::mem::replace(item, Object::Null);
+                *item = Object::Reference(doc.add_object(stream));
+            }
+        }
+        image.dict.set("ColorSpace", spaces);
+    }
+    let image = doc.add_object(Object::Stream(image));
+    let content = format!("{width} 0 0 {height} 0 0 cm /I Do").into_bytes();
+    let content = doc.add_object(Stream::new(Dictionary::new(), content));
+    let pages = doc.new_object_id();
+    let page = doc.add_object(dictionary! {
+        "Type" => "Page",
+        "Parent" => pages,
+        "MediaBox" => vec![0.into(), 0.into(), (width as i64).into(), (height as i64).into()],
+        "Resources" => dictionary! { "XObject" => dictionary! { "I" => image } },
+        "Contents" => content,
+    });
+    let tree = dictionary! { "Type" => "Pages", "Count" => 1, "Kids" => vec![page.into()] };
+    doc.objects.insert(pages, Object::Dictionary(tree));
+    let root = doc.add_object(dictionary! { "Type" => "Catalog", "Pages" => pages });
+    doc.trailer.set("Root", root);
+    let mut bytes = Vec::new();
+    structure::save(&mut doc, &mut bytes).ok()?;
+    Some(bytes)
 }
 
 struct Counter(u64);
@@ -702,15 +706,15 @@ fn inherited<'a>(doc: &'a Document, page: &'a Dictionary, key: &[u8]) -> Option<
 
 // Reading helpers that treat anything missing or odd as null.
 
-fn deref<'a>(doc: &'a Document, object: &'a Object) -> &'a Object {
+pub(super) fn deref<'a>(doc: &'a Document, object: &'a Object) -> &'a Object {
     doc.dereference(object).map_or(&NULL, |(_, o)| o)
 }
 
-fn field<'a>(doc: &'a Document, dict: &'a Dictionary, key: &[u8]) -> &'a Object {
+pub(super) fn field<'a>(doc: &'a Document, dict: &'a Dictionary, key: &[u8]) -> &'a Object {
     dict.get(key).map_or(&NULL, |o| deref(doc, o))
 }
 
-fn dict_of<'a>(doc: &'a Document, object: &'a Object) -> Option<&'a Dictionary> {
+pub(super) fn dict_of<'a>(doc: &'a Document, object: &'a Object) -> Option<&'a Dictionary> {
     match deref(doc, object) {
         Object::Dictionary(d) => Some(d),
         Object::Stream(s) => Some(&s.dict),
@@ -718,14 +722,14 @@ fn dict_of<'a>(doc: &'a Document, object: &'a Object) -> Option<&'a Dictionary> 
     }
 }
 
-fn array<'a>(doc: &'a Document, dict: &'a Dictionary, key: &[u8]) -> &'a [Object] {
+pub(super) fn array<'a>(doc: &'a Document, dict: &'a Dictionary, key: &[u8]) -> &'a [Object] {
     match field(doc, dict, key) {
         Object::Array(a) => a,
         _ => &[],
     }
 }
 
-fn number(object: &Object) -> Option<f32> {
+pub(super) fn number(object: &Object) -> Option<f32> {
     match object {
         Object::Integer(i) => Some(*i as f32),
         Object::Real(r) => Some(*r as f32),

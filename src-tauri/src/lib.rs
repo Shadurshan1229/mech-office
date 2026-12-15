@@ -52,6 +52,12 @@ pub fn run() {
             commands::estimate_compress,
             commands::preview_compressed,
             commands::compress_pdf,
+            commands::list_images,
+            commands::preview_image,
+            commands::export_images,
+            commands::pages_to_images,
+            commands::open_image,
+            commands::images_to_pdf,
             commands::cancel_job,
         ])
         .build(tauri::generate_context!())

@@ -34,19 +34,25 @@ pub fn clean_name(name: &str) -> String {
 
 /// Clean file name that ends in `.pdf`.
 pub fn pdf_name(name: &str) -> String {
-    let name = name.trim();
-    let cut = name.len().saturating_sub(4);
-    let stem = match name.get(cut..) {
-        Some(ext) if ext.eq_ignore_ascii_case(".pdf") => &name[..cut],
-        _ => name,
+    file_name(name, "pdf")
+}
+
+/// Clean file name with this extension. `{ext}` in the name stands for it too.
+pub fn file_name(name: &str, ext: &str) -> String {
+    let name = name.trim().replace("{ext}", ext);
+    let stem = match name.rsplit_once('.') {
+        Some((stem, end)) if end.eq_ignore_ascii_case(ext) => stem,
+        _ => &name,
     };
-    format!("{}.pdf", clean_name(stem))
+    format!("{}.{ext}", clean_name(stem))
 }
 
 fn numbered(name: &str, n: u32) -> String {
     match (n, name.rsplit_once('.')) {
         (1, _) => name.to_owned(),
-        (_, Some((stem, "pdf"))) => format!("{stem} ({n}).pdf"),
+        (_, Some((stem, ext @ ("pdf" | "png" | "jpg" | "jp2" | "j2k")))) => {
+            format!("{stem} ({n}).{ext}")
+        }
         _ => format!("{name} ({n})"),
     }
 }
@@ -128,6 +134,59 @@ impl Pending {
     }
 }
 
+/// Several files made by one job. Dropped without `finish`, it takes back all it wrote.
+pub struct Batch {
+    folder: PathBuf,
+    created: bool,
+    written: Vec<PathBuf>,
+}
+
+impl Batch {
+    /// Writes into `out_dir`, or into a new folder inside it.
+    pub fn new(out_dir: &Path, new_folder_name: Option<&str>) -> Result<Self, EngineError> {
+        Ok(Self {
+            folder: match new_folder_name {
+                Some(name) => new_folder(out_dir, name)?,
+                None => out_dir.to_owned(),
+            },
+            created: new_folder_name.is_some(),
+            written: Vec::new(),
+        })
+    }
+
+    pub fn folder(&self) -> &Path {
+        &self.folder
+    }
+
+    pub fn publish(&mut self, file: Pending, name: &str) -> Result<(), EngineError> {
+        self.written.push(file.publish(name)?);
+        Ok(())
+    }
+
+    /// Writes one finished file.
+    pub fn add(&mut self, name: &str, bytes: &[u8]) -> Result<(), EngineError> {
+        let file = Pending::write(&self.folder, |w| w.write_all(bytes).map_err(write_error))?;
+        self.publish(file, name)
+    }
+
+    pub fn finish(mut self) -> Vec<PathBuf> {
+        self.created = false;
+        std::mem::take(&mut self.written)
+    }
+}
+
+impl Drop for Batch {
+    fn drop(&mut self) {
+        for path in &self.written {
+            let _ = fs::remove_file(path);
+        }
+        if self.created {
+            // Only succeeds if empty, so nothing the user put there is lost.
+            let _ = fs::remove_dir(&self.folder);
+        }
+    }
+}
+
 impl Drop for Pending {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.tmp);
@@ -148,6 +207,8 @@ mod tests {
         assert_eq!(pdf_name("  "), "Untitled.pdf");
         assert_eq!(pdf_name("ரசீது.pdf"), "ரசீது.pdf");
         assert_eq!(pdf_name("v1.2 final"), "v1.2 final.pdf");
+        assert_eq!(file_name("02-03.{ext}", "jpg"), "02-03.jpg");
+        assert_eq!(file_name("logo.png", "jpg"), "logo.png.jpg");
     }
 
     #[test]
@@ -174,6 +235,13 @@ mod tests {
         assert!(Pending::write(&dir, |_| Err(EngineError::Cancelled)).is_err());
         drop(make().unwrap());
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 3);
+
+        let mut batch = Batch::new(&dir, Some("batch")).unwrap();
+        batch.add("1.png", b"x").unwrap();
+        batch.add("1.png", b"y").unwrap();
+        assert!(dir.join("batch/1 (2).png").exists());
+        drop(batch);
+        assert!(!dir.join("batch").exists(), "a stopped job leaves nothing");
 
         assert_eq!(new_folder(&dir, "parts").unwrap(), dir.join("parts"));
         assert_eq!(new_folder(&dir, "parts").unwrap(), dir.join("parts (2)"));

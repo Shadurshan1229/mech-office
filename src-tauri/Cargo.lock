@@ -2112,6 +2112,7 @@ dependencies = [
  "jpeg-encoder",
  "lopdf",
  "pdfium-render",
+ "png",
  "rayon",
  "serde",
  "serde_json",

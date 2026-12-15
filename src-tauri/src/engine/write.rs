@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use super::cache::RenderedPage;
 use super::compress::{CompressOptions, Prepared};
 use super::error::EngineError;
-use super::output::{self, Pending};
+use super::output::{self, Batch, Pending};
 use super::structure::{self, PlanOptions, PlannedPage, Source};
 use super::{Engine, SourceFile};
 
@@ -51,7 +51,7 @@ pub struct SplitPart {
     pub name: String,
 }
 
-type Progress<'a> = &'a dyn Fn(f32, &str) -> Result<(), EngineError>;
+pub(super) type Progress<'a> = &'a dyn Fn(f32, &str) -> Result<(), EngineError>;
 
 impl Engine {
     /// Writes `pages` as one new PDF. Returns where it was saved, which differs from
@@ -134,54 +134,34 @@ impl Engine {
             keep_links: true,
             ..PlanOptions::default()
         };
-        let folder = match new_folder {
-            Some(name) => output::new_folder(out_dir, name)?,
-            None => out_dir.to_owned(),
-        };
-
-        let mut written: Vec<PathBuf> = Vec::new();
-        let mut run = || -> Result<(), EngineError> {
-            for (i, part) in parts.iter().enumerate() {
-                if part.start == 0 || part.start > part.end {
-                    return Err(EngineError::EmptyPlan);
-                }
-                progress(
-                    i as f32 / parts.len() as f32,
-                    &format!("File {} of {}", i + 1, parts.len()),
-                )?;
-                let plan: Vec<PlannedPage> = (part.start - 1..part.end)
-                    .map(|index| PlannedPage {
-                        source: 0,
-                        index,
-                        rotation: 0,
-                    })
-                    .collect();
-                // Only checks for cancel: progress counts whole files here.
-                let quiet = |_: f32, _: &str| progress(i as f32 / parts.len() as f32, "Splitting");
-                let mut file =
-                    self.write_checked(&sources, &doc_ids, &plan, options, &folder, &quiet);
-                if !repaired && matches!(file, Err(EngineError::CheckFailed | EngineError::Damaged))
-                {
-                    repaired = true;
-                    sources = self.load_sources(&doc_ids, true, &|_| Ok(()))?;
-                    file = self.write_checked(&sources, &doc_ids, &plan, options, &folder, &quiet);
-                }
-                written.push(file?.publish(&output::pdf_name(&part.name))?);
+        let mut batch = Batch::new(out_dir, new_folder)?;
+        let folder = batch.folder().to_owned();
+        for (i, part) in parts.iter().enumerate() {
+            if part.start == 0 || part.start > part.end {
+                return Err(EngineError::EmptyPlan);
             }
-            Ok(())
-        };
-        let result = run();
-        if let Err(e) = result {
-            for path in &written {
-                let _ = fs::remove_file(path);
+            progress(
+                i as f32 / parts.len() as f32,
+                &format!("File {} of {}", i + 1, parts.len()),
+            )?;
+            let plan: Vec<PlannedPage> = (part.start - 1..part.end)
+                .map(|index| PlannedPage {
+                    source: 0,
+                    index,
+                    rotation: 0,
+                })
+                .collect();
+            // Only checks for cancel: progress counts whole files here.
+            let quiet = |_: f32, _: &str| progress(i as f32 / parts.len() as f32, "Splitting");
+            let mut file = self.write_checked(&sources, &doc_ids, &plan, options, &folder, &quiet);
+            if !repaired && matches!(file, Err(EngineError::CheckFailed | EngineError::Damaged)) {
+                repaired = true;
+                sources = self.load_sources(&doc_ids, true, &|_| Ok(()))?;
+                file = self.write_checked(&sources, &doc_ids, &plan, options, &folder, &quiet);
             }
-            if new_folder.is_some() {
-                // Only succeeds if empty, so nothing the user put there is lost.
-                let _ = fs::remove_dir(&folder);
-            }
-            return Err(e);
+            batch.publish(file?, &output::pdf_name(&part.name))?;
         }
-        Ok(written)
+        Ok(batch.finish())
     }
 
     fn load_sources(
@@ -199,15 +179,22 @@ impl Engine {
     }
 
     fn load_source(&self, id: &str, repair: bool) -> Result<Source, EngineError> {
+        check_source(&self.source_file(id)?.0)?;
+        self.read_source(id, repair)
+    }
+
+    pub(super) fn source_file(&self, id: &str) -> Result<(SourceFile, usize), EngineError> {
         let id = id.to_owned();
-        let (file, page_count) = {
-            let id = id.clone();
-            self.call_blocking(move |s| {
-                let doc = s.docs.get(&id).ok_or(EngineError::DocumentClosed)?;
-                Ok((doc.file.clone(), doc.pdf.pages().len() as usize))
-            })?
-        };
-        check_source(&file)?;
+        self.call_blocking(move |s| {
+            let doc = s.docs.get(&id).ok_or(EngineError::DocumentClosed)?;
+            Ok((doc.file.clone(), doc.pdf.pages().len() as usize))
+        })
+    }
+
+    /// Reads the file for changing or taking apart. The caller has checked the permissions.
+    pub(super) fn read_source(&self, id: &str, repair: bool) -> Result<Source, EngineError> {
+        let (file, page_count) = self.source_file(id)?;
+        let id = id.to_owned();
         let title = file
             .path
             .file_stem()
@@ -248,6 +235,8 @@ impl Engine {
         {
             return Ok(Arc::clone(prepared));
         }
+        // Two large files in memory at once help nobody.
+        *self.images.lock().unwrap_or_else(PoisonError::into_inner) = None;
         let prepared = Arc::new(Prepared::new(self.load_source(doc_id, false)?));
         *slot() = Some((doc_id.to_owned(), Arc::clone(&prepared)));
         Ok(prepared)
@@ -258,7 +247,11 @@ impl Engine {
         self.draw_page(bytes, 1.0).ok()
     }
 
-    fn draw_page(&self, bytes: Vec<u8>, scale: f32) -> Result<image::RgbImage, EngineError> {
+    pub(super) fn draw_page(
+        &self,
+        bytes: Vec<u8>,
+        scale: f32,
+    ) -> Result<image::RgbImage, EngineError> {
         self.call_blocking(move |state| {
             let doc = state
                 .pdfium
@@ -270,11 +263,7 @@ impl Engine {
 
     /// The file behind a document, if it is unchanged on disk and its author allows changes.
     fn modifiable(&self, doc_id: &str) -> Result<SourceFile, EngineError> {
-        let id = doc_id.to_owned();
-        let source = self.call_blocking(move |s| {
-            let doc = s.docs.get(&id).ok_or(EngineError::DocumentClosed)?;
-            Ok(doc.file.clone())
-        })?;
+        let (source, _) = self.source_file(doc_id)?;
         check_source(&source)?;
         if !source.can_modify {
             return Err(EngineError::Restricted(source.name()));
@@ -459,7 +448,7 @@ impl Engine {
     }
 }
 
-fn file_name(path: &Path) -> Result<String, EngineError> {
+pub(super) fn file_name(path: &Path) -> Result<String, EngineError> {
     path.file_name()
         .map(|n| output::pdf_name(&n.to_string_lossy()))
         .ok_or(EngineError::FolderMissing)
@@ -470,6 +459,10 @@ fn check_source(file: &SourceFile) -> Result<(), EngineError> {
     if !file.can_assemble {
         return Err(EngineError::Restricted(file.name()));
     }
+    check_unchanged(file)
+}
+
+pub(super) fn check_unchanged(file: &SourceFile) -> Result<(), EngineError> {
     let meta = fs::metadata(&file.path).map_err(EngineError::from_file_io)?;
     if meta.len() != file.size_bytes || meta.modified().ok() != file.modified {
         return Err(EngineError::SourceChanged(file.name()));

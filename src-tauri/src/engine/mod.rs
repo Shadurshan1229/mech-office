@@ -6,7 +6,9 @@
 
 pub mod cache;
 pub mod compress;
+pub mod convert;
 pub mod error;
+pub mod images;
 mod output;
 mod render;
 mod structure;
@@ -61,6 +63,8 @@ struct SourceFile {
     can_assemble: bool,
     /// The author allows the content to be changed.
     can_modify: bool,
+    /// The author allows text and pictures to be copied out.
+    can_copy: bool,
 }
 
 impl SourceFile {
@@ -92,14 +96,16 @@ pub struct OpenedPdf {
     pub page_sizes: Vec<[f32; 2]>,
 }
 
-type LastPrepared = Option<(String, Arc<Prepared>)>;
+type Last<T> = Arc<Mutex<Option<(String, Arc<T>)>>>;
 
 #[derive(Clone)]
 pub struct Engine {
     queue: SharedQueue,
     cache: Arc<RenderCache>,
     /// The document last used in the compress tool, so trying presets does not reread it.
-    prepared: Arc<Mutex<LastPrepared>>,
+    prepared: Last<Prepared>,
+    /// The same for the extract images tool.
+    images: Last<images::ImageSet>,
 }
 
 impl Engine {
@@ -141,7 +147,8 @@ impl Engine {
         Ok(Self {
             queue,
             cache,
-            prepared: Arc::default(),
+            prepared: Last::default(),
+            images: Last::default(),
         })
     }
 
@@ -223,12 +230,18 @@ impl Engine {
                     .permissions()
                     .can_modify_document_content()
                     .unwrap_or(false);
+            let can_copy = !encrypted
+                || doc
+                    .permissions()
+                    .can_extract_text_and_graphics()
+                    .unwrap_or(false);
             let file = SourceFile {
                 path,
                 size_bytes: meta.len(),
                 modified: meta.modified().ok(),
                 can_assemble,
                 can_modify,
+                can_copy,
             };
             state
                 .docs
@@ -303,12 +316,12 @@ impl Engine {
     }
 
     pub async fn close(&self, doc_id: &str) -> Result<(), EngineError> {
-        {
-            let mut prepared = self.prepared.lock().unwrap_or_else(PoisonError::into_inner);
-            if prepared.as_ref().is_some_and(|(id, _)| id == doc_id) {
-                *prepared = None;
-            }
+        fn forget<T>(last: &Last<T>, doc_id: &str) {
+            let mut last = last.lock().unwrap_or_else(PoisonError::into_inner);
+            last.take_if(|(id, _)| id == doc_id);
         }
+        forget(&self.prepared, doc_id);
+        forget(&self.images, doc_id);
         let id = doc_id.to_owned();
         let cache = Arc::clone(&self.cache);
         self.call(Priority::Urgent, move |s| {

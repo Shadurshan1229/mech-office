@@ -17,6 +17,24 @@ pub fn page_sizes(doc: &PdfDocument) -> Result<Vec<[f32; 2]>, EngineError> {
 
 /// Renders one page on white. `scale` is pixels per PDF point (1/72 inch).
 pub fn page(doc: &PdfDocument, index: u32, scale: f32) -> Result<image::RgbImage, EngineError> {
+    let [w, h] = page_size(doc, index)?;
+    page_exact(doc, index, scale.min(MAX_SIDE_PX / w.max(h)))
+}
+
+fn page_size(doc: &PdfDocument, index: u32) -> Result<[f32; 2], EngineError> {
+    i32::try_from(index)
+        .ok()
+        .and_then(|i| doc.pages().page_size(i).ok())
+        .map(|r| [r.width().value, r.height().value])
+        .ok_or(EngineError::PageOutOfRange(index.saturating_add(1)))
+}
+
+/// Like `page`, at any size. The caller makes sure it fits in memory.
+pub fn page_exact(
+    doc: &PdfDocument,
+    index: u32,
+    scale: f32,
+) -> Result<image::RgbImage, EngineError> {
     let page = i32::try_from(index)
         .ok()
         .filter(|i| *i < doc.pages().len())
@@ -31,7 +49,6 @@ pub fn page(doc: &PdfDocument, index: u32, scale: f32) -> Result<image::RgbImage
     if !(w > 0.0 && h > 0.0 && scale.is_finite() && scale > 0.0) {
         return Err(EngineError::Render("the page has no size".into()));
     }
-    let scale = scale.min(MAX_SIDE_PX / w.max(h));
     let px = |pt: f32| ((pt * scale).round() as i32).max(1);
 
     let config = PdfRenderConfig::new()
@@ -51,11 +68,6 @@ pub fn thumbnail(
     index: u32,
     width_px: u32,
 ) -> Result<image::RgbImage, EngineError> {
-    let w = i32::try_from(index)
-        .ok()
-        .and_then(|i| doc.pages().page_size(i).ok())
-        .map(|r| r.width().value)
-        .filter(|w| *w > 0.0)
-        .ok_or(EngineError::PageOutOfRange(index.saturating_add(1)))?;
+    let [w, _] = page_size(doc, index)?;
     page(doc, index, width_px as f32 / w)
 }

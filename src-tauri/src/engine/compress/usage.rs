@@ -21,6 +21,8 @@ pub struct Drawn {
 #[derive(Default)]
 pub struct Usage {
     pub drawn: HashMap<ObjectId, Drawn>,
+    /// The images in `drawn`, in the order they first appear.
+    pub order: Vec<ObjectId>,
     /// Images also used in places this does not measure. Their resolution is left alone.
     pub unknown: HashSet<ObjectId>,
 }
@@ -159,9 +161,12 @@ impl Walk<'_> {
 
     fn image(&mut self, id: ObjectId, ctm: Matrix) {
         let (width, height) = (ctm[0].hypot(ctm[1]), ctm[2].hypot(ctm[3]));
-        let d = self.usage.drawn.entry(id).or_insert(Drawn {
-            width: 0.0,
-            height: 0.0,
+        let d = self.usage.drawn.entry(id).or_insert_with(|| {
+            self.usage.order.push(id);
+            Drawn {
+                width: 0.0,
+                height: 0.0,
+            }
         });
         d.width = d.width.max(width);
         d.height = d.height.max(height);

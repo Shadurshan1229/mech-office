@@ -2,10 +2,12 @@
 
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::engine::compress::CompressOptions;
+use crate::engine::convert::{ImageInput, PageSetup, PickedImage};
+use crate::engine::images::{ImageExport, ImageFormat, ImageInfo};
 use crate::engine::write::{Estimate, PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
 use crate::jobs::{JobProgress, JobResult, JobRunner, PROGRESS_EVENT};
@@ -219,6 +221,127 @@ pub async fn compress_pdf(
         engine
             .compress_pdf(&doc_id, options, &out_path, &progress)
             .map(|path| path.into_iter().collect())
+    })
+    .await
+}
+
+/// Every image in the document. The UI does the filtering, so its switches react at once.
+#[tauri::command]
+pub async fn list_images(
+    engine: State<'_, EngineState>,
+    doc_id: String,
+) -> Result<Vec<ImageInfo>, EngineError> {
+    let engine = engine.get()?;
+    blocking(move || engine.list_images(&doc_id)).await
+}
+
+/// `side` is the longest side in pixels.
+#[tauri::command]
+pub async fn preview_image(
+    engine: State<'_, EngineState>,
+    doc_id: String,
+    id: usize,
+    side: usize,
+) -> Result<PageImage, EngineError> {
+    let engine = engine.get()?;
+    blocking(move || engine.preview_image(&doc_id, id, side))
+        .await
+        .map(Into::into)
+}
+
+#[tauri::command]
+#[allow(clippy::too_many_arguments)] // Three are injected by Tauri.
+pub async fn export_images(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    doc_id: String,
+    images: Vec<ImageExport>,
+    format: ImageFormat,
+    out_dir: PathBuf,
+    new_folder: Option<String>,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine.export_images(
+            &doc_id,
+            &images,
+            format,
+            &out_dir,
+            new_folder.as_deref(),
+            &progress,
+        )
+    })
+    .await
+}
+
+/// One page to save as an image. `index` is 0-based.
+#[derive(Deserialize)]
+pub struct PageExport {
+    index: u32,
+    name: String,
+}
+
+#[tauri::command]
+#[allow(clippy::too_many_arguments)] // Three are injected by Tauri.
+pub async fn pages_to_images(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    doc_id: String,
+    pages: Vec<PageExport>,
+    format: ImageFormat,
+    dpi: u16,
+    out_dir: PathBuf,
+    new_folder: Option<String>,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    let pages: Vec<(u32, String)> = pages.into_iter().map(|p| (p.index, p.name)).collect();
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine.pages_to_images(
+            &doc_id,
+            &pages,
+            format,
+            dpi,
+            &out_dir,
+            new_folder.as_deref(),
+            &progress,
+        )
+    })
+    .await
+}
+
+/// Reads an image file for the images to PDF tool. `side` is the size of its preview.
+#[tauri::command]
+pub async fn open_image(
+    engine: State<'_, EngineState>,
+    path: PathBuf,
+    side: u32,
+) -> Result<PickedImage, EngineError> {
+    let engine = engine.get()?;
+    blocking(move || engine.open_image(&path, side)).await
+}
+
+#[tauri::command]
+pub async fn images_to_pdf(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    images: Vec<ImageInput>,
+    setup: PageSetup,
+    out_path: PathBuf,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine
+            .images_to_pdf(&images, setup, &out_path, &progress)
+            .map(|path| vec![path])
     })
     .await
 }

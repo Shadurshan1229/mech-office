@@ -12,7 +12,7 @@ use lopdf::{Dictionary, Document, Object, Stream, dictionary};
 use super::{array, deref, dict_of, field, number};
 
 /// Larger images are left alone, to bound memory use.
-const MAX_PIXELS: usize = 200_000_000;
+pub const MAX_PIXELS: usize = 200_000_000;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Layout {
@@ -129,6 +129,26 @@ pub fn size(doc: &Document, dict: &Dictionary) -> Option<(usize, usize)> {
     Some((side(b"Width")?, side(b"Height")?))
 }
 
+/// The JPEG or JPEG 2000 file inside an image stream, byte for byte as it was put there.
+pub fn stored_file(doc: &Document, stream: &Stream) -> Option<Vec<u8>> {
+    let names = filters(doc, &stream.dict);
+    if names.len() == 1 {
+        return Some(stream.content.clone());
+    }
+    let simple = simplified(doc, stream)?;
+    if simple.dict.has(b"DecodeParms") {
+        return None;
+    }
+    let outer: Vec<Object> = names[..names.len().checked_sub(1)?]
+        .iter()
+        .cloned()
+        .map(Object::Name)
+        .collect();
+    Stream::new(dictionary! { "Filter" => outer }, simple.content)
+        .decompressed_content_with_limit(MAX_PIXELS)
+        .ok()
+}
+
 /// Reads an image's samples. `None` means "leave this image as it is".
 pub fn decode(doc: &Document, stream: &Stream) -> Option<Pixels> {
     let dict = &stream.dict;
@@ -144,23 +164,10 @@ pub fn decode(doc: &Document, stream: &Stream) -> Option<Pixels> {
         .last()
         .is_some_and(|f| f == b"DCTDecode" || f == b"DCT")
     {
-        let simple = simplified(doc, stream)?;
-        if simple.dict.has(b"DecodeParms") {
+        if simplified(doc, stream)?.dict.has(b"DecodeParms") {
             return None; // a custom colour transform, or parameters of another filter
         }
-        let bytes = if names.len() == 1 {
-            simple.content
-        } else {
-            let outer: Vec<Object> = names[..names.len() - 1]
-                .iter()
-                .cloned()
-                .map(Object::Name)
-                .collect();
-            Stream::new(dictionary! { "Filter" => outer }, simple.content)
-                .decompressed_content_with_limit(MAX_PIXELS)
-                .ok()?
-        };
-        let pixels = decode_jpeg(&bytes)?;
+        let pixels = decode_jpeg(&stored_file(doc, stream)?)?;
         let fits = pixels.layout.channels() == layout.channels()
             && (pixels.width, pixels.height) == (width, height);
         return fits.then_some(pixels);
@@ -462,7 +469,7 @@ pub fn deflate_image(
 }
 
 /// Picks the PNG filter with the smallest differences for each row, the usual heuristic.
-fn png_filter(data: &[u8], stride: usize, step: usize) -> Vec<u8> {
+pub fn png_filter(data: &[u8], stride: usize, step: usize) -> Vec<u8> {
     let mut out = Vec::with_capacity(data.len() + data.len() / stride);
     let zero = vec![0u8; stride];
     let mut above: &[u8] = &zero;

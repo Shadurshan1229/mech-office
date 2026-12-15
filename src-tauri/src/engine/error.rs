@@ -27,6 +27,16 @@ pub enum EngineError {
     EmptyPlan,
     #[error("{0} is protected against changes by its author.")]
     Restricted(String),
+    #[error("The author of {0} does not allow its content to be copied.")]
+    CopyRestricted(String),
+    #[error("{0} is damaged or is not a JPG or PNG image.")]
+    NotAnImage(String),
+    #[error("An image on page {0} cannot be read. Unselect it and try again.")]
+    ImageUnreadable(u32),
+    #[error("{0} is a HEIC photo. Those can only be read on a Mac.")]
+    HeicUnsupported(String),
+    #[error("Page {0} is too large for this resolution. Choose a lower one.")]
+    TooLarge(u32),
     #[error("{0} changed on disk after it was opened. Close its tab and open it again.")]
     SourceChanged(String),
     #[error("The folder to save in does not exist any more.")]
@@ -59,6 +69,11 @@ impl EngineError {
             Self::Cache(_) => "cache_failed",
             Self::EmptyPlan => "empty_plan",
             Self::Restricted(_) => "restricted",
+            Self::CopyRestricted(_) => "copy_restricted",
+            Self::NotAnImage(_) => "not_an_image",
+            Self::ImageUnreadable(_) => "image_unreadable",
+            Self::HeicUnsupported(_) => "heic_unsupported",
+            Self::TooLarge(_) => "too_large",
             Self::SourceChanged(_) => "source_changed",
             Self::FolderMissing => "folder_missing",
             Self::FolderReadOnly => "folder_read_only",
