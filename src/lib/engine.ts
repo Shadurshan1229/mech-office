@@ -1,5 +1,6 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { CompressOptions } from "./compress";
 import type { PageRef } from "./pagePlan";
 
 /** Typed wrappers over the Rust commands (docs/spec/DATA_MODELS.md). The UI never reads PDF bytes. */
@@ -46,7 +47,7 @@ export type WriteOptions = {
 /** Pages are 1-based and inclusive. */
 export type SplitPart = { start: number; end: number; name: string };
 /** `outputPaths` can differ from the requested name when that was taken. */
-export type JobResult = { jobId: string; outputPaths: string[]; durationMs: number };
+export type JobResult = { jobId: string; outputPaths: string[]; outputBytes: number; durationMs: number };
 export type JobProgress = { jobId: string; progress: number; label: string };
 
 export const writePagePlan = (jobId: string, pages: PageRef[], outPath: string, options: WriteOptions) =>
@@ -65,6 +66,26 @@ export const splitPdf = (
   newFolder: string | null,
   keepBookmarks: boolean,
 ) => invoke<JobResult>("split_pdf", { jobId, docId, parts, outDir, newFolder, keepBookmarks });
+
+export type CompressEstimate = { estBytes: number; imageCount: number };
+
+export const estimateCompress = (docId: string, options: CompressOptions) =>
+  invoke<CompressEstimate>("estimate_compress", { docId, options });
+
+/** Like `renderPage`, but shows the page as it will look after compression. */
+export async function previewCompressed(
+  docId: string,
+  index: number,
+  scale: number,
+  options: CompressOptions,
+): Promise<string> {
+  const image = await invoke<PageImage>("preview_compressed", { docId, index, scale, options });
+  return convertFileSrc(image.pngPath);
+}
+
+/** `outputPaths` is empty if a compressed copy would not have been smaller. */
+export const compressPdf = (jobId: string, docId: string, options: CompressOptions, outPath: string) =>
+  invoke<JobResult>("compress_pdf", { jobId, docId, options, outPath });
 
 export const cancelJob = (jobId: string) => invoke<void>("cancel_job", { jobId });
 

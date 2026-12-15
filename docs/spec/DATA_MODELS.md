@@ -1,6 +1,6 @@
 # MECH Office - Data Models
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 No database and no backend. Everything lives on the local disk:
 - Settings + recent files: `tauri-plugin-store` JSON in the app data dir
@@ -42,6 +42,19 @@ Validate with Zod on load. On invalid or missing file, fall back to defaults and
 | openedAt | string (ISO) | yes | |
 
 If a file no longer exists, show it greyed with "Missing" and allow remove. Never delete anything on disk.
+
+---
+
+## WeekStats
+
+**Purpose:** "Saved by compress" card on the launcher. Stored in `settings.json` under `week`. Starts again at zero every Monday (local time).
+
+| Field | Type | Notes |
+|---|---|---|
+| weekStart | string | Monday, `2026-12-14` |
+| filesProcessed | number | Input files of every finished job, all tools |
+| compressedBytes | number | Size of the compressed files before |
+| savedBytes | number | How much of that went away |
 
 ---
 
@@ -105,9 +118,10 @@ Organize / merge / split work on a page plan (`PageRef[]`) in the UI. Rust only 
 | tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize'` | |
 | status | `'queued' \| 'running' \| 'done' \| 'failed' \| 'cancelled'` | |
 | progress | number 0-1 | From Rust progress events |
-| inputPaths | string[] | |
-| outputPaths | string[] | Filled on `done` |
-| inputBytes / outputBytes | number | Used by the done state ("-73%") |
+| docId | string | The tab it was started from |
+| outputPaths | string[] | Filled on `done`. Empty if compressing would not make the file smaller |
+| inputBytes / outputBytes | number | Used by the done state ("-73%"). `inputBytes` only for compress |
+| finishedAt | Date \| null | "Saved to disk 14:02" |
 | durationMs | number | "Done in 2.4 s" |
 | error | string \| null | Human readable, shown in the inspector |
 
@@ -127,13 +141,16 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `cancel_job` | `{ jobId }` | `()` |
 | `write_page_plan` | `{ jobId, pages: PageRef[], outPath, options: { keepBookmarksAndLinks, bookmarkPerFile, normalizeA4, keepAttachments } }` | `JobResult` (merge, organize, extract pages) |
 | `split_pdf` | `{ jobId, docId, parts: { start, end, name }[], outDir, newFolder: string \| null, keepBookmarks }` | `JobResult`. Pages are 1-based and inclusive |
-| `estimate_compress` | `{ docId, preset, options }` | `{ estBytes, imageCount }` |
-| `compress_pdf` | `{ docId, preset, options, outPath }` | `Job` |
+| `estimate_compress` | `{ docId, options: CompressOptions }` | `{ estBytes, imageCount }`. Exact up to 12 images, then extrapolated from a sample |
+| `preview_compressed` | `{ docId, index, scale, options }` | Like `render_page`, with the page as it will look |
+| `compress_pdf` | `{ jobId, docId, options, outPath }` | `JobResult`. No `outputPaths` if the copy would not be smaller |
 | `list_images` | `{ docId, minPx, skipDuplicates }` | `{ images: [{ id, page, widthPx, heightPx, format, bytes, previewPath }] }` |
 | `export_images` | `{ docId, ids, format, outDir, nameTemplate }` | `{ outPaths }` |
 | `images_to_pdf` | `{ paths, pageSize, outPath }` | `{ outPath }` |
 | `stamp_image` | `{ docId, pngPath, page, rect, flatten, outPath }` | `{ outPath }` |
 
-`JobResult` = `{ jobId, outputPaths, durationMs }`. `outputPaths` can differ from the requested name when that was taken (ADR-004).
+`CompressOptions` = `{ dpi: number | null, quality: number | null, stripMetadata, removeUnused, grayscale }`. `dpi` null keeps the resolution, `quality` null is lossless. Presets exist only in the UI (`src/lib/compress.ts`).
+
+`JobResult` = `{ jobId, outputPaths, outputBytes, durationMs }`. `outputPaths` can differ from the requested name when that was taken (ADR-004).
 
 Progress: long commands emit `job-progress { jobId, progress, label }`.

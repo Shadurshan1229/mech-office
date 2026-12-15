@@ -3,7 +3,7 @@ import { create } from "zustand";
 /** Single window, no router: the current screen lives here (CLAUDE.md). */
 export type Screen = "launcher" | "workspace" | "settings";
 /** What the workspace shows. Organize and extract pages share the merge board. */
-export type Tool = "pages" | "merge" | "split";
+export type Tool = "pages" | "merge" | "split" | "compress";
 
 type UiState = {
   screen: Screen;

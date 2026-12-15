@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 3 complete (Windows 11 + macOS, 2026-12-15). Phase 4 not started
+Current phase: Phase 4 built and tested on Windows 11. Waiting for the macOS check
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -66,12 +66,12 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Goal:** Shrink a PDF and see the saving.
 
 **Tasks:**
-- [ ] Presets: Light (lossless cleanup), Balanced (150 DPI, JPEG 80), Strong (96 DPI, JPEG 60)
-- [ ] `estimate_compress` (sample-based) shown before running
-- [ ] `compress_pdf` with progress
-- [ ] Advanced: DPI, JPEG quality, strip metadata, remove unused objects, grayscale
-- [ ] Shared Done panel: size before/after, saved-as, Reveal in folder (`tauri-plugin-opener`), Open, chain another tool
-- [ ] Weekly "saved by compress" counter on the launcher
+- [x] Presets: Light (lossless cleanup), Balanced (150 DPI, JPEG 80), Strong (96 DPI, JPEG 60)
+- [x] `estimate_compress` (sample-based) shown before running
+- [x] `compress_pdf` with progress
+- [x] Advanced: DPI, JPEG quality, strip metadata, remove unused objects, grayscale
+- [x] Shared Done panel: size before/after, saved-as, Reveal in folder (`tauri-plugin-opener`), Open, chain another tool
+- [x] Weekly "saved by compress" counter on the launcher
 
 **Completion criteria:** A scan-heavy 18 MB PDF drops at least 60% on Balanced with readable text. If a result is bigger than the input, keep the original and say so.
 

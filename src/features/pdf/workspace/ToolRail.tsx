@@ -7,11 +7,11 @@ const TOOLS: { id: Tool; name: string; icon: LucideIcon }[] = [
   { id: "pages", name: "Pages", icon: LayoutGrid },
   { id: "merge", name: "Merge & organize", icon: GitMerge },
   { id: "split", name: "Split", icon: Scissors },
+  { id: "compress", name: "Compress", icon: Shrink },
 ];
 
 /** Tools that are not built yet. Each becomes a button in its own phase. */
 const LATER: { name: string; icon: LucideIcon }[] = [
-  { name: "Compress", icon: Shrink },
   { name: "Edit", icon: Type },
   { name: "Sign", icon: PenTool },
   { name: "Watermark", icon: Droplet },

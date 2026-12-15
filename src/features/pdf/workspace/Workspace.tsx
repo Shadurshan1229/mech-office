@@ -1,6 +1,7 @@
 import { formatBytes, formatPageSize } from "../../../lib/format";
 import type { OpenDocument } from "../../../store/documents";
 import { useUi } from "../../../store/ui";
+import { CompressTool } from "../tools/compress/CompressTool";
 import { MergeTool } from "../tools/merge-organize/MergeTool";
 import { SplitTool } from "../tools/split/SplitTool";
 import { Canvas } from "./Canvas";
@@ -46,6 +47,7 @@ export function Workspace({ doc }: { doc: OpenDocument }) {
         </>
       )}
       {tool === "merge" && <MergeTool key={`merge-${doc.docId}`} docId={doc.docId} />}
+      {tool === "compress" && <CompressTool key={`compress-${doc.docId}`} doc={doc} />}
       {tool === "split" && <SplitTool doc={doc} />}
     </div>
   );

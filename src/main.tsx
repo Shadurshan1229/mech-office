@@ -6,6 +6,7 @@ import { listenForThumbs } from "./store/documents";
 import { listenForProgress } from "./store/job";
 import { useRecent } from "./store/recent";
 import { useSettings } from "./store/settings";
+import { useStats } from "./store/stats";
 import "./styles/globals.css";
 
 applyInitialTheme();
@@ -13,6 +14,7 @@ listenForThumbs();
 listenForProgress();
 void useSettings.getState().load();
 void useRecent.getState().load();
+void useStats.getState().load();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

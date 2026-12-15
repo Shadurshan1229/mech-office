@@ -10,12 +10,16 @@ import { flatten, moveFile, removeFile, type Section } from "../../../../lib/pag
 import { pickAndAppend } from "../../../../shell/openFiles";
 import { useBoards, type Board, type BoardOptions } from "../../../../store/boards";
 import { useDocuments } from "../../../../store/documents";
+import type { JobTool } from "../../../../store/job";
 import { boardFileName, outputFiles, saveBoard } from "../../../../store/saveActions";
 import { useSettings } from "../../../../store/settings";
+import { DonePanel } from "../../done/DonePanel";
 import { InspectorSection, ToolInspector } from "../Inspector";
-import { JobAction } from "../JobAction";
+import { JobAction, useDoneJob } from "../JobAction";
 import { FileTag } from "./FileTag";
 import { PageBoard } from "./PageBoard";
+
+const BOARD_JOBS: JobTool[] = ["merge", "organize", "extract-pages"];
 
 function FileRow({ owner, section, board }: { owner: string; section: Section; board: Board }) {
   const name = useDocuments((s) => s.docs.find((d) => d.docId === section.docId)?.name) ?? "";
@@ -95,7 +99,7 @@ function MergeInspector({ owner, board }: { owner: string; board: Board }) {
       footer={
         <JobAction
           docId={owner}
-          tools={["merge", "organize", "extract-pages"]}
+          tools={BOARD_JOBS}
           icon={GitMerge}
           label={`${merging ? "Merge" : "Save"} ${pageCount} ${pageCount === 1 ? "page" : "pages"}`}
           target={name}
@@ -138,11 +142,12 @@ function MergeInspector({ owner, board }: { owner: string; board: Board }) {
 /** Merge & organize (Figma 129:1312): the board and its inspector. */
 export function MergeTool({ docId }: { docId: string }) {
   const board = useBoards((s) => s.boards[docId]);
+  const done = useDoneJob(docId, BOARD_JOBS);
   if (!board) return null;
   return (
     <>
       <PageBoard owner={docId} board={board} />
-      <MergeInspector owner={docId} board={board} />
+      {done ? <DonePanel job={done} /> : <MergeInspector owner={docId} board={board} />}
     </>
   );
 }

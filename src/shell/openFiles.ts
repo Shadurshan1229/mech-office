@@ -46,6 +46,12 @@ export const startTool = (tool: Tool): Promise<void> =>
     if (opened && paths.includes(opened.path)) useUi.getState().setTool(tool);
   });
 
+/** Opens one file in a tool, from a finished job. */
+export async function openInTool(path: string, tool: Tool): Promise<void> {
+  await useDocuments.getState().openPaths([path]);
+  if (activeDocument()?.path === path) useUi.getState().setTool(tool);
+}
+
 /** Closes a tab, asking first if its board has changes that were never saved. */
 export async function closeTab(docId: string): Promise<void> {
   const doc = useDocuments.getState().docs.find((d) => d.docId === docId);
@@ -112,7 +118,7 @@ export function useShortcuts(): void {
           (key === "y" || e.shiftKey ? redo : undo)(doc.docId);
         }
       }
-      if (tool !== "pages") return;
+      if (tool !== "pages" && tool !== "compress") return;
       const zoom = doc.zoom ?? 1;
       const next =
         e.key === "+" || e.key === "=" ? stepZoom(zoom, 1) : e.key === "-" ? stepZoom(zoom, -1) : e.key === "0" ? 1 : null;

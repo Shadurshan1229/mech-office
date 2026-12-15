@@ -147,7 +147,7 @@ src-tauri/
   src/
     lib.rs
     commands/             - thin #[tauri::command] layer
-    engine/               - render.rs, structure.rs, compress.rs, images.rs, stamp.rs, error.rs
+    engine/               - render.rs, structure.rs, compress/, images.rs, stamp.rs, error.rs
     jobs.rs
   resources/pdfium/       - per-OS PDFium library
   tests/fixtures/

@@ -36,6 +36,7 @@ export type ToolGroup = { label: string; tools: ToolTileDef[] };
 export const TILE_TOOL: Partial<Record<ToolId, Tool>> = {
   merge: "merge",
   organize: "merge",
+  compress: "compress",
   "extract-pages": "merge",
   split: "split",
 };

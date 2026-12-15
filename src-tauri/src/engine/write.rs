@@ -268,12 +268,27 @@ impl Engine {
         })
     }
 
+    /// The file behind a document, if it is unchanged on disk and its author allows changes.
+    fn modifiable(&self, doc_id: &str) -> Result<SourceFile, EngineError> {
+        let id = doc_id.to_owned();
+        let source = self.call_blocking(move |s| {
+            let doc = s.docs.get(&id).ok_or(EngineError::DocumentClosed)?;
+            Ok(doc.file.clone())
+        })?;
+        check_source(&source)?;
+        if !source.can_modify {
+            return Err(EngineError::Restricted(source.name()));
+        }
+        Ok(source)
+    }
+
     /// Expected size of a compressed copy, and how many images the document has.
     pub fn estimate_compress(
         &self,
         doc_id: &str,
         options: CompressOptions,
     ) -> Result<Estimate, EngineError> {
+        self.modifiable(doc_id)?;
         let prepared = self.prepare(doc_id)?;
         Ok(Estimate {
             est_bytes: prepared.estimate(options, &|bytes| self.draw(bytes))?,
@@ -316,15 +331,7 @@ impl Engine {
     ) -> Result<Option<PathBuf>, EngineError> {
         let folder = out_path.parent().ok_or(EngineError::FolderMissing)?;
         let name = file_name(out_path)?;
-        let id = doc_id.to_owned();
-        let source = self.call_blocking(move |s| {
-            let doc = s.docs.get(&id).ok_or(EngineError::DocumentClosed)?;
-            Ok(doc.file.clone())
-        })?;
-        check_source(&source)?;
-        if !source.can_modify {
-            return Err(EngineError::Restricted(source.name()));
-        }
+        let source = self.modifiable(doc_id)?;
 
         // As with merge: if the result looks wrong, start once more from PDFium's clean copy.
         for repair in [false, true] {

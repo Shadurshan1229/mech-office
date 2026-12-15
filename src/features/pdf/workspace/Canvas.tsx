@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, type LucideIcon } from "lucide-react";
 import { Icon } from "../../../components/Icon";
+import { renderPage } from "../../../lib/engine";
 import { MAX_ZOOM, MIN_ZOOM, stepZoom, zoomLabel } from "../../../lib/zoom";
 import { useDocuments, type OpenDocument } from "../../../store/documents";
 import {
@@ -14,7 +15,7 @@ import {
   type Anchor,
   type CanvasLayout,
 } from "./layout";
-import { PageView } from "./PageView";
+import { PageView, type RenderPage } from "./PageView";
 
 /** Scroll position per open document, so switching tabs comes back to the same spot. */
 const savedPositions = new Map<string, Anchor>();
@@ -35,13 +36,13 @@ function BarButton({ icon, label, ...rest }: { icon: LucideIcon; label: string; 
 }
 
 /** Zoom and page navigation above the pages (Figma 129:1139). */
-function CanvasBar({ doc, zoom }: { doc: OpenDocument; zoom: number }) {
+function CanvasBar({ doc, zoom, left }: { doc: OpenDocument; zoom: number; left: ReactNode }) {
   const setZoom = useDocuments((s) => s.setZoom);
   const goToPage = useDocuments((s) => s.goToPage);
   const { docId, page, pageCount } = doc;
   return (
     <div className="flex w-full shrink-0 items-center gap-1 px-4 py-1.5">
-      <span className="flex-1" />
+      <div className="flex min-w-0 flex-1 items-center gap-3">{left}</div>
       <BarButton icon={ZoomOut} label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(docId, stepZoom(zoom, -1))} />
       <button
         type="button"
@@ -63,13 +64,27 @@ function CanvasBar({ doc, zoom }: { doc: OpenDocument; zoom: number }) {
 }
 
 /** Continuous page canvas. Only pages near the viewport are mounted. Keyed by docId in Workspace. */
-export function Canvas({ doc }: { doc: OpenDocument }) {
+export function Canvas({
+  doc,
+  over = null,
+  showOver = false,
+  left,
+}: {
+  doc: OpenDocument;
+  /** Draws another version of the pages, shown on top while `showOver` is set. */
+  over?: RenderPage | null;
+  showOver?: boolean;
+  /** Left side of the bar above the pages. */
+  left?: ReactNode;
+}) {
   const { docId, pageSizes } = doc;
   const zoom = doc.zoom ?? 1;
   const setZoom = useDocuments((s) => s.setZoom);
   const setPage = useDocuments((s) => s.setPage);
   const jump = useDocuments((s) => s.jump);
   const thumbs = useDocuments((s) => s.thumbs[docId]) ?? NO_THUMBS;
+
+  const render = useCallback((index: number, scale: number) => renderPage(docId, index, scale), [docId]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ top: 0, width: 0, height: 0, dpr: window.devicePixelRatio });
@@ -161,13 +176,22 @@ export function Canvas({ doc }: { doc: OpenDocument }) {
 
   return (
     <section className="flex min-w-0 flex-1 flex-col bg-bg-raised" aria-label="Pages">
-      <CanvasBar doc={doc} zoom={zoom} />
+      <CanvasBar doc={doc} zoom={zoom} left={left} />
       <div ref={scroller} tabIndex={0} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto focus-visible:outline-none">
         <div className="relative mx-auto" style={{ height: layout.height, width: Math.max(layout.width, view.width) }}>
           {view.height > 0 &&
             doc.zoom !== null &&
             layout.pages.slice(first, last + 1).map((box, i) => (
-              <PageView key={first + i} docId={docId} index={first + i} {...box} scale={scale} thumb={thumbs[first + i]} />
+              <PageView
+                key={first + i}
+                render={render}
+                over={over}
+                showOver={showOver}
+                index={first + i}
+                {...box}
+                scale={scale}
+                thumb={thumbs[first + i]}
+              />
             ))}
         </div>
       </div>

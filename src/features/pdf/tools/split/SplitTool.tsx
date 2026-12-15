@@ -11,9 +11,10 @@ import { formatRanges, leftOut, nextRange, parseRanges, toggleCut, type Range } 
 import { useBoards, type SplitMode, type SplitPlan } from "../../../../store/boards";
 import { useDocuments, type OpenDocument } from "../../../../store/documents";
 import { partsFolder, saveSplit, splitParts } from "../../../../store/saveActions";
+import { DonePanel } from "../../done/DonePanel";
 import { PaperThumb } from "../../workspace/PaperThumb";
 import { InspectorSection, ToolInspector } from "../Inspector";
-import { JobAction } from "../JobAction";
+import { JobAction, useDoneJob } from "../JobAction";
 
 const NO_THUMBS: string[] = [];
 const MODES: { value: SplitMode; label: string }[] = [
@@ -202,18 +203,11 @@ function RangeRows({ doc, split }: { doc: OpenDocument; split: SplitPlan }) {
   );
 }
 
-/** Split (Figma 136:2757): part cards with cut markers, and the inspector. */
-export function SplitTool({ doc }: { doc: OpenDocument }) {
-  const split = useBoards((s) => s.splits[doc.docId]);
+function SplitInspector({ doc, split, parts }: { doc: OpenDocument; split: SplitPlan; parts: Range[] }) {
   const { patchSplit } = useBoards.getState();
-  if (!split) return null;
-  const parts = splitParts(split, doc.pageCount);
   const patch = (change: Partial<SplitPlan>) => patchSplit(doc.docId, change);
   return (
-    <>
-      <SplitBoard key={doc.docId} doc={doc} split={split} parts={parts} />
       <ToolInspector
-        key={`inspector-${doc.docId}`}
         title="Split"
         hint="ONE FILE IN, MANY OUT"
         footer={
@@ -260,6 +254,23 @@ export function SplitTool({ doc }: { doc: OpenDocument }) {
           />
         </InspectorSection>
       </ToolInspector>
+  );
+}
+
+/** Split (Figma 136:2757): part cards with cut markers, and the inspector. */
+export function SplitTool({ doc }: { doc: OpenDocument }) {
+  const split = useBoards((s) => s.splits[doc.docId]);
+  const done = useDoneJob(doc.docId, ["split"]);
+  if (!split) return null;
+  const parts = splitParts(split, doc.pageCount);
+  return (
+    <>
+      <SplitBoard key={doc.docId} doc={doc} split={split} parts={parts} />
+      {done ? (
+        <DonePanel job={done} />
+      ) : (
+        <SplitInspector key={`inspector-${doc.docId}`} doc={doc} split={split} parts={parts} />
+      )}
     </>
   );
 }

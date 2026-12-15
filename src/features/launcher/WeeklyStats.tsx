@@ -1,18 +1,20 @@
 import { formatBytes } from "../../lib/format";
-import { MOCK_WEEK } from "./mock";
+import { useStats } from "../../store/stats";
+import { thisWeek } from "../../types/stats";
 
-/** "Saved by compress · this week" card (Figma 127:904). Mock data until Phase 4. */
+/** "Saved by compress · this week" card (Figma 127:904). The bar is the share of those files that went away. */
 export function WeeklyStats() {
-  const w = MOCK_WEEK;
+  const { savedBytes, compressedBytes, filesProcessed } = thisWeek(useStats((s) => s.week));
+  const saved = compressedBytes > 0 ? savedBytes / compressedBytes : 0;
   return (
     <section className="flex flex-col gap-1.5 border border-border-default p-3.5">
       <p className="t-mono-caps text-text-muted">SAVED BY COMPRESS · THIS WEEK</p>
-      <p className="t-mono-metric text-text-primary">{formatBytes(w.savedBytes)}</p>
+      <p className="t-mono-metric text-text-primary">{formatBytes(savedBytes)}</p>
       <div className="h-1 w-full bg-data-track" role="presentation">
-        <div className="h-1 bg-data-signal" style={{ width: `${Math.round(w.barFraction * 100)}%` }} />
+        <div className="h-1 bg-data-signal" style={{ width: `${Math.round(saved * 100)}%` }} />
       </div>
       <p className="t-mono-caps text-text-muted">
-        {w.filesProcessed} FILES PROCESSED · {w.uploaded} UPLOADED
+        {filesProcessed} {filesProcessed === 1 ? "FILE" : "FILES"} PROCESSED · 0 UPLOADED
       </p>
     </section>
   );

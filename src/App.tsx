@@ -9,6 +9,7 @@ import { useThemeSync } from "./shell/theme";
 import { flatten } from "./lib/pagePlan";
 import { useBoards } from "./store/boards";
 import { useActiveDocument, useDocuments, type OpenDocument } from "./store/documents";
+import { useJob } from "./store/job";
 import { splitParts } from "./store/saveActions";
 import { useUi } from "./store/ui";
 
@@ -18,6 +19,7 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
   const board = useBoards((s) => (doc ? s.boards[doc.docId] : undefined));
   const split = useBoards((s) => (doc ? s.splits[doc.docId] : undefined));
   const docs = useDocuments((s) => s.docs);
+  const job = useJob((s) => s.job);
   if (!doc) return null;
   const title = `${doc.name}  -  MECH PDF`;
   const meta = `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(doc.sizeBytes)}`;
@@ -34,6 +36,15 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
   if (tool === "split" && split) {
     const parts = splitParts(split, doc.pageCount).length;
     return { title, path: doc.path, meta, right: `${parts} ${parts === 1 ? "PART" : "PARTS"}` };
+  }
+  if (tool === "compress" && job?.tool === "compress" && job.docId === doc.docId && job.finishedAt && job.outputPaths[0]) {
+    const time = job.finishedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return {
+      title,
+      path: job.outputPaths[0],
+      meta: `${pagesLabel(doc.pageCount)}   ·   ${formatBytes(job.outputBytes)}`,
+      right: `SAVED TO DISK ${time}   ·   ${zoomLabel(doc.zoom ?? 1)}`,
+    };
   }
   return { title, path: doc.path, meta, right: `PDFIUM   ·   ${zoomLabel(doc.zoom ?? 1)}` };
 }

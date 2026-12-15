@@ -486,6 +486,32 @@ fn grayscale_takes_the_colour_out_of_everything() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+#[test]
+fn compressed_text_can_still_be_copied() {
+    let e = engine();
+    let dir = out_dir();
+    let pdf = block_on(e.open(fixture("text-12p.pdf"))).unwrap();
+    let out = e.compress_pdf(&pdf.doc_id, BALANCED, &dir.join("t.pdf"), &no_progress);
+    let copy = block_on(e.open(out.unwrap().expect("smaller"))).unwrap();
+    let text = |id: &str| {
+        let id = id.to_owned();
+        e.call_blocking(move |s| {
+            let pages = s.doc(&id)?.pages();
+            Ok(pages
+                .iter()
+                .map(|p| p.text().unwrap().all())
+                .collect::<Vec<_>>())
+        })
+        .unwrap()
+    };
+    let before = text(&pdf.doc_id);
+    assert!(before[0].contains("Line 1 of page 1"));
+    assert_eq!(text(&copy.doc_id), before);
+    block_on(e.close(&pdf.doc_id)).unwrap();
+    block_on(e.close(&copy.doc_id)).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 /// Opt-in: compresses every file in a folder with Light and Balanced. The engine's own check
 /// compares the result with the original.
 #[test]

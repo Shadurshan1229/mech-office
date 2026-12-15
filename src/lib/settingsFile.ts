@@ -1,5 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Store } from "@tauri-apps/plugin-store";
+import type { WeekStats } from "../types/stats";
 import { SETTINGS_KEYS, type RecentFile, type Settings, type SettingsKey } from "../types/settings";
 
 /**
@@ -58,5 +59,19 @@ export async function writeRecent(files: RecentFile[]): Promise<void> {
   if (!persistenceAvailable()) return;
   const store = await getStore();
   await store.set(RECENT_KEY, files);
+  await store.save();
+}
+
+const WEEK_KEY = "week";
+
+export async function readWeekStats(): Promise<unknown> {
+  if (!persistenceAvailable()) return null;
+  return (await getStore()).get(WEEK_KEY);
+}
+
+export async function writeWeekStats(week: WeekStats): Promise<void> {
+  if (!persistenceAvailable()) return;
+  const store = await getStore();
+  await store.set(WEEK_KEY, week);
   await store.save();
 }

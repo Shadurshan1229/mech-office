@@ -33,7 +33,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-003 - PDF engine split
 
 **Date:** 2026-12-14
-**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11 + macOS). Compression still proposed (Phase 4)
+**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11 + macOS). Compression accepted on Windows 11, macOS check pending
 
 **Context:** No single permissive-licence Rust crate does rendering, structure editing and compression well.
 
@@ -48,6 +48,16 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - PDFium is not thread safe, so one engine thread owns it. Visible pages are queued ahead of thumbnails
 - Windows 11: loads and renders. 50-page text fixture: open 17 ms, first page 142 ms, all 50 thumbnails 247 ms
 - macOS (Apple silicon): loads and renders, viewer checked by hand by Ajai. No timings recorded
+
+**Phase 4 result (2026-12-15): own pipeline, pure Rust**
+- `jpeg-encoder` writes JPEGs, `jpeg-decoder` reads them. Not mozjpeg: it needs a C toolchain, CMake and NASM on every build machine
+- Not `zune-jpeg`: 0.5.15 returned wrong colours for JPEGs that keep each colour in its own scan with reduced colour detail. For the same reason our own JPEGs always use one shared scan, at a cost of about 9% in size
+- The whole document is edited in place, so tags, forms and attachments stay. Signature values are removed: a changed file cannot keep a valid signature
+- An image is scaled only if it is drawn at more than 1.25 times the target resolution, and replaced only if that saves at least 10%. Colour spaces are never converted, so print colours stay
+- Left as they are: 1-bit scans (fax), JBIG2, indexed and spot-colour mixes, colour-key masks, 12-bit JPEG. Line art stays lossless
+- Grayscale adds a white layer in "Saturation" blend mode to each page. Colour goes away in any viewer that supports transparency, but text and vector colour values stay in the file
+- Every result is reopened and up to 20 pages are compared with the original before it is saved
+- 21 MB generated scan (9 pages) on Windows 11: 2.1 MB on Balanced in 0.6 s
 
 **Phase 3 spike result (2026-12-15): lopdf, no qpdf**
 - `lopdf` 0.48 (MIT), without its date features. No second binary to bundle or sign
@@ -114,7 +124,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 **Date:** 2026-12-14
 **Status:** Accepted
 
-**Decision:** Only permissive licences in the shipped app (MIT, BSD, Apache 2). No Ghostscript or MuPDF (AGPL).
+**Decision:** Only permissive licences in the shipped app (MIT, BSD, Apache 2). No Ghostscript or MuPDF (AGPL). `jpeg-encoder` also carries the IJG licence of libjpeg, which is permissive. PDFium contains the same code.
 
 **Consequences:** Compression ratio may be a bit below Ghostscript's. Acceptable trade-off.
 

@@ -1,5 +1,6 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { splitPdf, writePagePlan } from "../lib/engine";
+import { compressPdf, splitPdf, writePagePlan } from "../lib/engine";
+import type { CompressOptions } from "../lib/compress";
 import { flatten, type PlanPage } from "../lib/pagePlan";
 import { folderOf, joinPath, mergedName, partName, safeName, stem, toolName, withPdf } from "../lib/outputName";
 import { everyN, type Range } from "../lib/splitRanges";
@@ -7,6 +8,7 @@ import { useBoards, type Board, type SplitPlan } from "./boards";
 import { useDocuments } from "./documents";
 import { useJob, type JobTool } from "./job";
 import { useSettings } from "./settings";
+import { useStats } from "./stats";
 import { useUi } from "./ui";
 
 const source = (docId: string) => useDocuments.getState().docs.find((d) => d.docId === docId);
@@ -62,6 +64,7 @@ async function writePages(docId: string, tool: JobTool, pages: PlanPage[], name:
       keepAttachments: tool !== "extract-pages",
     }),
   );
+  if (result) void useStats.getState().record(files);
   return result !== null;
 }
 
@@ -110,7 +113,22 @@ export async function saveSplit(docId: string): Promise<void> {
   }
   if (folder === null) return;
   const outDir = folder;
-  await useJob.getState().run("split", docId, (jobId) =>
+  const result = await useJob.getState().run("split", docId, (jobId) =>
     splitPdf(jobId, docId, parts, outDir, split.newFolder ? partsFolder(doc.name) : null, split.keepBookmarks),
   );
+  if (result) void useStats.getState().record(1);
+}
+
+export const compressedName = (name: string): string =>
+  toolName(name, useSettings.getState().settings.nameSuffix, "compressed");
+
+export async function saveCompressed(docId: string, options: CompressOptions): Promise<void> {
+  const doc = source(docId);
+  if (!doc || isBusy()) return;
+  const path = await resolvePath(doc.path, compressedName(doc.name), false);
+  if (path === null) return;
+  const result = await useJob
+    .getState()
+    .run("compress", docId, (jobId) => compressPdf(jobId, docId, options, path), doc.sizeBytes);
+  if (result && result.outputPaths.length > 0) void useStats.getState().record(1, doc.sizeBytes, result.outputBytes);
 }
