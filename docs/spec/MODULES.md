@@ -22,8 +22,8 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Launcher | COMPLETE | 1 | App shell | Suite list, drop zone, tool grid, recent files, weekly stats |
 | Settings store | COMPLETE | 1 | - | `tauri-plugin-store`, JSON in app data dir |
 | Settings screen | PLANNED | 8 | Settings store | General, Appearance, Signatures, Defaults, Shortcuts, Privacy, About |
-| Recent files | PLANNED | 2 | Settings store | Local list, max 20, clearable |
-| Job runner | PLANNED | 2 | Engine | Runs Rust ops off the UI thread, reports progress events, never overwrites originals |
+| Recent files | COMPLETE | 2 | Settings store | Local list, max 20, clearable |
+| Job runner | IN PROGRESS | 2 | Engine | Skeleton done and unit tested, first real use in Phase 3. Runs Rust ops off the UI thread, reports progress events, never overwrites originals |
 
 ### PDF engine (Rust, `src-tauri/src/engine/`)
 
