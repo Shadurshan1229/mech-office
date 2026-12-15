@@ -33,7 +33,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-003 - PDF engine split
 
 **Date:** 2026-12-14
-**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11 + macOS). Compression accepted on Windows 11, macOS check pending
+**Status:** Render part accepted (Windows 11 + macOS). Structure writes: lopdf accepted (Windows 11 + macOS). Compression accepted (Windows 11 + macOS)
 
 **Context:** No single permissive-licence Rust crate does rendering, structure editing and compression well.
 
@@ -58,6 +58,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Grayscale adds a white layer in "Saturation" blend mode to each page. Colour goes away in any viewer that supports transparency, but text and vector colour values stay in the file
 - Every result is reopened and up to 20 pages are compared with the original before it is saved
 - 21 MB generated scan (9 pages) on Windows 11: 2.1 MB on Balanced in 0.6 s
+- macOS (Apple silicon): compress checked by hand by Ajai. No timings recorded
 
 **Phase 3 spike result (2026-12-15): lopdf, no qpdf**
 - `lopdf` 0.48 (MIT), without its date features. No second binary to bundle or sign

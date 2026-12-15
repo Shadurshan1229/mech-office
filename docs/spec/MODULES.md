@@ -32,7 +32,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Engine spike | COMPLETE | 2 | - | Prove PDFium loads on both OSes, render a page to PNG, read page count |
 | Render | COMPLETE | 2 | Engine spike | Page bitmaps + thumbnails, cached in temp dir |
 | Structure ops | COMPLETE | 3 | Engine spike | Merge, split, reorder, rotate, delete, extract pages |
-| Compress | IN PROGRESS | 4 | Structure ops | Image downsample + re-encode, strip metadata, drop unused objects |
+| Compress | COMPLETE | 4 | Structure ops | Image downsample + re-encode, strip metadata, drop unused objects |
 | Images | PLANNED | 5 | Render | Extract embedded images, images to PDF, PDF to images |
 | Stamp | PLANNED | 6 | Structure ops | Place PNG (signature) on a page at given rect, flatten |
 
@@ -43,11 +43,11 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Viewer workspace | COMPLETE | 2 | Render | Tool rail, thumbnails, canvas, inspector, zoom, page nav |
 | Merge & Organize | COMPLETE | 3 | Structure ops | Page board, multi-select, floating selection bar, file order list |
 | Split | COMPLETE | 3 | Structure ops | Ranges / Every N / Each page, cut markers |
-| Compress | IN PROGRESS | 4 | Compress | Presets Light / Balanced / Strong, estimate, done state |
+| Compress | COMPLETE | 4 | Compress | Presets Light / Balanced / Strong, estimate, done state |
 | Extract images | PLANNED | 5 | Images | Grid, select, format, filters, destination |
 | Images to PDF / PDF to images | PLANNED | 5 | Images | Launcher tools, no dedicated screen in V1 Figma yet |
 | Sign | PLANNED | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
-| Done state | IN PROGRESS | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
+| Done state | COMPLETE | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
 | Packaging | PLANNED | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
 
 ### Deferred
