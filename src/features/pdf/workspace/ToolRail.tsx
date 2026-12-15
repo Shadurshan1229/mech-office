@@ -1,6 +1,7 @@
 import { Droplet, GitMerge, Image, Images, LayoutGrid, Lock, PenTool, Scissors, Shrink, Type, type LucideIcon } from "lucide-react";
 import { Icon } from "../../../components/Icon";
-import { AppearanceMenu } from "../../../shell/AppearanceMenu";
+import { TOOL_KEYS } from "../../../lib/keys";
+import { SettingsButton } from "../../../shell/SettingsButton";
 import { useUi, type Tool } from "../../../store/ui";
 
 /** Without an id, a tool is not built yet. Each gets one in its own phase. */
@@ -28,7 +29,7 @@ export function ToolRail() {
           key={name}
           type="button"
           disabled={!id}
-          title={id ? name : `${name} (not available yet)`}
+          title={id ? `${name} (${TOOL_KEYS[id]})` : `${name} (not available yet)`}
           aria-label={name}
           aria-current={id === active ? "true" : undefined}
           onClick={() => id && setTool(id)}
@@ -42,7 +43,7 @@ export function ToolRail() {
         </button>
       ))}
       <span className="flex-1" />
-      <AppearanceMenu placement="rail" />
+      <SettingsButton placement="rail" />
     </nav>
   );
 }

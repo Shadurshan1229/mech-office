@@ -42,7 +42,7 @@ export function AppShell({
   const dropLabel = useUi((s) =>
     s.screen === "images"
       ? "Drop images to add them as pages"
-      : s.tool === "merge"
+      : s.screen === "workspace" && s.tool === "merge"
         ? "Drop to append these files"
         : "Drop to open in a new tab",
   );

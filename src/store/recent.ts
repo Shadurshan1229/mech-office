@@ -14,6 +14,8 @@ type RecentState = {
   add: (file: RecentFile) => Promise<void>;
   remove: (path: string) => Promise<void>;
   clear: () => Promise<void>;
+  /** Drops the oldest files when the limit gets lower. */
+  trim: (limit: number) => Promise<void>;
 };
 
 export const useRecent = create<RecentState>((set, get) => {
@@ -64,5 +66,8 @@ export const useRecent = create<RecentState>((set, get) => {
 
     remove: (path) => commit(get().files.filter((f) => f.path !== path)),
     clear: () => commit([]),
+    trim: async (limit) => {
+      if (get().files.length > limit) await commit(get().files.slice(0, limit));
+    },
   };
 });

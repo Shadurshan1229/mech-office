@@ -3,14 +3,13 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, open, type DialogFilter } from "@tauri-apps/plugin-dialog";
 import { takeOpenedFiles } from "../lib/engine";
-import { stepZoom } from "../lib/zoom";
-import { hasUnsavedWork, useBoards } from "../store/boards";
+import { hasUnsavedWork } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
 import { isImage, useImageBoard } from "../store/imageBoard";
-import { saveBoard } from "../store/saveActions";
+import { startSession } from "../store/session";
 import { useSign } from "../store/sign";
 import { useUi, type Tool } from "../store/ui";
-import { IMAGE_EXTENSIONS, IN_TAURI, IS_MAC } from "./platform";
+import { IMAGE_EXTENSIONS, IN_TAURI } from "./platform";
 
 const PDF: DialogFilter = { name: "PDF", extensions: ["pdf"] };
 const IMAGES: DialogFilter = { name: "Images", extensions: IMAGE_EXTENSIONS };
@@ -57,6 +56,15 @@ export function closeImages(): void {
   useImageBoard.getState().clear();
   const { screen, setScreen } = useUi.getState();
   if (screen === "images") setScreen(activeDocument() ? "workspace" : "launcher");
+}
+
+/** Closes the Settings tab and goes back to where it was opened. */
+export function closeSettings(): void {
+  const { screen, back, setScreen } = useUi.getState();
+  useUi.setState({ settingsOpen: false });
+  if (screen !== "settings") return;
+  const there = back === "workspace" ? activeDocument() !== null : back === "images" && useImageBoard.getState().images.length > 0;
+  setScreen(there ? back : "launcher");
 }
 
 /** Picks files and adds them to a document's merge board. */
@@ -138,52 +146,24 @@ export function useOpenWith(): void {
       takeOpenedFiles()
         .then((paths) => (paths.length > 0 ? openFiles(paths) : undefined))
         .catch(() => {});
-    // Listen first, so that nothing falls in between.
-    const unlisten = listen("files-opened", take);
-    void unlisten.then(take);
+    // Listen first, so that nothing falls in between. The last tabs come before a new file.
+    const unlisten = listen("files-opened", () => startSession().then(take));
+    void unlisten.then(startSession).then(take);
     return () => {
       unlisten.then((stop) => stop()).catch(() => {});
     };
   }, []);
 }
 
-const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
-
-/** Ctrl/Cmd + O opens, S saves the board as, Z and Y undo and redo. Plus, minus and 0 zoom the pages. */
-export function useShortcuts(): void {
+/** Looks whether open files are still on disk: after a tab change, and when the window comes to the front. */
+export function useMissingFiles(): void {
+  const activeId = useDocuments((s) => s.activeId);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(IS_MAC ? e.metaKey : e.ctrlKey) || e.altKey || useSign.getState().creating) return;
-      if (e.key.toLowerCase() === "o" && !e.shiftKey) {
-        e.preventDefault();
-        if (!e.repeat) void pickAndOpen();
-        return;
-      }
-      if (useUi.getState().screen !== "workspace") return;
-      const { setZoom } = useDocuments.getState();
-      const { tool } = useUi.getState();
-      const doc = activeDocument();
-      if (!doc) return;
-      if (tool === "merge") {
-        const key = e.key.toLowerCase();
-        if (key === "s" && !e.repeat) {
-          e.preventDefault();
-          void saveBoard(doc.docId, true);
-        } else if ((key === "z" || key === "y") && !isTyping(e)) {
-          e.preventDefault();
-          const { undo, redo } = useBoards.getState();
-          (key === "y" || e.shiftKey ? redo : undo)(doc.docId);
-        }
-      }
-      if (tool !== "pages" && tool !== "compress" && tool !== "sign") return;
-      const zoom = doc.zoom ?? 1;
-      const next =
-        e.key === "+" || e.key === "=" ? stepZoom(zoom, 1) : e.key === "-" ? stepZoom(zoom, -1) : e.key === "0" ? 1 : null;
-      if (next === null) return;
-      e.preventDefault();
-      setZoom(doc.docId, next);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    if (!IN_TAURI) return;
+    const { checkGone } = useDocuments.getState();
+    const check = () => void checkGone();
+    check();
+    window.addEventListener("focus", check);
+    return () => window.removeEventListener("focus", check);
+  }, [activeId]);
 }

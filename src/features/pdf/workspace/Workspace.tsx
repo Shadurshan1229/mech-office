@@ -8,6 +8,7 @@ import { MergeTool } from "../tools/merge-organize/MergeTool";
 import { SignTool } from "../tools/sign/SignTool";
 import { SplitTool } from "../tools/split/SplitTool";
 import { Canvas } from "./Canvas";
+import { MissingFile } from "./MissingFile";
 import { ThumbColumn } from "./ThumbColumn";
 import { ToolRail } from "./ToolRail";
 
@@ -40,21 +41,24 @@ function Inspector({ doc }: { doc: OpenDocument }) {
 export function Workspace({ doc }: { doc: OpenDocument }) {
   const tool = useUi((s) => s.tool);
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 gap-px bg-border-default">
-      <ToolRail />
-      {tool === "pages" && (
-        <>
-          <ThumbColumn key={`thumbs-${doc.docId}`} doc={doc} />
-          <Canvas key={doc.docId} doc={doc} />
-          <Inspector doc={doc} />
-        </>
-      )}
-      {tool === "merge" && <MergeTool key={`merge-${doc.docId}`} docId={doc.docId} />}
-      {tool === "compress" && <CompressTool key={`compress-${doc.docId}`} doc={doc} />}
-      {tool === "sign" && <SignTool key={`sign-${doc.docId}`} doc={doc} />}
-      {tool === "extract-images" && <ExtractImagesTool key={`images-${doc.docId}`} doc={doc} />}
-      {tool === "pdf-to-images" && <PagesToImagesTool key={`to-images-${doc.docId}`} doc={doc} />}
-      {tool === "split" && <SplitTool doc={doc} />}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-px bg-border-default">
+      <MissingFile doc={doc} />
+      <div className="flex min-h-0 min-w-0 flex-1 gap-px bg-border-default">
+        <ToolRail />
+        {tool === "pages" && (
+          <>
+            <ThumbColumn key={`thumbs-${doc.docId}`} doc={doc} />
+            <Canvas key={doc.docId} doc={doc} />
+            <Inspector doc={doc} />
+          </>
+        )}
+        {tool === "merge" && <MergeTool key={`merge-${doc.docId}`} docId={doc.docId} />}
+        {tool === "compress" && <CompressTool key={`compress-${doc.docId}`} doc={doc} />}
+        {tool === "sign" && <SignTool key={`sign-${doc.docId}`} doc={doc} />}
+        {tool === "extract-images" && <ExtractImagesTool key={`images-${doc.docId}`} doc={doc} />}
+        {tool === "pdf-to-images" && <PagesToImagesTool key={`to-images-${doc.docId}`} doc={doc} />}
+        {tool === "split" && <SplitTool doc={doc} />}
+      </div>
     </div>
   );
 }

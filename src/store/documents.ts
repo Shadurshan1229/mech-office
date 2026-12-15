@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { closePdf, onThumbReady, openPdf, renderThumbs, toEngineError } from "../lib/engine";
+import { closePdf, filesExist, onThumbReady, openPdf, renderThumbs, toEngineError } from "../lib/engine";
 import { fileName } from "../lib/format";
 import { addFile } from "../lib/pagePlan";
 import { clampZoom } from "../lib/zoom";
@@ -32,6 +32,11 @@ type DocumentsState = {
   /** Set to jump the canvas to a page. `nonce` makes repeat jumps to one page distinct. */
   jump: { docId: string; page: number; nonce: number } | null;
   opening: boolean;
+  /** Files that were moved or deleted while open. */
+  gone: ReadonlySet<string>;
+  checkGone: () => Promise<void>;
+  /** Opens the tabs of the last session. Without `active`, the home screen stays in front. */
+  restore: (paths: string[], active: string | null) => Promise<void>;
   openPaths: (paths: string[]) => Promise<void>;
   /** Opens files and adds them to this document's merge board, without leaving it. */
   appendPaths: (docId: string, paths: string[]) => Promise<void>;
@@ -50,7 +55,7 @@ export const useDocuments = create<DocumentsState>((set, get) => {
     set((s) => ({ docs: s.docs.map((d) => (d.docId === docId ? { ...d, ...change } : d)) }));
 
   /** Opens one file, or finds it if it is open. Returns its id, or a message to show if it failed. */
-  const openOne = async (path: string): Promise<{ docId: string } | { error: string }> => {
+  const openOne = async (path: string, remember = true): Promise<{ docId: string } | { error: string }> => {
     const name = fileName(path);
     if (!isPdf(path)) return { error: `${name} is not a PDF.` };
     const existing = get().docs.find((d) => d.path === path);
@@ -67,7 +72,7 @@ export const useDocuments = create<DocumentsState>((set, get) => {
       renderThumbs(docId, Math.ceil(THUMB_WIDTH * window.devicePixelRatio)).catch(() => {
         /* pages keep their blank placeholder */
       });
-      void useRecent.getState().add({ path, name, sizeBytes, pageCount, openedAt: new Date().toISOString() });
+      if (remember) void useRecent.getState().add({ path, name, sizeBytes, pageCount, openedAt: new Date().toISOString() });
       return { docId };
     } catch (e) {
       void useRecent.getState().checkMissing();
@@ -77,14 +82,14 @@ export const useDocuments = create<DocumentsState>((set, get) => {
 
   // Opens run one after another, so dropping the same file twice cannot open two tabs.
   let queue: Promise<void> = Promise.resolve();
-  const enqueue = (paths: string[], onOpen: (docId: string) => void): Promise<void> => {
+  const enqueue = (paths: string[], onOpen: (docId: string) => void, remember = true): Promise<void> => {
     if (paths.length === 0) return queue;
     queue = queue.then(async () => {
       useUi.getState().clearNotice();
       set({ opening: true });
       const errors: string[] = [];
       for (const path of paths) {
-        const result = await openOne(path);
+        const result = await openOne(path, remember);
         if ("error" in result) errors.push(result.error);
         else onOpen(result.docId);
       }
@@ -116,11 +121,34 @@ export const useDocuments = create<DocumentsState>((set, get) => {
     thumbs: {},
     jump: null,
     opening: false,
+    gone: new Set(),
+
+    checkGone: async () => {
+      const paths = get().docs.map((d) => d.path);
+      if (paths.length === 0) return;
+      try {
+        const exists = await filesExist(paths);
+        const gone = new Set(paths.filter((_, i) => !exists[i]));
+        if (gone.size > 0 || get().gone.size > 0) set({ gone });
+      } catch {
+        /* keep the last known state */
+      }
+    },
+
+    // The recent list keeps its order: nobody opened these files just now.
+    restore: (paths, active) =>
+      enqueue(
+        paths,
+        (docId) => {
+          if (get().docs.find((d) => d.docId === docId)?.path === active) get().activate(docId);
+        },
+        false,
+      ),
 
     openPaths: (paths) =>
       enqueue(paths, (docId) => {
         // From home, a file opens for reading. A launcher tile picks its tool afterwards.
-        if (useUi.getState().screen === "launcher") useUi.getState().setTool("pages");
+        if (useUi.getState().screen !== "workspace") useUi.getState().setTool("pages");
         get().activate(docId);
       }),
 

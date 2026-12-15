@@ -1,5 +1,6 @@
 import { FileSpreadsheet, FileText, Monitor, NotebookPen, Type, type LucideIcon } from "lucide-react";
 import { Icon } from "../../components/Icon";
+import { PDFIUM_VERSION } from "../../lib/about";
 import { MOD_LABEL } from "../../shell/platform";
 
 type SuiteApp = { name: string; icon: LucideIcon; tag: string; active?: boolean };
@@ -34,7 +35,7 @@ export function SuiteList() {
       <span className="flex-1" />
       <div className="flex flex-col gap-1.5 border border-border-default px-2.5 py-3">
         <p className="t-mono-caps text-text-secondary">ENGINE</p>
-        <p className="t-mono-sm text-text-secondary">PDFium 160.0.8179</p>
+        <p className="t-mono-sm text-text-secondary">PDFium {PDFIUM_VERSION}</p>
         <p className="t-mono-caps text-text-secondary">NETWORK</p>
         <p className="flex items-center gap-1.5">
           <span className="size-1.5 bg-data-positive" />

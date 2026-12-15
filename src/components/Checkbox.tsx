@@ -14,17 +14,29 @@ export function CheckSquare({ checked }: { checked: boolean }) {
 }
 
 /** Square checkbox with its label (Figma 129:1312). */
-export function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+export function Checkbox({
+  label,
+  hideLabel,
+  checked,
+  onChange,
+}: {
+  label: string;
+  /** For a row that already shows the text. */
+  hideLabel?: boolean;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
+      aria-label={hideLabel ? label : undefined}
       onClick={() => onChange(!checked)}
       className="flex items-center gap-2 text-left"
     >
       <CheckSquare checked={checked} />
-      <span className="t-label-lg text-text-secondary">{label}</span>
+      {!hideLabel && <span className="t-label-lg text-text-secondary">{label}</span>}
     </button>
   );
 }

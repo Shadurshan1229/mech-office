@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 7 complete (Windows 11 + macOS, 2026-12-15). Phase 8 not started
+Current phase: Phase 8 built and tested on Windows 11 (2026-12-15). Waiting for the macOS check. Phase 7 complete
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -124,9 +124,9 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 ## Phase 8 - Settings screen + polish
 
 **Tasks:**
-- [ ] Settings screen per Figma "Office / Settings - Desktop"
-- [ ] Keyboard shortcuts per launcher tiles (M, S, O, X, C, G, E, W, I, P, J, L)
-- [ ] Empty, error and missing-file states
+- [x] Settings screen per Figma "Office / Settings - Desktop"
+- [x] Keyboard shortcuts per launcher tiles (M, S, O, X, C, G, I, P, J). E, W and L wait for their tools (V2)
+- [x] Empty, error and missing-file states
 
 ---
 

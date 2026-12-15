@@ -5,7 +5,7 @@ import { applyInitialTheme } from "./shell/theme";
 import { listenForThumbs } from "./store/documents";
 import { listenForProgress } from "./store/job";
 import { useRecent } from "./store/recent";
-import { useSettings } from "./store/settings";
+import { startSession } from "./store/session";
 import { useSignatures } from "./store/signatures";
 import { useStats } from "./store/stats";
 import "./styles/globals.css";
@@ -13,8 +13,8 @@ import "./styles/globals.css";
 applyInitialTheme();
 listenForThumbs();
 listenForProgress();
-void useSettings.getState().load();
 void useRecent.getState().load();
+void startSession();
 void useStats.getState().load();
 void useSignatures.getState().load();
 

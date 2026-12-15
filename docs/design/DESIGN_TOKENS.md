@@ -44,6 +44,8 @@ Text styles are classes: `display/sm` -> `.t-display-sm`, `mono/caps` -> `.t-mon
 
 Uses MECH DS standard: Space Grotesk (UI), Poppins (body), JetBrains Mono (data, paths, sizes, caps labels). Bundled locally.
 
+Settings (Figma 136:3162): only General is drawn there. The other six pages use the same groups and rows. Segmented controls follow the selected rule above, not the dark fill in that frame.
+
 Small text (decided by Ajai, 2026-12-15, differs from Figma): `--text-muted` is too faint at 11 px (contrast 3.6 in light, 4.4 in dark). Use `--text-secondary` for anything that has to be read, and keep muted for placeholders and missing files.
 
 - Section heading in an inspector: `.t-mono-caps` in `--text-primary`, with a full-width 1px line above it

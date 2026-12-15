@@ -1,5 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Store } from "@tauri-apps/plugin-store";
+import type { Session } from "../types/session";
 import type { WeekStats } from "../types/stats";
 import { SETTINGS_KEYS, type RecentFile, type Settings, type SettingsKey } from "../types/settings";
 
@@ -59,6 +60,20 @@ export async function writeRecent(files: RecentFile[]): Promise<void> {
   if (!persistenceAvailable()) return;
   const store = await getStore();
   await store.set(RECENT_KEY, files);
+  await store.save();
+}
+
+const SESSION_KEY = "session";
+
+export async function readSession(): Promise<unknown> {
+  if (!persistenceAvailable()) return null;
+  return (await getStore()).get(SESSION_KEY);
+}
+
+export async function writeSession(session: Session): Promise<void> {
+  if (!persistenceAvailable()) return;
+  const store = await getStore();
+  await store.set(SESSION_KEY, session);
   await store.save();
 }
 

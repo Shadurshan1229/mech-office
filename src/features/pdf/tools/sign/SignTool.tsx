@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react";
-import { ask } from "@tauri-apps/plugin-dialog";
 import { FileCheck, Pencil, Type, Upload, X } from "lucide-react";
 import { Button } from "../../../../components/Button";
 import { Checkbox } from "../../../../components/Checkbox";
@@ -17,18 +16,9 @@ import { Canvas } from "../../workspace/Canvas";
 import { ThumbColumn } from "../../workspace/ThumbColumn";
 import { InspectorSection, ToolInspector } from "../Inspector";
 import { JobAction, useDoneJob } from "../JobAction";
+import { confirmRemove } from "./confirmRemove";
 import { NewSignature } from "./NewSignature";
 import { PlacementLayer } from "./PlacementLayer";
-
-async function confirmRemove(signature: Signature): Promise<void> {
-  const sure = await ask("PDFs you already signed keep it. It is taken off pages that are not saved yet.", {
-    title: `Delete ${signature.name}?`,
-    kind: "warning",
-    okLabel: "Delete signature",
-    cancelLabel: "Keep",
-  }).catch(() => false);
-  if (sure) await useSignatures.getState().remove(signature.id);
-}
 
 /** A saved signature (Figma 128:1048). The selected one is what a click on a page places. */
 function SignatureCard({ signature, selected }: { signature: Signature; selected: boolean }) {

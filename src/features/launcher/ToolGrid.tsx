@@ -1,10 +1,6 @@
-import { useEffect } from "react";
 import { Icon } from "../../components/Icon";
-import { startImages, startTool } from "../../shell/openFiles";
-import type { Tool } from "../../store/ui";
 import { TILE_TOOL, TOOL_GROUPS, type ToolTileDef } from "./tools";
-
-const start = (tool: Tool | "images") => void (tool === "images" ? startImages() : startTool(tool));
+import { start } from "./useToolKeys";
 
 /** PDF / Tool tile (Figma 126:610). Asks for files, then opens them in the tool. */
 function ToolTile({ tool }: { tool: ToolTileDef }) {
@@ -30,22 +26,7 @@ function ToolTile({ tool }: { tool: ToolTileDef }) {
   );
 }
 
-/** The letter on a tile starts its tool. */
-function useTileKeys() {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target instanceof HTMLInputElement) return;
-      const tile = TOOL_GROUPS.flatMap((g) => g.tools).find((t) => t.key === e.key.toUpperCase());
-      const tool = tile && TILE_TOOL[tile.id];
-      if (tool) start(tool);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-}
-
 export function ToolGrid() {
-  useTileKeys();
   return (
     <>
       {TOOL_GROUPS.map((group) => (

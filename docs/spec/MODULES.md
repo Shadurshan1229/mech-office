@@ -21,7 +21,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Theme | COMPLETE | 1 | App shell | Light / Dark / System via `data-theme`, tokens from `design-system/tokens.css` |
 | Launcher | COMPLETE | 1 | App shell | Suite list, drop zone, tool grid, recent files, weekly stats |
 | Settings store | COMPLETE | 1 | - | `tauri-plugin-store`, JSON in app data dir |
-| Settings screen | PLANNED | 8 | Settings store | General, Appearance, Signatures, Defaults, Shortcuts, Privacy, About |
+| Settings screen | IN PROGRESS | 8 | Settings store | General, Appearance, Signatures, Defaults, Shortcuts, Privacy, About |
 | Recent files | COMPLETE | 2 | Settings store | Local list, max 20, clearable |
 | Job runner | COMPLETE | 2 | Engine | In use by merge, organize, extract and split. Runs Rust ops off the UI thread, reports progress events, never overwrites originals |
 

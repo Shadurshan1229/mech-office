@@ -6,9 +6,9 @@ import { useActiveDocument } from "../store/documents";
 import { useJob } from "../store/job";
 import { saveBoard } from "../store/saveActions";
 import { useUi } from "../store/ui";
-import { AppearanceMenu } from "./AppearanceMenu";
 import { DocTabs } from "./DocTabs";
 import { pickAndOpen } from "./openFiles";
+import { SettingsButton } from "./SettingsButton";
 
 const Sep = () => <span className="h-5 w-px shrink-0 bg-border-default" aria-hidden />;
 
@@ -78,11 +78,11 @@ export function Toolbar({ meta }: { meta?: string }) {
         <Icon icon={Plus} />
       </button>
       <span className="flex-1" />
-      {home ? (
+      {screen === "settings" ? null : home ? (
         <>
           {meta && <span className="t-mono-caps whitespace-nowrap text-text-secondary">{meta}</span>}
           {meta && <Sep />}
-          <AppearanceMenu />
+          <SettingsButton />
         </>
       ) : (
         <DocumentActions />

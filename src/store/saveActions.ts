@@ -65,7 +65,7 @@ async function resolvePath(nextTo: string, name: string, ask: boolean): Promise<
   return joinPath(saveLocation === "next-to-original" ? original : saveLocation, name);
 }
 
-export const pickFolder = (start: string): Promise<string | null> =>
+export const pickFolder = (start?: string): Promise<string | null> =>
   showDialog(() => open({ directory: true, defaultPath: start }));
 
 /** Folder for results that are several files. Null if the user backed out. */

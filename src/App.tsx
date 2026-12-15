@@ -2,11 +2,17 @@ import { MotionConfig } from "framer-motion";
 import { Launcher } from "./features/launcher/Launcher";
 import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
+import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { PDFIUM_VERSION } from "./lib/about";
+import { useAppFolder } from "./features/settings/appInfo";
 import { formatBytes, pagesLabel } from "./lib/format";
 import { zoomLabel } from "./lib/zoom";
+import { CrashGuard } from "./shell/CrashGuard";
 import { DoneToast } from "./shell/DoneToast";
 import { AppShell } from "./shell/AppShell";
-import { useFileDrop, useOpenWith, useShortcuts } from "./shell/openFiles";
+import { useFileDrop, useMissingFiles, useOpenWith } from "./shell/openFiles";
+import { useShortcuts } from "./shell/shortcuts";
+import { useToolKeys } from "./features/launcher/useToolKeys";
 import { useThemeSync } from "./shell/theme";
 import { flatten } from "./lib/pagePlan";
 import { useBoards } from "./store/boards";
@@ -91,20 +97,35 @@ function ImagesScreen() {
   );
 }
 
-/** Screen switch: launcher | workspace | images | settings (Phase 8). */
+function useSettingsStatus() {
+  const folder = useAppFolder();
+  return { path: folder ?? "", meta: "SETTINGS SAVED AUTOMATICALLY", right: `PDFIUM ${PDFIUM_VERSION}` };
+}
+
+/** Screen switch: launcher | workspace | images | settings. */
 function Screen() {
   useThemeSync();
   useFileDrop();
   useOpenWith();
   useShortcuts();
+  useToolKeys();
+  useMissingFiles();
   const screen = useUi((s) => s.screen);
   const opening = useDocuments((s) => s.opening);
   const doc = useActiveDocument();
 
   const frame = useWorkspaceFrame(doc);
+  const settingsStatus = useSettingsStatus();
   const saved = useSignatures((s) => s.list.length);
 
   if (screen === "images") return <ImagesScreen />;
+  if (screen === "settings") {
+    return (
+      <AppShell title="Settings  -  MECH OFFICE" status={settingsStatus}>
+        <SettingsScreen />
+      </AppShell>
+    );
+  }
 
   if (screen === "workspace" && doc && frame) {
     return (
@@ -130,7 +151,9 @@ function Screen() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Screen />
+      <CrashGuard>
+        <Screen />
+      </CrashGuard>
       <DoneToast />
     </MotionConfig>
   );

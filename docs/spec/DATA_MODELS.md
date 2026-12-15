@@ -45,6 +45,19 @@ If a file no longer exists, show it greyed with "Missing" and allow remove. Neve
 
 ---
 
+## Session
+
+**Purpose:** the tabs to open again on start. Stored in `settings.json` under `session`. Empty while `reopenLastFiles` is off.
+
+| Field | Type | Notes |
+|---|---|---|
+| paths | string[] | Files with a tab, in order |
+| active | string \| null | The one in front. Null when another screen was |
+
+Files that are gone are named once in a notice, then dropped. Unsaved page changes are not restored.
+
+---
+
 ## WeekStats
 
 **Purpose:** "Saved by compress" card on the launcher. Stored in `settings.json` under `week`. Starts again at zero every Monday (local time).

@@ -1,9 +1,9 @@
-import { FileImage, FileText, X, type LucideIcon } from "lucide-react";
+import { FileImage, FileText, FileX, Settings, X, type LucideIcon } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { useDocuments } from "../store/documents";
 import { useImageBoard } from "../store/imageBoard";
 import { useUi } from "../store/ui";
-import { closeImages, closeTab } from "./openFiles";
+import { closeImages, closeSettings, closeTab } from "./openFiles";
 
 function Tab({
   icon,
@@ -53,9 +53,11 @@ function Tab({
 export function DocTabs() {
   const docs = useDocuments((s) => s.docs);
   const activeId = useDocuments((s) => s.activeId);
+  const gone = useDocuments((s) => s.gone);
   const activate = useDocuments((s) => s.activate);
   const screen = useUi((s) => s.screen);
   const setScreen = useUi((s) => s.setScreen);
+  const settingsOpen = useUi((s) => s.settingsOpen);
   const images = useImageBoard((s) => s.images.length);
 
   return (
@@ -65,9 +67,9 @@ export function DocTabs() {
         .map((doc) => (
           <Tab
             key={doc.docId}
-            icon={FileText}
+            icon={gone.has(doc.path) ? FileX : FileText}
             name={doc.name}
-            title={doc.path}
+            title={gone.has(doc.path) ? `${doc.path}\nMoved or deleted` : doc.path}
             active={screen === "workspace" && doc.docId === activeId}
             onOpen={() => activate(doc.docId)}
             onClose={() => void closeTab(doc.docId)}
@@ -81,6 +83,16 @@ export function DocTabs() {
           active={screen === "images"}
           onOpen={() => setScreen("images")}
           onClose={closeImages}
+        />
+      )}
+      {settingsOpen && (
+        <Tab
+          icon={Settings}
+          name="Settings"
+          title="Settings"
+          active={screen === "settings"}
+          onOpen={() => setScreen("settings")}
+          onClose={closeSettings}
         />
       )}
     </>
