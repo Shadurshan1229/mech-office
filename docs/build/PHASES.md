@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 7 in progress (2026-12-15). Windows installer not built yet, waiting for its build tools. macOS .dmg not built yet
+Current phase: Phase 7 in progress (2026-12-15). Windows installer not built yet, waiting for its build tools. macOS .dmg built and confirmed by Ajai
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -112,7 +112,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 **Tasks:**
 - [ ] Windows: NSIS installer, WebView2 bootstrapper set to embed (offline install)
-- [ ] macOS: `.dmg`, Apple silicon only (Ajai, 2026-12-15)
+- [x] macOS: `.dmg`, Apple silicon only (Ajai, 2026-12-15)
 - [x] File association for `.pdf` ("Open with MECH Office")
 - [x] App icon from the MECH App Icon "Key" style
 - [x] Note in README: unsigned builds need right-click > Open on macOS first launch
