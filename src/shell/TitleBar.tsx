@@ -44,7 +44,7 @@ export function TitleBar({ title = "MECH OFFICE" }: { title?: string }) {
   return (
     <header
       data-tauri-drag-region
-      className="flex h-9.5 shrink-0 items-center gap-2.5 overflow-hidden bg-bg-base pr-1.5 pl-3"
+      className="flex h-9.5 shrink-0 items-center gap-2.5 overflow-hidden bg-bg-base pl-3"
     >
       {identity}
       {chip}

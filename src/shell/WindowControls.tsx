@@ -4,7 +4,11 @@ import { Copy, Minus, Square, X } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { IN_TAURI } from "./platform";
 
-/** Windows-only in-window controls. macOS uses native traffic lights instead. */
+/**
+ * Windows-only in-window controls. macOS uses native traffic lights instead.
+ * As wide as the system's own buttons (46 px), as high as the title bar, and right up to the window's
+ * corner, so they are easy to hit. Larger than Figma 126:598 (Ajai, 2026-12-16).
+ */
 export function WindowControls() {
   const [maximized, setMaximized] = useState(false);
 
@@ -26,16 +30,16 @@ export function WindowControls() {
   };
   const win = IN_TAURI ? getCurrentWindow() : null;
 
-  const base = "flex size-5.5 items-center justify-center transition-colors duration-150";
+  const base = "flex h-full w-11.5 items-center justify-center transition-colors duration-150";
   return (
-    <div className="flex shrink-0 gap-1">
+    <div className="flex h-full shrink-0 gap-px">
       <button
         type="button"
         aria-label="Minimise"
         onClick={act(() => win!.minimize())}
         className={`${base} bg-bg-hover text-text-secondary hover:bg-bg-panel-strong`}
       >
-        <Icon icon={Minus} size={12} />
+        <Icon icon={Minus} size={16} />
       </button>
       <button
         type="button"
@@ -43,7 +47,7 @@ export function WindowControls() {
         onClick={act(() => win!.toggleMaximize())}
         className={`${base} bg-bg-hover text-text-secondary hover:bg-bg-panel-strong`}
       >
-        <Icon icon={maximized ? Copy : Square} size={12} />
+        <Icon icon={maximized ? Copy : Square} size={16} />
       </button>
       <button
         type="button"
@@ -51,7 +55,7 @@ export function WindowControls() {
         onClick={act(() => win!.close())}
         className={`${base} bg-bg-signal text-text-on-signal hover:bg-bg-signal-hover`}
       >
-        <Icon icon={X} size={12} />
+        <Icon icon={X} size={16} />
       </button>
     </div>
   );
