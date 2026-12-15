@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phase 7 in progress (2026-12-15). Windows installer built and tested with a test copy, waiting for Ajai to install it offline. macOS .dmg built and confirmed by Ajai
+Current phase: Phase 7 complete (Windows 11 + macOS, 2026-12-15). Phase 8 not started
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
