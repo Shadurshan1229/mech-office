@@ -1,7 +1,27 @@
 import type { ReactNode } from "react";
+import { X } from "lucide-react";
+import { Icon } from "../components/Icon";
+import { useUi } from "../store/ui";
 import { TitleBar } from "./TitleBar";
 import { Toolbar } from "./Toolbar";
 import { StatusBar } from "./StatusBar";
+
+/** Error under the toolbar, one line per problem. Stays until dismissed or the next open. */
+function Notice() {
+  const notice = useUi((s) => s.notice);
+  const clear = useUi((s) => s.clearNotice);
+  if (!notice) return null;
+  return (
+    <div className="shrink-0 bg-bg-base p-2">
+      <div role="alert" className="flex items-start gap-3 border border-border-error bg-bg-error-subtle py-2 pr-2 pl-3">
+        <p className="t-body-sm max-h-24 min-w-0 flex-1 overflow-y-auto break-words whitespace-pre-line text-text-primary">{notice}</p>
+        <button type="button" aria-label="Dismiss" onClick={clear} className="flex size-5 shrink-0 items-center justify-center text-icon-default hover:bg-bg-hover">
+          <Icon icon={X} size={12} />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Window frame: title bar, toolbar, screen, status bar.
@@ -9,18 +29,29 @@ import { StatusBar } from "./StatusBar";
  */
 export function AppShell({
   children,
+  title,
   toolbarMeta,
   status,
 }: {
   children: ReactNode;
+  title?: string;
   toolbarMeta?: string;
   status: { path: string; meta?: string; right?: string };
 }) {
+  const dragging = useUi((s) => s.dragging && s.screen !== "launcher");
   return (
     <div className="flex h-full flex-col gap-px bg-border-default">
-      <TitleBar />
+      <TitleBar title={title} />
       <Toolbar meta={toolbarMeta} />
-      <main className="flex min-h-0 flex-1 bg-bg-base">{children}</main>
+      <Notice />
+      <main className="relative flex min-h-0 flex-1 bg-bg-base">
+        {children}
+        {dragging && (
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center border border-border-signal bg-bg-signal-subtle">
+            <p className="t-label-lg bg-bg-inverse px-4 py-2.5 text-text-inverse">Drop to open in a new tab</p>
+          </div>
+        )}
+      </main>
       <StatusBar {...status} />
     </div>
   );

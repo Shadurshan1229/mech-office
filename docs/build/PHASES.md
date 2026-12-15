@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
-Last updated: 2026-12-14
-Current phase: Phase 1 complete (Windows 11 + macOS, 2026-12-15). Phase 2 not started
+Last updated: 2026-12-15
+Current phase: Phase 1 complete (Windows 11 + macOS, 2026-12-15). Phase 2 built and tested on Windows 11, macOS check pending
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -33,13 +33,13 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Goal:** Open a real PDF and see its pages.
 
 **Tasks:**
-- [ ] Spike: load PDFium via `pdfium-render` on both OSes, bundle the dynamic library as a Tauri resource. Record result in ADR-003
-- [ ] `open_pdf`, `render_page`, `render_thumbs`, `close_pdf` commands
-- [ ] Open via drop zone, Open file dialog (`tauri-plugin-dialog`), and Ctrl/Cmd O
-- [ ] Workspace layout: tool rail, thumbnails column, canvas with zoom + page nav, empty inspector
-- [ ] Doc tabs in toolbar, multiple files open
-- [ ] Recent files list updates on open
-- [ ] Job runner skeleton + `job-progress` events
+- [ ] Spike (Windows done, macOS pending): load PDFium via `pdfium-render` on both OSes, bundle the dynamic library as a Tauri resource. Record result in ADR-003
+- [x] `open_pdf`, `render_page`, `render_thumbs`, `close_pdf` commands
+- [x] Open via drop zone, Open file dialog (`tauri-plugin-dialog`), and Ctrl/Cmd O
+- [x] Workspace layout: tool rail, thumbnails column, canvas with zoom + page nav, empty inspector
+- [x] Doc tabs in toolbar, multiple files open
+- [x] Recent files list updates on open
+- [x] Job runner skeleton + `job-progress` events
 
 **Completion criteria:** A 50-page PDF opens in under 1 s to first page on both machines. Thumbnails stream in. Scrolling and zoom feel instant.
 

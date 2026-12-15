@@ -34,7 +34,7 @@ export function SuiteList() {
       <span className="flex-1" />
       <div className="flex flex-col gap-1.5 border border-border-default px-2.5 py-3">
         <p className="t-mono-caps text-text-muted">ENGINE</p>
-        <p className="t-mono-sm text-text-secondary">PDFium 6.7 · qpdf 11.9</p>
+        <p className="t-mono-sm text-text-secondary">PDFium 160.0.8179</p>
         <p className="t-mono-caps text-text-muted">NETWORK</p>
         <p className="flex items-center gap-1.5">
           <span className="size-1.5 bg-data-positive" />

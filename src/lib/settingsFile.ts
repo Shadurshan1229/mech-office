@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Store } from "@tauri-apps/plugin-store";
-import { SETTINGS_KEYS, type Settings, type SettingsKey } from "../types/settings";
+import { SETTINGS_KEYS, type RecentFile, type Settings, type SettingsKey } from "../types/settings";
 
 /**
  * Thin wrapper over tauri-plugin-store for settings.json in the app data dir.
@@ -44,5 +44,19 @@ export async function writeSetting<K extends SettingsKey>(key: K, value: Setting
   if (!persistenceAvailable()) return;
   const store = await getStore();
   await store.set(key, value);
+  await store.save();
+}
+
+const RECENT_KEY = "recent";
+
+export async function readRecent(): Promise<unknown> {
+  if (!persistenceAvailable()) return null;
+  return (await getStore()).get(RECENT_KEY);
+}
+
+export async function writeRecent(files: RecentFile[]): Promise<void> {
+  if (!persistenceAvailable()) return;
+  const store = await getStore();
+  await store.set(RECENT_KEY, files);
   await store.save();
 }

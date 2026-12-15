@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, parseSettings } from "./settings";
+import { DEFAULT_SETTINGS, parseRecent, parseSettings } from "./settings";
 
 describe("parseSettings", () => {
   it("returns the documented defaults for a missing file", () => {
@@ -28,5 +28,13 @@ describe("parseSettings", () => {
   it("drops unknown keys and survives garbage", () => {
     expect(parseSettings({ foo: 1 })).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings("nonsense")).toEqual(DEFAULT_SETTINGS);
+  });
+});
+
+describe("parseRecent", () => {
+  it("drops broken entries and keeps good ones", () => {
+    const good = { path: "/a.pdf", name: "a.pdf", sizeBytes: 1, pageCount: 2, openedAt: "2026-12-15T00:00:00Z" };
+    expect(parseRecent([good, { path: "" }, null])).toEqual([good]);
+    expect(parseRecent("nope")).toEqual([]);
   });
 });

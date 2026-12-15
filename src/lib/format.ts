@@ -28,3 +28,14 @@ export function formatAge(iso: string, now: Date = new Date()): string {
   if (days < 35) return `${Math.floor(days / 7)}W`;
   return new Date(t).toISOString().slice(0, 10);
 }
+
+/** Last part of a Windows or macOS path. */
+export const fileName = (path: string): string => path.split(/[\\/]/).pop() || path;
+
+export const pagesLabel = (n: number): string => `${n} ${n === 1 ? "PAGE" : "PAGES"}`;
+
+/** Page size in millimetres, from PDF points: "210 x 297 mm". */
+export function formatPageSize([w, h]: [number, number]): string {
+  const mm = (pt: number) => Math.round((pt / 72) * 25.4);
+  return `${mm(w)} x ${mm(h)} mm`;
+}

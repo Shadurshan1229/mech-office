@@ -1,0 +1,42 @@
+import { formatBytes, formatPageSize } from "../../../lib/format";
+import type { OpenDocument } from "../../../store/documents";
+import { Canvas } from "./Canvas";
+import { ThumbColumn } from "./ThumbColumn";
+import { ToolRail } from "./ToolRail";
+
+/** Inspector frame (Figma 129:1138). Tool options land here from Phase 3; until then, file facts. */
+function Inspector({ doc }: { doc: OpenDocument }) {
+  const facts: [string, string][] = [
+    ["Pages", String(doc.pageCount)],
+    ["File size", formatBytes(doc.sizeBytes)],
+    ["Page size", formatPageSize(doc.pageSizes[doc.page]!)],
+  ];
+  return (
+    <aside className="flex w-80 shrink-0 flex-col gap-4.5 overflow-hidden bg-bg-base p-4.5" aria-label="Document details">
+      <header className="flex flex-col gap-1">
+        <h2 className="t-display-sm m-0 text-text-primary">Document</h2>
+        <p className="t-mono-caps text-text-muted">RUNS LOCALLY · NO UPLOAD</p>
+      </header>
+      <dl className="m-0 flex flex-col gap-2">
+        {facts.map(([label, value]) => (
+          <div key={label} className="flex items-center py-0.5">
+            <dt className="t-label-md flex-1 text-text-secondary">{label}</dt>
+            <dd className="t-mono-sm m-0 text-text-primary">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  );
+}
+
+/** Viewer workspace: tool rail, thumbnails, canvas, inspector. */
+export function Workspace({ doc }: { doc: OpenDocument }) {
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 gap-px bg-border-default">
+      <ToolRail />
+      <ThumbColumn key={`thumbs-${doc.docId}`} doc={doc} />
+      <Canvas key={doc.docId} doc={doc} />
+      <Inspector doc={doc} />
+    </div>
+  );
+}

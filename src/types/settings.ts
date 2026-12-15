@@ -35,7 +35,7 @@ export function parseSettings(raw: unknown): Settings {
   return SettingsSchema.parse(input);
 }
 
-/** RecentFile, per DATA_MODELS.md. Stored in settings.json under `recent` (wired in Phase 2). */
+/** RecentFile, per DATA_MODELS.md. Stored in settings.json under `recent`. */
 export const RecentFileSchema = z.object({
   path: z.string().min(1),
   name: z.string().min(1),
@@ -44,3 +44,12 @@ export const RecentFileSchema = z.object({
   openedAt: z.string(),
 });
 export type RecentFile = z.infer<typeof RecentFileSchema>;
+
+/** Keeps the entries that are valid and drops the rest. */
+export function parseRecent(raw: unknown): RecentFile[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry) => {
+    const parsed = RecentFileSchema.safeParse(entry);
+    return parsed.success ? [parsed.data] : [];
+  });
+}

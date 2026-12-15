@@ -112,10 +112,12 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 
 | Command | Input | Output |
 |---|---|---|
-| `open_pdf` | `{ path }` | `{ docId, pageCount, sizeBytes, encrypted }` |
-| `render_page` | `{ docId, index, scale }` | `{ pngPath, widthPx, heightPx }` (cached file, loaded via asset protocol) |
-| `render_thumbs` | `{ docId, width }` | emits `thumb-ready { index, pngPath }` events |
+| `open_pdf` | `{ path }` | `{ docId, pageCount, sizeBytes, encrypted, pageSizes: [w,h][] }` (PDF points, after rotation) |
+| `render_page` | `{ docId, index, scale }` | `{ pngPath, widthPx, heightPx }` (cached file, loaded via asset protocol). `scale` = pixels per PDF point |
+| `render_thumbs` | `{ docId, width }` | emits `thumb-ready { docId, index, pngPath }` events |
 | `close_pdf` | `{ docId }` | `()` |
+| `files_exist` | `{ paths }` | `bool[]` (marks missing recent files) |
+| `cancel_job` | `{ jobId }` | `()` |
 | `write_page_plan` | `{ pages: PageRef[], outPath }` | `{ outPath, sizeBytes }` (merge, organize, extract pages) |
 | `split_pdf` | `{ docId, ranges: [start,end][], outDir, nameTemplate }` | `{ outPaths }` |
 | `estimate_compress` | `{ docId, preset, options }` | `{ estBytes, imageCount }` |

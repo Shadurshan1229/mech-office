@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAge, formatBytes } from "./format";
+import { fileName, formatAge, formatBytes, formatPageSize, pagesLabel } from "./format";
 
 describe("formatBytes", () => {
   it("matches the launcher examples", () => {
@@ -19,5 +19,17 @@ describe("formatAge", () => {
     expect(formatAge(ago(26 * H), now)).toBe("YESTERDAY");
     expect(formatAge(ago(3 * 24 * H), now)).toBe("3D");
     expect(formatAge(ago(8 * 24 * H), now)).toBe("1W");
+  });
+});
+
+describe("file and page labels", () => {
+  it("reads names from both path styles", () => {
+    expect(fileName("D:\\Studio\\Q4 pack.pdf")).toBe("Q4 pack.pdf");
+    expect(fileName("/Users/a/Q4 pack.pdf")).toBe("Q4 pack.pdf");
+  });
+  it("labels pages and sizes", () => {
+    expect(pagesLabel(1)).toBe("1 PAGE");
+    expect(pagesLabel(12)).toBe("12 PAGES");
+    expect(formatPageSize([595, 842])).toBe("210 x 297 mm");
   });
 });

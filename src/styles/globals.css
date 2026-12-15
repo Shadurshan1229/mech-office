@@ -26,6 +26,8 @@
 
   --radius-toggle: var(--radius-full);
 
+  /* PDF pages are paper: white in both themes (ADR-010). */
+  --color-paper: white;
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-bg-base: var(--bg-base);
@@ -124,4 +126,8 @@
     outline: var(--stroke-heavy) solid var(--focus-ring);
     outline-offset: 0;
   }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
 }
