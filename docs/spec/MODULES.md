@@ -34,7 +34,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Structure ops | COMPLETE | 3 | Engine spike | Merge, split, reorder, rotate, delete, extract pages |
 | Compress | COMPLETE | 4 | Structure ops | Image downsample + re-encode, strip metadata, drop unused objects |
 | Images | COMPLETE | 5 | Render | Extract embedded images, images to PDF, PDF to images |
-| Stamp | COMPLETE | 6 | Structure ops | Place PNG (signature) on a page at given rect, flatten |
+| Stamp | IN PROGRESS | 6 | Structure ops | Place PNG (signature) on a page at given rect, flatten |
 
 ### PDF tools (UI, `src/features/pdf/`)
 
@@ -46,7 +46,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Compress | COMPLETE | 4 | Compress | Presets Light / Balanced / Strong, estimate, done state |
 | Extract images | COMPLETE | 5 | Images | Grid, select, format, filters, destination |
 | Images to PDF / PDF to images | COMPLETE | 5 | Images | Not in Figma: built from the existing layouts. Images to PDF has its own tab, PDF to images is in the tool rail |
-| Sign | COMPLETE | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
+| Sign | IN PROGRESS | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
 | Done state | COMPLETE | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
 | Packaging | PLANNED | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
 
