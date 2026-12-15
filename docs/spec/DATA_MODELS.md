@@ -118,7 +118,7 @@ Organize / merge / split work on a page plan (`PageRef[]`) in the UI. Rust only 
 | tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize'` | |
 | status | `'queued' \| 'running' \| 'done' \| 'failed' \| 'cancelled'` | |
 | progress | number 0-1 | From Rust progress events |
-| docId | string | The tab it was started from |
+| docId | string | The tab it was started from. `"images"` for images to PDF |
 | outputPaths | string[] | Filled on `done`. Empty if compressing would not make the file smaller |
 | inputBytes / outputBytes | number | Used by the done state ("-73%"). `inputBytes` only for compress |
 | finishedAt | Date \| null | "Saved to disk 14:02" |
@@ -144,12 +144,17 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `estimate_compress` | `{ docId, options: CompressOptions }` | `{ estBytes, imageCount }`. Exact up to 12 images, then extrapolated from a sample |
 | `preview_compressed` | `{ docId, index, scale, options }` | Like `render_page`, with the page as it will look |
 | `compress_pdf` | `{ jobId, docId, options, outPath }` | `JobResult`. No `outputPaths` if the copy would not be smaller |
-| `list_images` | `{ docId, minPx, skipDuplicates }` | `{ images: [{ id, page, widthPx, heightPx, format, bytes, previewPath }] }` |
-| `export_images` | `{ docId, ids, format, outDir, nameTemplate }` | `{ outPaths }` |
-| `images_to_pdf` | `{ paths, pageSize, outPath }` | `{ outPath }` |
+| `list_images` | `{ docId }` | `ImageInfo[]`, everything found. The UI does the filtering (`src/lib/images.ts`) |
+| `preview_image` | `{ docId, id, side }` | Like `render_page`. `side` = longest side in pixels |
+| `export_images` | `{ jobId, docId, images: { id, name }[], format: 'original' \| 'png' \| 'jpg', outDir, newFolder: string \| null }` | `JobResult`. `{ext}` in a name becomes the file type |
+| `pages_to_images` | `{ jobId, docId, pages: { index, name }[], format: 'png' \| 'jpg', dpi, outDir, newFolder }` | `JobResult`. `index` is 0-based |
+| `open_image` | `{ path, side }` | `{ widthPx, heightPx, sizeBytes, previewPath }`, turned upright |
+| `images_to_pdf` | `{ jobId, images: { path, rotation }[], setup: { a4, orientation: 'auto' \| 'portrait' \| 'landscape', marginMm }, outPath }` | `JobResult` |
 | `stamp_image` | `{ docId, pngPath, page, rect, flatten, outPath }` | `{ outPath }` |
 
 `CompressOptions` = `{ dpi: number | null, quality: number | null, stripMetadata, removeUnused, grayscale }`. `dpi` null keeps the resolution, `quality` null is lossless. Presets exist only in the UI (`src/lib/compress.ts`).
+
+`ImageInfo` = `{ id, page, widthPx, heightPx, format: 'jpg' | 'jp2' | 'png', bytes, duplicate, background }`. `page` is 1-based, the first page it is on. `format` is the file type of the "original" export. `bytes` is the size inside the PDF. `background` = covers at least 85% of the page.
 
 `JobResult` = `{ jobId, outputPaths, outputBytes, durationMs }`. `outputPaths` can differ from the requested name when that was taken (ADR-004).
 

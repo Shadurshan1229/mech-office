@@ -3,7 +3,7 @@
 > Read this file at the start of every session before touching any code.
 > Check PHASES.md to confirm the active phase before starting work.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ---
 
@@ -26,7 +26,7 @@ Icons:           lucide-react (strokeWidth 1.5)
 Animation:       Framer Motion (opacity and position only, 80-300 ms)
 Fonts:           Space Grotesk, Poppins, JetBrains Mono - bundled locally via @fontsource packages
 Tauri plugins:   dialog, fs, store, opener (reveal in folder), os
-Rust crates:     pdfium-render, lopdf, image, serde, serde_json, thiserror, tokio, uuid
+Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, serde, serde_json, thiserror, tokio, uuid
 PDF engine:      PDFium dynamic library bundled as a Tauri resource (per OS)
 Unit tests:      cargo test (engine), Vitest (TS logic)
 Targets:         Windows 11 (WebView2), macOS latest (WKWebView)
@@ -123,7 +123,7 @@ No `.env` files. This app has no secrets.
 ```
 src/
   main.tsx
-  App.tsx                 - screen switch: launcher | workspace | settings
+  App.tsx                 - screen switch: launcher | workspace | images | settings
   shell/                  - title bar, toolbar + tabs, status bar, theme, platform.ts
   features/
     launcher/

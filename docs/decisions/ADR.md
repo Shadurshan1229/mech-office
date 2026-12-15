@@ -70,6 +70,15 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Windows 11, 16 real files (247 pages, from Adobe, Epic, Autodesk, Microsoft, Chrome and Edge): pages reversed, rewritten and rendered identically. 8.5 MB file: 31 ms. Repeat with `MECH_PDF_DIR=<folder> cargo test real_files -- --ignored --nocapture`
 - macOS: merge and split checked by hand by Ajai. Results open in Acrobat and Preview
 
+**Phase 5 result (2026-12-15): images through lopdf, not PDFium**
+- JPEG and JPEG 2000 streams are copied out byte for byte. Everything else is stored as plain pixels without a file format, so "Original" saves it as PNG with the same pixel values, the transparency and the colour profile
+- 16-bit images become 8-bit. Images written directly into the page content (inline, always tiny) are not listed
+- The `png` crate (MIT/Apache) writes PNGs, because `image` cannot write 1-bit files or colour profiles the way we need
+- Images to PDF puts JPEG data in without re-encoding. Location, camera details and other metadata are removed, the colour profile stays. The photo's orientation is applied
+- HEIC: no permissive decoder exists, so macOS converts it with its own `/usr/bin/sips`. Windows does not offer HEIC
+- PDF to images stops at 150 megapixels per page and says so
+- macOS: not checked yet
+
 **Consequences:** Run `npm run setup:pdfium` once per machine before the first build, otherwise the build stops on a missing resource path.
 
 ---

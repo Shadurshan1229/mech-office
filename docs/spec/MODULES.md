@@ -1,6 +1,6 @@
 # MECH Office - Module Registry
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 
 ## Module Status Key
@@ -33,7 +33,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Render | COMPLETE | 2 | Engine spike | Page bitmaps + thumbnails, cached in temp dir |
 | Structure ops | COMPLETE | 3 | Engine spike | Merge, split, reorder, rotate, delete, extract pages |
 | Compress | COMPLETE | 4 | Structure ops | Image downsample + re-encode, strip metadata, drop unused objects |
-| Images | PLANNED | 5 | Render | Extract embedded images, images to PDF, PDF to images |
+| Images | IN PROGRESS | 5 | Render | Extract embedded images, images to PDF, PDF to images |
 | Stamp | PLANNED | 6 | Structure ops | Place PNG (signature) on a page at given rect, flatten |
 
 ### PDF tools (UI, `src/features/pdf/`)
@@ -44,8 +44,8 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Merge & Organize | COMPLETE | 3 | Structure ops | Page board, multi-select, floating selection bar, file order list |
 | Split | COMPLETE | 3 | Structure ops | Ranges / Every N / Each page, cut markers |
 | Compress | COMPLETE | 4 | Compress | Presets Light / Balanced / Strong, estimate, done state |
-| Extract images | PLANNED | 5 | Images | Grid, select, format, filters, destination |
-| Images to PDF / PDF to images | PLANNED | 5 | Images | Launcher tools, no dedicated screen in V1 Figma yet |
+| Extract images | IN PROGRESS | 5 | Images | Grid, select, format, filters, destination |
+| Images to PDF / PDF to images | IN PROGRESS | 5 | Images | Not in Figma: built from the existing layouts. Images to PDF has its own tab, PDF to images is in the tool rail |
 | Sign | PLANNED | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
 | Done state | COMPLETE | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
 | Packaging | PLANNED | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
