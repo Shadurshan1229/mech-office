@@ -49,6 +49,9 @@ pub fn run() {
             commands::files_exist,
             commands::write_page_plan,
             commands::split_pdf,
+            commands::estimate_compress,
+            commands::preview_compressed,
+            commands::compress_pdf,
             commands::cancel_job,
         ])
         .build(tauri::generate_context!())

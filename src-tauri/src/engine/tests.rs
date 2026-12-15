@@ -304,6 +304,229 @@ fn refuses_a_source_that_changed_or_vanished() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+const BALANCED: compress::CompressOptions = compress::CompressOptions {
+    dpi: Some(150),
+    quality: Some(80),
+    strip_metadata: true,
+    remove_unused: true,
+    grayscale: false,
+};
+const LIGHT: compress::CompressOptions = compress::CompressOptions {
+    dpi: None,
+    quality: None,
+    ..BALANCED
+};
+
+/// A scan as a copier makes it: every page one noisy 300 DPI JPEG. Then one page with a print
+/// (CMYK) photo and a JPEG 2000 image.
+fn write_scan(e: &Engine, path: &Path, pages: u32) {
+    use jpeg_encoder::{ColorType, Encoder};
+    use lopdf::{Dictionary, Document, Object, Stream, dictionary};
+
+    let source = block_on(e.open(fixture("text-12p.pdf"))).unwrap();
+    let mut doc = Document::new();
+    let tree = doc.new_object_id();
+    let mut kids: Vec<Object> = Vec::new();
+    let mut add_page = |doc: &mut Document, images: Dictionary, content: String| {
+        let content = doc.add_object(Stream::new(Dictionary::new(), content.into_bytes()));
+        let page = dictionary! {
+            "Type" => "Page", "Parent" => tree, "Contents" => content,
+            "MediaBox" => vec![0.into(), 0.into(), 595.into(), 842.into()],
+            "Resources" => dictionary! { "XObject" => images },
+        };
+        kids.push(doc.add_object(page).into());
+    };
+    let photo = |width: i64, height: i64, space: &str, filter: &str, data: Vec<u8>| {
+        let dict = dictionary! {
+            "Type" => "XObject", "Subtype" => "Image", "Width" => width, "Height" => height,
+            "BitsPerComponent" => 8, "ColorSpace" => space, "Filter" => filter,
+        };
+        Stream::new(dict, data)
+    };
+    let mut noise = 1u32;
+    for i in 0..pages {
+        let page = block_on(e.render_page(&source.doc_id, i % 12, 300.0 / 72.0)).unwrap();
+        let mut img = image::open(&page.path).unwrap().into_rgb8();
+        for v in img.iter_mut() {
+            noise = noise.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            *v = (f32::from(*v) * 0.9 + (noise >> 27) as f32) as u8;
+        }
+        let (w, h) = img.dimensions();
+        let mut jpeg = Vec::new();
+        Encoder::new(&mut jpeg, 88)
+            .encode(&img, w as u16, h as u16, ColorType::Rgb)
+            .unwrap();
+        let scan = photo(w.into(), h.into(), "DeviceRGB", "DCTDecode", jpeg);
+        let scan = doc.add_object(scan);
+        add_page(
+            &mut doc,
+            dictionary! { "S" => scan },
+            "q 595 0 0 842 0 0 cm /S Do Q".into(),
+        );
+    }
+    // Ink values: a cyan to magenta ramp. The encoder inverts them, as Photoshop does.
+    let inks: Vec<u8> = (0..800 * 800u32)
+        .flat_map(|i| [(i % 800 / 4) as u8, (i / 800 / 4) as u8, 30, 10])
+        .collect();
+    let mut jpeg = Vec::new();
+    Encoder::new(&mut jpeg, 95)
+        .encode(&inks, 800, 800, ColorType::CmykAsYcck)
+        .unwrap();
+    let mut print = photo(800, 800, "DeviceCMYK", "DCTDecode", jpeg);
+    print.dict.set(
+        "Decode",
+        [1, 0, 1, 0, 1, 0, 1, 0].map(Object::Integer).to_vec(),
+    );
+    let print = doc.add_object(print);
+    let jpx = std::fs::read(fixture("pattern.jp2")).unwrap();
+    let jpx = doc.add_object(photo(480, 480, "DeviceRGB", "JPXDecode", jpx));
+    add_page(
+        &mut doc,
+        dictionary! { "P" => print, "J" => jpx },
+        "q 200 0 0 200 50 50 cm /P Do Q q 100 0 0 100 300 400 cm /J Do Q".into(),
+    );
+    let count = kids.len() as i64;
+    let node = dictionary! { "Type" => "Pages", "Count" => count, "Kids" => kids };
+    doc.objects.insert(tree, Object::Dictionary(node));
+    let root = doc.add_object(dictionary! { "Type" => "Catalog", "Pages" => tree });
+    doc.trailer.set("Root", root);
+    doc.save(path).unwrap();
+    block_on(e.close(&source.doc_id)).unwrap();
+}
+
+/// The Phase 4 goal: a scan-heavy 18 MB file loses at least 60% on Balanced.
+#[test]
+fn a_big_scan_loses_most_of_its_size_and_looks_the_same() {
+    let e = engine();
+    let dir = out_dir();
+    let path = dir.join("scan.pdf");
+    write_scan(e, &path, 8);
+    let before = std::fs::read(&path).unwrap();
+    let pdf = block_on(e.open(path.clone())).unwrap();
+
+    let start = Instant::now();
+    let estimate = e.estimate_compress(&pdf.doc_id, BALANCED).unwrap();
+    let estimated = start.elapsed();
+    assert_eq!(estimate.image_count, 10);
+    let target = dir.join("small.pdf");
+    let start = Instant::now();
+    let out = e.compress_pdf(&pdf.doc_id, BALANCED, &target, &no_progress);
+    let out = out.unwrap().expect("smaller");
+    let size = std::fs::metadata(&out).unwrap().len();
+    println!(
+        "{} -> {size} bytes, estimate {} in {estimated:?}, compressed in {:?}",
+        before.len(),
+        estimate.est_bytes,
+        start.elapsed()
+    );
+    assert!(before.len() > 10_000_000, "the test file is a big one");
+    assert!((size as f64) < before.len() as f64 * 0.4);
+    assert!((0.85..1.15).contains(&(estimate.est_bytes as f64 / size as f64)));
+    assert_eq!(std::fs::read(&path).unwrap(), before, "original untouched");
+
+    let small = block_on(e.open(out)).unwrap();
+    assert_eq!(small.page_sizes, pdf.page_sizes);
+    let load = |p: &Path| image::open(p).unwrap().into_rgb8();
+    for i in [0, 8] {
+        let want = load(&block_on(e.render_page(&pdf.doc_id, i, 1.0)).unwrap().path);
+        let got = load(&block_on(e.render_page(&small.doc_id, i, 1.0)).unwrap().path);
+        let preview = e.preview_compressed(&pdf.doc_id, i, 1.0, BALANCED).unwrap();
+        assert!(difference(&got, &want) < 1.5, "page {i}");
+        assert!(difference(&load(&preview.path), &got) < 0.1, "preview {i}");
+    }
+    if let Ok(keep) = std::env::var("MECH_KEEP_DIR") {
+        std::fs::copy(&path, Path::new(&keep).join("scan.pdf")).unwrap();
+        std::fs::copy(&target, Path::new(&keep).join("scan - small.pdf")).unwrap();
+    }
+
+    // A second round has nothing left to gain, so nothing is saved.
+    let again = e.compress_pdf(
+        &small.doc_id,
+        BALANCED,
+        &dir.join("again.pdf"),
+        &no_progress,
+    );
+    assert_eq!(again.unwrap(), None);
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+
+    for id in [pdf.doc_id, small.doc_id] {
+        block_on(e.close(&id)).unwrap();
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn grayscale_takes_the_colour_out_of_everything() {
+    let e = engine();
+    let dir = out_dir();
+    let path = dir.join("scan.pdf");
+    write_scan(e, &path, 1);
+    let gray = compress::CompressOptions {
+        grayscale: true,
+        ..BALANCED
+    };
+    for source in [path, fixture("text-12p.pdf"), fixture("mixed-sizes.pdf")] {
+        let pdf = block_on(e.open(source)).unwrap();
+        let out = e.compress_pdf(&pdf.doc_id, gray, &dir.join("gray.pdf"), &no_progress);
+        let out = block_on(e.open(out.unwrap().expect("smaller"))).unwrap();
+        for i in 0..out.page_count.min(4) {
+            let page = block_on(e.render_page(&out.doc_id, i, 1.0)).unwrap();
+            let image = image::open(page.path).unwrap().into_rgb8();
+            let colour = image.pixels().map(|p| {
+                let [r, g, b] = p.0;
+                r.max(g).max(b) - r.min(g).min(b)
+            });
+            assert!(colour.max().unwrap() <= 6, "page {i} still has colour");
+            assert!(image.pixels().any(|p| p[0] < 60), "page {i} is not blank");
+            assert!(image.pixels().any(|p| p[0] > 200), "page {i} has paper");
+        }
+        block_on(e.close(&out.doc_id)).unwrap();
+        block_on(e.close(&pdf.doc_id)).unwrap();
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Opt-in: compresses every file in a folder with Light and Balanced. The engine's own check
+/// compares the result with the original.
+#[test]
+#[ignore = "needs a folder of PDFs in MECH_PDF_DIR"]
+fn real_files_survive_compression() {
+    let e = engine();
+    let dir = out_dir();
+    let folder = std::env::var("MECH_PDF_DIR").expect("MECH_PDF_DIR is set");
+    let mut failures = Vec::new();
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        let Ok(pdf) = block_on(e.open(path)) else {
+            continue;
+        };
+        for (label, options) in [("light", LIGHT), ("balanced", BALANCED)] {
+            let start = Instant::now();
+            let estimate = e.estimate_compress(&pdf.doc_id, options);
+            let target = dir.join(format!("{label} {name}"));
+            match e.compress_pdf(&pdf.doc_id, options, &target, &no_progress) {
+                Ok(out) => println!(
+                    "{name}: {label} {} -> {:?}, estimate {:?}, {:?}",
+                    pdf.size_bytes,
+                    out.map(|p| std::fs::metadata(p).unwrap().len()),
+                    estimate.map(|e| e.est_bytes).ok(),
+                    start.elapsed()
+                ),
+                Err(err) => {
+                    println!("{name}: {label} {err}");
+                    if err.code() != "restricted" {
+                        failures.push(name.clone());
+                    }
+                }
+            }
+        }
+        block_on(e.close(&pdf.doc_id)).unwrap();
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+    assert!(failures.is_empty(), "failed: {failures:?}");
+}
+
 /// Opt-in check against real files. Merges each file with its pages reversed, then compares
 /// every page. `MECH_PDF_DIR=<folder> cargo test real_files -- --ignored --nocapture`
 #[test]

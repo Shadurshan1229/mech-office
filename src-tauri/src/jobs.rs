@@ -27,6 +27,8 @@ pub struct JobProgress {
 pub struct JobResult {
     pub job_id: String,
     pub output_paths: Vec<PathBuf>,
+    /// Size of all outputs together.
+    pub output_bytes: u64,
     pub duration_ms: u64,
 }
 
@@ -95,9 +97,14 @@ impl JobRunner {
         .await
         .map_err(|e| EngineError::EngineUnavailable(e.to_string()));
         self.running().remove(&job_id);
+        let output_paths = result??;
+        let sizes = output_paths
+            .iter()
+            .filter_map(|p| std::fs::metadata(p).ok());
         Ok(JobResult {
             job_id,
-            output_paths: result??,
+            output_bytes: sizes.map(|m| m.len()).sum(),
+            output_paths,
             duration_ms: start.elapsed().as_millis() as u64,
         })
     }

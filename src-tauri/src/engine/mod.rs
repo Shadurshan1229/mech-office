@@ -5,6 +5,7 @@
 //! before background work (thumbnails).
 
 pub mod cache;
+pub mod compress;
 pub mod error;
 mod output;
 mod render;
@@ -21,6 +22,7 @@ use serde::Serialize;
 use tokio::sync::oneshot;
 
 use cache::{RenderCache, RenderedPage};
+use compress::Prepared;
 use error::EngineError;
 
 type Task = Box<dyn FnOnce(&mut State) + Send>;
@@ -57,6 +59,17 @@ struct SourceFile {
     modified: Option<SystemTime>,
     /// The author allows pages to be rearranged. Always true for files without protection.
     can_assemble: bool,
+    /// The author allows the content to be changed.
+    can_modify: bool,
+}
+
+impl SourceFile {
+    fn name(&self) -> String {
+        self.path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    }
 }
 
 impl State {
@@ -79,10 +92,14 @@ pub struct OpenedPdf {
     pub page_sizes: Vec<[f32; 2]>,
 }
 
+type LastPrepared = Option<(String, Arc<Prepared>)>;
+
 #[derive(Clone)]
 pub struct Engine {
     queue: SharedQueue,
     cache: Arc<RenderCache>,
+    /// The document last used in the compress tool, so trying presets does not reread it.
+    prepared: Arc<Mutex<LastPrepared>>,
 }
 
 impl Engine {
@@ -121,7 +138,11 @@ impl Engine {
             .recv()
             .map_err(|_| unavailable("the engine stopped".into()))?
             .map_err(unavailable)?;
-        Ok(Self { queue, cache })
+        Ok(Self {
+            queue,
+            cache,
+            prepared: Arc::default(),
+        })
     }
 
     pub fn cache(&self) -> &RenderCache {
@@ -197,11 +218,17 @@ impl Engine {
             cache.add_doc(&doc_id)?;
             let can_assemble =
                 !encrypted || doc.permissions().can_assemble_document().unwrap_or(false);
+            let can_modify = !encrypted
+                || doc
+                    .permissions()
+                    .can_modify_document_content()
+                    .unwrap_or(false);
             let file = SourceFile {
                 path,
                 size_bytes: meta.len(),
                 modified: meta.modified().ok(),
                 can_assemble,
+                can_modify,
             };
             state
                 .docs
@@ -276,6 +303,12 @@ impl Engine {
     }
 
     pub async fn close(&self, doc_id: &str) -> Result<(), EngineError> {
+        {
+            let mut prepared = self.prepared.lock().unwrap_or_else(PoisonError::into_inner);
+            if prepared.as_ref().is_some_and(|(id, _)| id == doc_id) {
+                *prepared = None;
+            }
+        }
         let id = doc_id.to_owned();
         let cache = Arc::clone(&self.cache);
         self.call(Priority::Urgent, move |s| {

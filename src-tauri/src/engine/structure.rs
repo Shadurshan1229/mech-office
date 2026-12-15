@@ -15,7 +15,7 @@ use lopdf::{
 
 use super::error::EngineError;
 
-static NULL: Object = Object::Null;
+pub(super) static NULL: Object = Object::Null;
 /// Guards against files whose trees are deeper than any real document (or loop).
 const MAX_DEPTH: usize = 64;
 
@@ -69,6 +69,19 @@ impl Source {
 
     pub fn page_count(&self) -> usize {
         self.pages.len()
+    }
+
+    pub fn doc(&self) -> &Document {
+        &self.doc
+    }
+
+    pub fn into_doc(self) -> Document {
+        self.doc
+    }
+
+    /// Page dictionaries with their inherited attributes filled in.
+    pub fn page_dicts(&self) -> impl Iterator<Item = &Dictionary> {
+        self.pages.iter().map(|p| &p.dict)
     }
 }
 

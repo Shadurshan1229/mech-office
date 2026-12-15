@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
-use crate::engine::write::{PageRef, SplitPart, WriteOptions};
+use crate::engine::compress::CompressOptions;
+use crate::engine::write::{Estimate, PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
 use crate::jobs::{JobProgress, JobResult, JobRunner, PROGRESS_EVENT};
 
@@ -163,6 +164,61 @@ pub async fn split_pdf(
             keep_bookmarks,
             &progress,
         )
+    })
+    .await
+}
+
+/// Runs engine work that blocks, away from the async threads.
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, EngineError> + Send + 'static,
+) -> Result<T, EngineError> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|e| EngineError::EngineUnavailable(e.to_string()))?
+}
+
+#[tauri::command]
+pub async fn estimate_compress(
+    engine: State<'_, EngineState>,
+    doc_id: String,
+    options: CompressOptions,
+) -> Result<Estimate, EngineError> {
+    let engine = engine.get()?;
+    blocking(move || engine.estimate_compress(&doc_id, options)).await
+}
+
+/// Like `render_page`, but shows the page as it will look after compression.
+#[tauri::command]
+pub async fn preview_compressed(
+    engine: State<'_, EngineState>,
+    doc_id: String,
+    index: u32,
+    scale: f32,
+    options: CompressOptions,
+) -> Result<PageImage, EngineError> {
+    let engine = engine.get()?;
+    blocking(move || engine.preview_compressed(&doc_id, index, scale, options))
+        .await
+        .map(Into::into)
+}
+
+/// Saves a compressed copy. `outputPaths` is empty if the copy would not have been smaller.
+#[tauri::command]
+pub async fn compress_pdf(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    doc_id: String,
+    options: CompressOptions,
+    out_path: PathBuf,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine
+            .compress_pdf(&doc_id, options, &out_path, &progress)
+            .map(|path| path.into_iter().collect())
     })
     .await
 }
