@@ -11,6 +11,7 @@ use crate::engine::images::{ImageExport, ImageFormat, ImageInfo};
 use crate::engine::write::{Estimate, PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
 use crate::jobs::{JobProgress, JobResult, JobRunner, PROGRESS_EVENT};
+use crate::signatures::{self, Import, Kind, Library, Signature};
 
 /// The engine, or why it could not start. A missing PDFium library must not stop the app
 /// from opening; the reason is shown when the user opens a file.
@@ -344,6 +345,63 @@ pub async fn images_to_pdf(
             .map(|path| vec![path])
     })
     .await
+}
+
+/// A saved signature and where its picture is.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedSignature {
+    #[serde(flatten)]
+    signature: Signature,
+    png_path: PathBuf,
+}
+
+impl SavedSignature {
+    fn new(library: &Library, signature: Signature) -> Result<Self, EngineError> {
+        Ok(Self {
+            png_path: library.path(&signature.id)?,
+            signature,
+        })
+    }
+}
+
+/// Newest first.
+#[tauri::command]
+pub async fn list_signatures(
+    library: State<'_, Library>,
+) -> Result<Vec<SavedSignature>, EngineError> {
+    library
+        .list()
+        .into_iter()
+        .map(|s| SavedSignature::new(&library, s))
+        .collect()
+}
+
+/// `png` is the finished picture, with a transparent background.
+#[tauri::command]
+pub async fn add_signature(
+    library: State<'_, Library>,
+    name: String,
+    kind: Kind,
+    created_at: String,
+    png: Vec<u8>,
+) -> Result<SavedSignature, EngineError> {
+    let signature = library.add(&name, kind, created_at, &png)?;
+    SavedSignature::new(&library, signature)
+}
+
+#[tauri::command]
+pub async fn remove_signature(library: State<'_, Library>, id: String) -> Result<(), EngineError> {
+    library.remove(&id)
+}
+
+/// Reads a PNG the user picked. Nothing is saved until `add_signature`.
+#[tauri::command]
+pub async fn import_signature(
+    path: PathBuf,
+    clear_background: bool,
+) -> Result<Import, EngineError> {
+    blocking(move || signatures::import(&path, clear_background)).await
 }
 
 #[tauri::command]

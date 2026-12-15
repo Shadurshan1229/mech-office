@@ -1,12 +1,23 @@
 mod commands;
 mod engine;
 mod jobs;
+mod signatures;
 
 use commands::EngineState;
 use engine::Engine;
+use signatures::Library;
 use tauri::{App, Manager, RunEvent, path::BaseDirectory};
 
-/// Starts the PDF engine and lets the webview read its render cache, and nothing else on disk.
+/// Opens the signature folder and lets the webview show the pictures in it.
+fn open_signatures(app: &App) -> tauri::Result<Library> {
+    let library = Library::new(app.path().app_data_dir()?.join("signatures"));
+    app.asset_protocol_scope()
+        .allow_directory(library.dir(), false)?;
+    Ok(library)
+}
+
+/// Starts the PDF engine and lets the webview read its render cache. With the signatures, that
+/// is all it can read from disk.
 fn start_engine(app: &App) -> Result<Engine, String> {
     let library_dir = app
         .path()
@@ -39,6 +50,7 @@ pub fn run() {
                 eprintln!("{e}");
             }
             app.manage(EngineState(engine));
+            app.manage(open_signatures(app)?);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -58,6 +70,10 @@ pub fn run() {
             commands::pages_to_images,
             commands::open_image,
             commands::images_to_pdf,
+            commands::list_signatures,
+            commands::add_signature,
+            commands::remove_signature,
+            commands::import_signature,
             commands::cancel_job,
         ])
         .build(tauri::generate_context!())

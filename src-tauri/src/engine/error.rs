@@ -51,6 +51,16 @@ pub enum EngineError {
         "The new file did not pass the final check, so nothing was saved. Your originals are unchanged."
     )]
     CheckFailed,
+    #[error("This signature is not on this device any more.")]
+    SignatureMissing,
+    #[error("The signature could not be saved: {0}")]
+    SignatureNotSaved(String),
+    #[error("The signature could not be deleted: {0}")]
+    SignatureNotRemoved(String),
+    #[error("There is nothing to see in this picture.")]
+    NoInk,
+    #[error("{0} is damaged or is not a PNG image.")]
+    NotAPng(String),
     #[error("Cancelled.")]
     Cancelled,
 }
@@ -80,6 +90,11 @@ impl EngineError {
             Self::DiskFull => "disk_full",
             Self::Write(_) => "write_failed",
             Self::CheckFailed => "check_failed",
+            Self::SignatureMissing => "signature_missing",
+            Self::SignatureNotSaved(_) => "signature_not_saved",
+            Self::SignatureNotRemoved(_) => "signature_not_removed",
+            Self::NoInk => "no_ink",
+            Self::NotAPng(_) => "not_a_png",
             Self::Cancelled => "cancelled",
         }
     }
