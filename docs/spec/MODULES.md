@@ -29,7 +29,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 
 | Module | Status | Phase | Depends On | Notes |
 |---|---|---|---|---|
-| Engine spike | PLANNED | 2 | - | Prove PDFium loads on both OSes, render a page to PNG, read page count |
+| Engine spike | IN PROGRESS | 2 | - | Prove PDFium loads on both OSes, render a page to PNG, read page count |
 | Render | IN PROGRESS | 2 | Engine spike | Page bitmaps + thumbnails, cached in temp dir |
 | Structure ops | PLANNED | 3 | Engine spike | Merge, split, reorder, rotate, delete, extract pages |
 | Compress | PLANNED | 4 | Structure ops | Image downsample + re-encode, strip metadata, drop unused objects |
