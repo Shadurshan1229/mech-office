@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: Phases 9 and 10 built and tested on Windows 11 (2026-12-16). Waiting for the update key, the public repo and the macOS check. Phase 8 complete
+Current phase: Phases 9 and 10 built and tested on Windows 11 (2026-12-16). Repo is public. Waiting for the public update key, the macOS check and the first release. Phase 8 complete
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -135,7 +135,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Tasks:**
 - [x] MIT licence, public README, notices for every bundled library
 - [x] Automatic checks on Windows and macOS for every push and pull request
-- [ ] Make the repository public (Ajai: publish with the history as it is)
+- [x] Make the repository public, with its history as it is (Ajai, 2026-12-16)
 
 ---
 
@@ -144,7 +144,8 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Tasks:**
 - [x] Check on start, "Update now" bar, switch in Settings (ADR-012)
 - [x] Release builds for both systems from one tag (RELEASING.md)
-- [ ] Update key made by Ajai, public part in `tauri.conf.json`
+- [x] Private update key and password in GitHub secrets (Ajai, 2026-12-16)
+- [ ] Public part of the key in `tauri.conf.json`
 - [ ] First public release
 
 **Completion criteria:** An installed copy updates itself to the next release on Windows 11 and macOS.
