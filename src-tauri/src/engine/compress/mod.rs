@@ -329,12 +329,7 @@ impl Prepared {
             doc.objects.insert(id, Object::Stream(stream));
         }
 
-        doc.trailer.remove(b"Encrypt");
-        doc.encryption_state = None;
-        doc.objects.retain(
-            |_, o| !matches!(o, Object::Dictionary(d) if d.has(b"Linearized") && d.has(b"L")),
-        );
-        drop_signatures(&mut doc);
+        ready_to_change(&mut doc);
         if options.strip_metadata {
             strip_metadata(&mut doc);
         }
@@ -351,9 +346,6 @@ impl Prepared {
             }
             share_duplicates(&mut doc);
             doc.prune_objects();
-        }
-        if doc.version.as_str() < "1.5" {
-            doc.version = "1.5".to_owned();
         }
         doc
     }
@@ -599,6 +591,18 @@ fn strip_metadata(doc: &mut Document) {
         }
     }
     doc.objects.retain(|id, _| !gone.contains(id));
+}
+
+/// For a document that is edited in place: takes out what only fits the original file.
+pub(super) fn ready_to_change(doc: &mut Document) {
+    doc.trailer.remove(b"Encrypt");
+    doc.encryption_state = None;
+    doc.objects
+        .retain(|_, o| !matches!(o, Object::Dictionary(d) if d.has(b"Linearized") && d.has(b"L")));
+    drop_signatures(doc);
+    if doc.version.as_str() < "1.5" {
+        doc.version = "1.5".to_owned();
+    }
 }
 
 fn drop_signatures(doc: &mut Document) {

@@ -244,7 +244,7 @@ pub fn open_states(content: &[u8]) -> usize {
 
 /// Reads a content stream just far enough to see its operators. `each` gets the operator, the
 /// numbers before it, and the last name before it.
-fn scan(content: &[u8], mut each: impl FnMut(&[u8], &[f32], &[u8])) {
+pub fn scan(content: &[u8], mut each: impl FnMut(&[u8], &[f32], &[u8])) {
     const SPACE: &[u8] = b" \t\r\n\x0c\0";
     const DELIMITER: &[u8] = b"()<>[]{}/%";
     let regular = |c: u8| !SPACE.contains(&c) && !DELIMITER.contains(&c);

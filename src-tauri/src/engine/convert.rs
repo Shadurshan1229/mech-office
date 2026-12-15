@@ -86,6 +86,41 @@ impl Embedded {
             (self.width, self.height)
         }
     }
+
+    /// Adds the picture, with its transparency and colour profile, to a document.
+    fn insert(self, doc: &mut Document) -> ObjectId {
+        let image = self;
+        let mut dict = image.dict;
+        dict.set("Type", "XObject");
+        dict.set("Subtype", "Image");
+        dict.set("Width", i64::from(image.width));
+        dict.set("Height", i64::from(image.height));
+        if let Some(alpha) = image.alpha {
+            let params = dictionary! {
+                "Predictor" => 15, "Colors" => 1, "BitsPerComponent" => 8, "Columns" => i64::from(image.width),
+            };
+            let mask = dictionary! {
+                "Type" => "XObject", "Subtype" => "Image", "ColorSpace" => "DeviceGray",
+                "Width" => i64::from(image.width), "Height" => i64::from(image.height),
+                "BitsPerComponent" => 8, "Filter" => "FlateDecode", "DecodeParms" => params,
+            };
+            let mask = doc.add_object(Stream::new(mask, alpha).with_compression(false));
+            dict.set("SMask", mask);
+        }
+        if let Some((icc, channels)) = image.icc {
+            let profile = Stream::new(
+                dictionary! { "N" => channels as i64, "Filter" => "FlateDecode" },
+                pixels::deflate(&icc),
+            );
+            let space = vec!["ICCBased".into(), doc.add_object(profile).into()];
+            // A palette keeps its own array, on top of the profile.
+            match dict.get_mut(b"ColorSpace") {
+                Ok(Object::Array(indexed)) => indexed[1] = Object::Array(space),
+                _ => dict.set("ColorSpace", space),
+            }
+        }
+        doc.add_object(Stream::new(dict, image.data).with_compression(false))
+    }
 }
 
 /// Mirror first, then this many quarter turns clockwise.
@@ -171,37 +206,8 @@ impl Builder {
         let (shown_width, shown_height) = image.shown(rotation);
         let (page, at) = layout(shown_width, shown_height, setup);
         let m = matrix(placement(image.orientation, rotation), at);
+        let image = image.insert(&mut self.doc);
         let doc = &mut self.doc;
-        let mut dict = image.dict;
-        dict.set("Type", "XObject");
-        dict.set("Subtype", "Image");
-        dict.set("Width", i64::from(image.width));
-        dict.set("Height", i64::from(image.height));
-        if let Some(alpha) = image.alpha {
-            let params = dictionary! {
-                "Predictor" => 15, "Colors" => 1, "BitsPerComponent" => 8, "Columns" => i64::from(image.width),
-            };
-            let mask = dictionary! {
-                "Type" => "XObject", "Subtype" => "Image", "ColorSpace" => "DeviceGray",
-                "Width" => i64::from(image.width), "Height" => i64::from(image.height),
-                "BitsPerComponent" => 8, "Filter" => "FlateDecode", "DecodeParms" => params,
-            };
-            let mask = doc.add_object(Stream::new(mask, alpha).with_compression(false));
-            dict.set("SMask", mask);
-        }
-        if let Some((icc, channels)) = image.icc {
-            let profile = Stream::new(
-                dictionary! { "N" => channels as i64, "Filter" => "FlateDecode" },
-                pixels::deflate(&icc),
-            );
-            let space = vec!["ICCBased".into(), doc.add_object(profile).into()];
-            // A palette keeps its own array, on top of the profile.
-            match dict.get_mut(b"ColorSpace") {
-                Ok(Object::Array(indexed)) => indexed[1] = Object::Array(space),
-                _ => dict.set("ColorSpace", space),
-            }
-        }
-        let image = doc.add_object(Stream::new(dict, image.data).with_compression(false));
         let content = format!(
             "{} {} {} {} {} {} cm /I Do",
             m[0], m[1], m[2], m[3], m[4], m[5]
@@ -354,6 +360,12 @@ fn clean_jpeg(bytes: &[u8]) -> Option<(Vec<u8>, bool)> {
         }
         i += segment.len();
     }
+}
+
+/// Adds a PNG to a document as a picture. `None` if it cannot be read.
+pub(super) fn embed_png(doc: &mut Document, bytes: &[u8]) -> Option<ObjectId> {
+    let image = bytes.starts_with(PNG_START).then(|| read_png(bytes))??;
+    Some(image.insert(doc))
 }
 
 const PNG_START: &[u8] = b"\x89PNG\r\n\x1a\n";

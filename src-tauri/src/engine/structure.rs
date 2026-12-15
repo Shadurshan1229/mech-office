@@ -79,6 +79,11 @@ impl Source {
         self.doc
     }
 
+    /// Every page with its id. Inherited attributes are filled in.
+    pub fn pages(&self) -> impl Iterator<Item = (ObjectId, &Dictionary)> {
+        self.pages.iter().map(|p| (p.id, &p.dict))
+    }
+
     /// Page dictionaries with their inherited attributes filled in.
     pub fn page_dicts(&self) -> impl Iterator<Item = &Dictionary> {
         self.pages.iter().map(|p| &p.dict)

@@ -11,6 +11,7 @@ pub mod error;
 pub mod images;
 mod output;
 mod render;
+pub mod stamp;
 mod structure;
 pub mod write;
 

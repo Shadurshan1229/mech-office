@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter, State};
 use crate::engine::compress::CompressOptions;
 use crate::engine::convert::{ImageInput, PageSetup, PickedImage};
 use crate::engine::images::{ImageExport, ImageFormat, ImageInfo};
+use crate::engine::stamp::Stamp;
 use crate::engine::write::{Estimate, PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
 use crate::jobs::{JobProgress, JobResult, JobRunner, PROGRESS_EVENT};
@@ -393,6 +394,46 @@ pub async fn add_signature(
 #[tauri::command]
 pub async fn remove_signature(library: State<'_, Library>, id: String) -> Result<(), EngineError> {
     library.remove(&id)
+}
+
+/// What to put on a page: a saved signature by its id, or a finished PNG such as a date.
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StampImage {
+    Signature(String),
+    Png(Vec<u8>),
+}
+
+/// Saves a copy with signatures on its pages.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)] // Four are injected by Tauri.
+pub async fn stamp_images(
+    app: AppHandle,
+    engine: State<'_, EngineState>,
+    library: State<'_, Library>,
+    jobs: State<'_, JobRunner>,
+    job_id: String,
+    doc_id: String,
+    images: Vec<StampImage>,
+    stamps: Vec<Stamp>,
+    flatten: bool,
+    out_path: PathBuf,
+) -> Result<JobResult, EngineError> {
+    let engine = engine.get()?;
+    let images: Vec<Vec<u8>> = images
+        .into_iter()
+        .map(|image| match image {
+            StampImage::Signature(id) => library.read(&id),
+            StampImage::Png(bytes) => Ok(bytes),
+        })
+        .collect::<Result<_, _>>()?;
+    jobs.run(job_id, progress_events(app), move |ctx| {
+        let progress = |done: f32, label: &str| ctx.progress(done, label);
+        engine
+            .stamp_images(&doc_id, &images, &stamps, flatten, &out_path, &progress)
+            .map(|path| vec![path])
+    })
+    .await
 }
 
 /// Reads a PNG the user picked. Nothing is saved until `add_signature`.

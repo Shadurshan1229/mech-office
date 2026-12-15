@@ -262,7 +262,7 @@ impl Engine {
     }
 
     /// The file behind a document, if it is unchanged on disk and its author allows changes.
-    fn modifiable(&self, doc_id: &str) -> Result<SourceFile, EngineError> {
+    pub(super) fn modifiable(&self, doc_id: &str) -> Result<SourceFile, EngineError> {
         let (source, _) = self.source_file(doc_id)?;
         check_source(&source)?;
         if !source.can_modify {
@@ -378,7 +378,7 @@ impl Engine {
                 let (Ok(before), Ok(after)) = (draw(original), draw(&copy)) else {
                     return Err(EngineError::CheckFailed);
                 };
-                if !looks_alike(&before, &after, gray) {
+                if !looks_alike(&before, &after, gray, 24.0) {
                     return Err(EngineError::CheckFailed);
                 }
             }
@@ -471,10 +471,14 @@ pub(super) fn check_unchanged(file: &SourceFile) -> Result<(), EngineError> {
 }
 
 /// Compares two drawings tile by tile, so one missing picture on a large page is noticed.
-/// JPEG noise averages out within a tile.
-fn looks_alike(before: &image::RgbImage, after: &image::RgbImage, gray: bool) -> bool {
+/// JPEG noise averages out within a tile. `limit` is the largest difference, out of 255.
+pub(super) fn looks_alike(
+    before: &image::RgbImage,
+    after: &image::RgbImage,
+    gray: bool,
+    limit: f32,
+) -> bool {
     const TILE: u32 = 16;
-    const LIMIT: f32 = 24.0;
     if before.dimensions() != after.dimensions() {
         return false;
     }
@@ -497,9 +501,9 @@ fn looks_alike(before: &image::RgbImage, after: &image::RgbImage, gray: bool) ->
         (0..before.width()).step_by(TILE as usize).all(|x| {
             let (a, b) = (average(before, x, y), average(after, x, y));
             if gray {
-                return (luma(a) - luma(b)).abs() < LIMIT;
+                return (luma(a) - luma(b)).abs() < limit;
             }
-            a.iter().zip(b).all(|(a, b)| (a - b).abs() < LIMIT)
+            a.iter().zip(b).all(|(a, b)| (a - b).abs() < limit)
         })
     })
 }

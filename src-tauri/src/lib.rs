@@ -70,6 +70,7 @@ pub fn run() {
             commands::pages_to_images,
             commands::open_image,
             commands::images_to_pdf,
+            commands::stamp_images,
             commands::list_signatures,
             commands::add_signature,
             commands::remove_signature,

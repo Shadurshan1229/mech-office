@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use super::*;
 
-fn fixture(name: &str) -> PathBuf {
+pub(super) fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")
         .join(name)
@@ -127,11 +127,11 @@ const KEEP: write::WriteOptions = write::WriteOptions {
     keep_attachments: false,
 };
 
-fn no_progress(_: f32, _: &str) -> Result<(), EngineError> {
+pub(super) fn no_progress(_: f32, _: &str) -> Result<(), EngineError> {
     Ok(())
 }
 
-fn out_dir() -> PathBuf {
+pub(super) fn out_dir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!("mech-office-out-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
