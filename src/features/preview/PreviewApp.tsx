@@ -58,8 +58,10 @@ export function PreviewApp() {
             Show in folder
           </Button>
         )}
-        {file && (file.kind === "pdf" || file.kind === "image") && (
-          <Button onClick={() => openInOffice().catch((e) => setOpenError(String(e)))}>Open in MECH Office</Button>
+        {file && (file.kind === "pdf" || file.kind === "image" || file.kind === "markdown") && (
+          <Button onClick={() => openInOffice().catch((e) => setOpenError(String(e)))}>
+            {file.kind === "markdown" ? "Edit" : "Open in MECH Office"}
+          </Button>
         )}
       </div>
       {openError && (

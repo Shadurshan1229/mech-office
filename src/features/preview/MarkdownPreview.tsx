@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { previewPicture } from "./api";
+import { wordsLabel } from "../../lib/words";
 import { copyText } from "./copy";
-import { readMarkdown } from "./markdown";
+import { pictureChip, readMarkdown } from "./markdown";
 import "./document.css";
 
 const decode = (text: string): string => {
@@ -13,39 +13,61 @@ const decode = (text: string): string => {
   }
 };
 
-/** Fills in the pictures that lie beside the file. */
-function loadPictures(root: HTMLElement) {
+/** The path in the address of a picture: without %20 and what follows ? and #. */
+export const pathOf = (address: string): string => decode(address.split(/[?#]/)[0]!);
+
+/** Where a picture beside the file is on disk, or null. */
+export type FindPicture = (address: string) => Promise<string | null>;
+
+/** Fills in the pictures that lie beside the file. `known` saves asking again for each change of the text. */
+function loadPictures(root: HTMLElement, find: FindPicture, known: Map<string, string>) {
   for (const image of root.querySelectorAll<HTMLImageElement>("img[data-address]")) {
-    const address = decode(image.dataset.address!.split(/[?#]/)[0]!);
-    const missing = () => {
-      const chip = document.createElement("span");
-      chip.className = "md-remote";
-      chip.textContent = image.alt || address;
-      chip.title = `Not found: ${address}`;
-      image.replaceWith(chip);
-    };
+    const address = pathOf(image.dataset.address!);
+    const missing = () => pictureChip(image, `Not found: ${address}`);
     image.onerror = missing;
-    previewPicture(address).then((path) => (path ? (image.src = convertFileSrc(path)) : missing()), missing);
+    const source = known.get(address);
+    if (source) {
+      image.src = source;
+      continue;
+    }
+    find(address).then((path) => {
+      if (!path) return missing();
+      known.set(address, convertFileSrc(path));
+      image.src = known.get(address)!;
+    }, missing);
   }
 }
 
+type Props = {
+  text: string;
+  findPicture: FindPicture;
+  onFacts?: (facts: string) => void;
+  /** Beside the editor: no list of contents, and parts know their line. */
+  beside?: boolean;
+  scroller?: RefObject<HTMLDivElement | null>;
+  onScroll?: () => void;
+};
+
 /** A formatted page with its headings beside it. */
-export function MarkdownPreview({ text, onFacts }: { text: string; onFacts: (facts: string) => void }) {
-  const doc = useMemo(() => readMarkdown(text), [text]);
+export function MarkdownPreview({ text, findPicture, onFacts, beside = false, scroller, onScroll }: Props) {
+  const doc = useMemo(() => readMarkdown(text, beside), [text, beside]);
   const page = useRef<HTMLElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const own = useRef<HTMLDivElement>(null);
+  const frame = scroller ?? own;
   const aim = useRef<string | null>(null);
   const [here, setHere] = useState<string | null>(null);
-  const headings = doc.headings.filter((h) => h.level <= 3 && h.text);
+  const known = useMemo(() => new Map<string, string>(), [findPicture]);
+  const headings = beside ? [] : doc.headings.filter((h) => h.level <= 3 && h.text);
   const top = Math.min(...headings.map((h) => h.level));
 
   useEffect(() => {
     page.current!.replaceChildren(doc.content.cloneNode(true));
-    loadPictures(page.current!);
-    scroller.current!.focus({ preventScroll: true });
-    const words = `${doc.words.toLocaleString("en-US")} ${doc.words === 1 ? "WORD" : "WORDS"}`;
-    onFacts(`${words}   ·   ${Math.max(Math.round(doc.words / 220), 1)} MIN READ`);
-  }, [doc, onFacts]);
+    loadPictures(page.current!, findPicture, known);
+    onFacts?.(wordsLabel(doc.words));
+  }, [doc, findPicture, known, onFacts]);
+  useEffect(() => {
+    if (!beside) frame.current!.focus({ preventScroll: true });
+  }, [beside, frame]);
 
   const find = (id: string) => page.current!.querySelector(`[id="${CSS.escape(id)}"], [name="${CSS.escape(id)}"]`);
   const go = (id: string) => {
@@ -55,12 +77,14 @@ export function MarkdownPreview({ text, onFacts }: { text: string; onFacts: (fac
   };
 
   const follow = () => {
+    onScroll?.();
+    if (beside) return;
     // The last headings cannot scroll to the top. After a click, the chosen one stays marked.
     if (aim.current) {
       aim.current = null;
       return;
     }
-    const limit = scroller.current!.getBoundingClientRect().top + 80;
+    const limit = frame.current!.getBoundingClientRect().top + 80;
     const passed = headings.filter((h) => (find(h.id)?.getBoundingClientRect().top ?? Infinity) <= limit);
     setHere(passed.at(-1)?.id ?? null);
   };
@@ -75,7 +99,7 @@ export function MarkdownPreview({ text, onFacts }: { text: string; onFacts: (fac
     }
     const link = target.closest("a");
     if (!link) return;
-    // A preview stays on its file. Links inside it work, the address of others is copied.
+    // The page stays on its file. Links inside it work, the address of others is copied.
     e.preventDefault();
     const address = link.getAttribute("href") ?? "";
     if (address.startsWith("#")) go(decode(address.slice(1)));
@@ -104,7 +128,7 @@ export function MarkdownPreview({ text, onFacts }: { text: string; onFacts: (fac
           ))}
         </nav>
       )}
-      <div ref={scroller} tabIndex={0} onScroll={follow} className="min-w-0 flex-1 overflow-auto bg-bg-raised focus-visible:outline-none">
+      <div ref={frame} tabIndex={0} onScroll={follow} className="min-w-0 flex-1 overflow-auto bg-bg-raised focus-visible:outline-none">
         <article
           ref={page}
           className="md-page"

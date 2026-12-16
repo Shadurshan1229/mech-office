@@ -33,7 +33,7 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 lopdf = { version = "0.48", default-features = false, features = ["rayon"] }
 uuid = { version = "1", features = ["v4"] }
 thiserror = "2"
-tokio = { version = "1", features = ["sync", "rt"] }
+tokio = { version = "1", features = ["sync", "rt", "time"] }
 jpeg-encoder = "0.7.1"
 flate2 = "1.1.11"
 rayon = "1.12.0"
@@ -44,6 +44,17 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["n
 calamine = "0.40.0"
 csv = "1.4.0"
 encoding_rs = "0.8.44"
+
+# Printing to a PDF (print.rs). The same versions that Tauri uses.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSDictionary", "NSGeometry", "NSObject", "NSString", "NSURL"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSView", "NSWindow"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKWebView", "objc2-app-kit"] }
 
 # Dependencies are optimised in dev too, otherwise page rendering and PNG encoding crawl.
 [profile.dev.package."*"]

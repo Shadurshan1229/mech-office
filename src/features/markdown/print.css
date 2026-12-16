@@ -1,0 +1,55 @@
+/* Markdown on paper. White in both themes, like every PDF page (ADR-010). */
+
+:root,
+body {
+  height: auto;
+  overflow: visible;
+  background: white;
+}
+.md-page.md-print {
+  max-width: none;
+  /* A border at the very edge would be cut off. */
+  padding: 0 1px;
+  font-size: 11pt;
+  line-height: 1.55;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.md-print :is(h1, h2, h3, h4, h5, h6) {
+  break-after: avoid;
+  break-inside: avoid;
+}
+/* WebKit ignores break-after. This room inside the heading, taken back below it, keeps a few lines with it. */
+.md-print :is(h1, h2, h3, h4, h5, h6)::after {
+  content: "";
+  display: block;
+  height: 60pt;
+  margin-bottom: -60pt;
+}
+.md-print :is(tr, img, .md-note, .md-code-head) {
+  break-inside: avoid;
+}
+.md-print thead {
+  display: table-header-group;
+}
+.md-print p {
+  orphans: 3;
+  widows: 3;
+}
+/* Joined signs such as === would come out wrong when code is copied from the PDF. */
+.md-print :is(pre, code, kbd, samp) {
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+}
+/* Paper cannot scroll. */
+.md-print pre {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.md-print .md-table {
+  overflow: visible;
+}
+.md-print .md-copy {
+  display: none;
+}

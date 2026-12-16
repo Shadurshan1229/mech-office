@@ -77,6 +77,12 @@ pub enum EngineError {
     SlidesDamaged,
     #[error("This file is too large to preview.")]
     PreviewTooLarge,
+    #[error("This file is larger than 4 MB. That is too much for the editor.")]
+    TextTooLarge,
+    #[error("This file is protected against changes. Save it under another name.")]
+    FileReadOnly,
+    #[error("Another program changed this file after it was opened.")]
+    FileChanged,
     #[error("Cancelled.")]
     Cancelled,
 }
@@ -118,6 +124,9 @@ impl EngineError {
             Self::SlidesOld => "slides_old",
             Self::SlidesDamaged => "slides_damaged",
             Self::PreviewTooLarge => "preview_too_large",
+            Self::TextTooLarge => "text_too_large",
+            Self::FileReadOnly => "file_read_only",
+            Self::FileChanged => "file_changed",
             Self::Cancelled => "cancelled",
         }
     }

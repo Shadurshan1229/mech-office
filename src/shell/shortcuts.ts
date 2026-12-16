@@ -3,6 +3,7 @@ import { isTyping } from "../lib/keys";
 import { stepZoom } from "../lib/zoom";
 import { useBoards } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
+import { activeMarkdown, showMarkdown, useMarkdown } from "../store/markdown";
 import { saveBoard } from "../store/saveActions";
 import { useSign } from "../store/sign";
 import { useUi } from "../store/ui";
@@ -16,18 +17,24 @@ function closeFront(): boolean {
   if (screen === "settings") closeSettings();
   else if (screen === "images") closeImages();
   else if (screen === "workspace" && doc) void closeTab(doc.docId);
+  else if (screen === "markdown") void useMarkdown.getState().close(activeMarkdown()?.id ?? "");
   else return false;
   return true;
 }
 
 function nextTab(step: 1 | -1): void {
   const { docs, activeId, activate } = useDocuments.getState();
-  const tabs = docs.filter((d) => !d.hidden);
-  if (tabs.length === 0) return;
+  const markdown = useMarkdown.getState();
+  const { screen } = useUi.getState();
+  const tabs = [
+    ...docs.filter((d) => !d.hidden).map((d) => ({ front: screen === "workspace" && d.docId === activeId, show: () => activate(d.docId) })),
+    ...markdown.docs.map((d) => ({ front: screen === "markdown" && d.id === markdown.activeId, show: () => markdown.activate(d.id) })),
+  ];
+  const at = tabs.findIndex((t) => t.front);
+  if (at !== -1) return tabs[(at + step + tabs.length) % tabs.length]!.show();
   // From another screen, the first step goes back to the last document.
-  const at = tabs.findIndex((d) => d.docId === activeId);
-  const inFront = useUi.getState().screen === "workspace";
-  activate(tabs[inFront ? (at + step + tabs.length) % tabs.length : Math.max(at, 0)]!.docId);
+  if (activeDocument()) activate(activeId!);
+  else tabs[0]?.show();
 }
 
 /** Shortcuts for the whole app. Returns false if the key does nothing here. */
@@ -41,7 +48,8 @@ function appKey(e: KeyboardEvent): boolean {
   else if (key === "2") useUi.getState().setScreen("launcher");
   else if (key === "3") {
     if (!e.repeat) void pickAndPreview();
-  } else if (key === "w") return e.repeat || closeFront();
+  } else if (key === "4") showMarkdown();
+  else if (key === "w") return e.repeat || closeFront();
   else return false;
   return true;
 }

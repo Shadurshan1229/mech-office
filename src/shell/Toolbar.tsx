@@ -81,7 +81,7 @@ export function Toolbar({ meta }: { meta?: string }) {
       </button>
       <span className="flex-1" />
       <UpdateButton />
-      {screen === "settings" ? null : start ? (
+      {screen === "settings" || screen === "markdown" ? null : start ? (
         <>
           {meta && <span className="t-mono-caps whitespace-nowrap text-text-secondary">{meta}</span>}
           {meta && <Sep />}

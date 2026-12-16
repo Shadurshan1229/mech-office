@@ -2249,6 +2249,10 @@ dependencies = [
  "jpeg-decoder",
  "jpeg-encoder",
  "lopdf",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "objc2-web-kit",
  "pdfium-render",
  "png",
  "rayon",
@@ -2266,6 +2270,8 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "uuid",
+ "webview2-com",
+ "windows-core",
 ]
 
 [[package]]

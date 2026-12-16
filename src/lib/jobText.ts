@@ -12,6 +12,7 @@ const DONE: Record<JobTool, string> = {
   "extract-images": "Exported",
   "pdf-to-images": "Saved as images",
   "images-to-pdf": "PDF ready",
+  markdown: "Exported",
 };
 
 /** Headline of a finished job. Only compress can finish without a file. */

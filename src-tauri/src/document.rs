@@ -24,6 +24,12 @@ pub struct TextFile {
     cut: bool,
 }
 
+impl TextFile {
+    pub fn into_parts(self) -> (String, bool) {
+        (self.text, self.cut)
+    }
+}
+
 /// A character cannot be split. Without this, one at the cut would make all of it look like old Windows text.
 fn whole_characters(bytes: &[u8]) -> &[u8] {
     match std::str::from_utf8(bytes) {

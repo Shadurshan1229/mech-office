@@ -9,7 +9,7 @@ pub mod compress;
 pub mod convert;
 pub mod error;
 pub mod images;
-mod output;
+pub mod output;
 mod render;
 pub mod stamp;
 mod structure;

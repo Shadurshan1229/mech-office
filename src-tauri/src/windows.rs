@@ -113,7 +113,7 @@ pub enum Kind {
 
 impl Kind {
     /// From the file name, which is also how Explorer and Finder choose the app.
-    fn of(path: &Path) -> Option<Self> {
+    pub fn of(path: &Path) -> Option<Self> {
         let name = path.file_name()?.to_string_lossy().to_ascii_lowercase();
         if CODE_NAMES.contains(&name.as_str()) {
             return Some(Self::Code);
@@ -167,9 +167,9 @@ impl Previews {
     }
 }
 
-/// Settings > General > "Files opened from Explorer". Only PDFs and images have a place in the app.
+/// Settings > General > "Files opened from Explorer". Only these have a place in the app.
 fn use_preview(app: &AppHandle, kind: Kind) -> bool {
-    if !matches!(kind, Kind::Pdf | Kind::Image) {
+    if !matches!(kind, Kind::Pdf | Kind::Image | Kind::Markdown) {
         return true;
     }
     let chosen = app

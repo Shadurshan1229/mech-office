@@ -1,4 +1,4 @@
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { open, save, type DialogFilter } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
   compressPdf,
@@ -53,15 +53,19 @@ async function showDialog<T>(dialog: () => Promise<T>): Promise<T | null> {
   }
 }
 
-const askPath = (folder: string, name: string) =>
-  showDialog(() => save({ defaultPath: joinPath(folder, name), filters: [{ name: "PDF", extensions: ["pdf"] }] }));
+const PDF: DialogFilter = { name: "PDF", extensions: ["pdf"] };
+
+const askPath = (folder: string | null, name: string, filter: DialogFilter) =>
+  showDialog(() => save({ defaultPath: folder === null ? name : joinPath(folder, name), filters: [filter] }));
 
 /** Where a result goes, following the "save location" setting. Null if the user backed out. */
-async function resolvePath(nextTo: string, name: string, ask: boolean): Promise<string | null> {
+export async function resolvePath(nextTo: string | null, name: string, ask: boolean, filter = PDF): Promise<string | null> {
   const { saveLocation } = useSettings.getState().settings;
-  const original = folderOf(nextTo);
-  if (ask || saveLocation === "ask") return askPath(original, name);
-  return joinPath(saveLocation === "next-to-original" ? original : saveLocation, name);
+  const original = nextTo === null ? null : folderOf(nextTo);
+  if (ask || saveLocation === "ask") return askPath(original, name, filter);
+  const folder = saveLocation === "next-to-original" ? original : saveLocation;
+  // A document that was never saved has no place of its own.
+  return folder === null ? askPath(null, name, filter) : joinPath(folder, name);
 }
 
 export const pickFolder = (start?: string): Promise<string | null> =>

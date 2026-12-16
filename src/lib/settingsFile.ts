@@ -1,6 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { Store } from "@tauri-apps/plugin-store";
 import type { Session } from "../types/session";
+import type { Draft } from "../types/drafts";
 import { SETTINGS_KEYS, type RecentFile, type Settings, type SettingsKey } from "../types/settings";
 
 /**
@@ -73,5 +74,22 @@ export async function writeSession(session: Session): Promise<void> {
   if (!persistenceAvailable()) return;
   const store = await getStore();
   await store.set(SESSION_KEY, session);
+  await store.save();
+}
+
+/** A file of its own: drafts are written often and can be long. */
+let draftsPromise: Promise<Store> | null = null;
+const draftsStore = () =>
+  (draftsPromise ??= import("@tauri-apps/plugin-store").then(({ load }) => load("drafts.json", { autoSave: false, defaults: {} })));
+
+export async function readDrafts(): Promise<unknown> {
+  if (!persistenceAvailable()) return null;
+  return (await draftsStore()).get("drafts");
+}
+
+export async function writeDrafts(drafts: Draft[]): Promise<void> {
+  if (!persistenceAvailable()) return;
+  const store = await draftsStore();
+  await store.set("drafts", drafts);
   await store.save();
 }

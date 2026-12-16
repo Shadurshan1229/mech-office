@@ -50,7 +50,7 @@ pub fn file_name(name: &str, ext: &str) -> String {
 fn numbered(name: &str, n: u32) -> String {
     match (n, name.rsplit_once('.')) {
         (1, _) => name.to_owned(),
-        (_, Some((stem, ext @ ("pdf" | "png" | "jpg" | "jp2" | "j2k")))) => {
+        (_, Some((stem, ext @ ("pdf" | "png" | "jpg" | "jp2" | "j2k" | "docx" | "html")))) => {
             format!("{stem} ({n}).{ext}")
         }
         _ => format!("{name} ({n})"),
@@ -106,6 +106,17 @@ impl Pending {
 
     pub fn path(&self) -> &Path {
         &self.tmp
+    }
+
+    /// Puts the finished file in place of `path`. Only for a document that the user saves (ADR-017).
+    pub fn replace(self, path: &Path) -> Result<(), EngineError> {
+        if let Ok(old) = fs::metadata(path) {
+            if old.permissions().readonly() {
+                return Err(EngineError::FileReadOnly);
+            }
+            let _ = fs::set_permissions(&self.tmp, old.permissions());
+        }
+        fs::rename(&self.tmp, path).map_err(write_error)
     }
 
     /// Moves the finished file to `name`, or the next free numbered name.

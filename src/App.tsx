@@ -1,3 +1,4 @@
+import { lazy, Suspense, useMemo } from "react";
 import { MotionConfig } from "framer-motion";
 import { Home } from "./features/home/Home";
 import { Launcher } from "./features/launcher/Launcher";
@@ -7,11 +8,12 @@ import { SettingsScreen } from "./features/settings/SettingsScreen";
 import { STAGE } from "./lib/about";
 import { useAppFolder, useAppVersion } from "./lib/appInfo";
 import { formatBytes, pagesLabel } from "./lib/format";
+import { countWords, wordsLabel } from "./lib/words";
 import { zoomLabel } from "./lib/zoom";
 import { CrashGuard } from "./shell/CrashGuard";
 import { DoneToast } from "./shell/DoneToast";
 import { AppShell } from "./shell/AppShell";
-import { useFileDrop, useMissingFiles, useOpenWith } from "./shell/openFiles";
+import { useCloseGuard, useFileDrop, useMissingFiles, useOpenWith } from "./shell/openFiles";
 import { useShortcuts } from "./shell/shortcuts";
 import { useToolKeys } from "./features/launcher/useToolKeys";
 import { useThemeSync } from "./shell/theme";
@@ -21,6 +23,7 @@ import { useActiveDocument, useDocuments, type OpenDocument } from "./store/docu
 import { useExtractImages } from "./store/extractImages";
 import { useImageBoard } from "./store/imageBoard";
 import { useJob } from "./store/job";
+import { isDirty, useMarkdown, type MarkdownDoc } from "./store/markdown";
 import { filterImages } from "./lib/images";
 import { splitParts } from "./store/saveActions";
 import { useSign } from "./store/sign";
@@ -28,6 +31,9 @@ import { useSignatures } from "./store/signatures";
 import { useSettings } from "./store/settings";
 import { useUi } from "./store/ui";
 import { useUpdates } from "./store/updates";
+
+// The editor is large. It loads when it is needed.
+const MarkdownScreen = lazy(() => import("./features/markdown/MarkdownScreen").then((m) => ({ default: m.MarkdownScreen })));
 
 /** Title and status bar of the workspace, which depend on the tool. */
 function useWorkspaceFrame(doc: OpenDocument | null) {
@@ -115,12 +121,24 @@ function ImagesScreen() {
   );
 }
 
+function MarkdownFrame({ doc }: { doc: MarkdownDoc }) {
+  const facts = useMemo(() => wordsLabel(countWords(doc.text)), [doc.text]);
+  const state = isDirty(doc) ? "NOT SAVED" : doc.path ? "SAVED" : "NEW DOCUMENT";
+  return (
+    <AppShell title={`${doc.name}  -  MECH MARKDOWN`} status={{ path: doc.path ?? "NOT A FILE YET", meta: facts, right: state }}>
+      <Suspense fallback={null}>
+        <MarkdownScreen doc={doc} />
+      </Suspense>
+    </AppShell>
+  );
+}
+
 function useSettingsStatus() {
   const folder = useAppFolder();
   return { path: folder ?? "", meta: "SETTINGS SAVED AUTOMATICALLY", right: useVersionLabel() };
 }
 
-/** Screen switch: home | launcher (the PDF app) | workspace | images | settings. */
+/** Screen switch: home | launcher (the PDF app) | workspace | images | markdown | settings. */
 function Screen() {
   useThemeSync();
   useFileDrop();
@@ -128,6 +146,7 @@ function Screen() {
   useShortcuts();
   useToolKeys();
   useMissingFiles();
+  useCloseGuard();
   const screen = useUi((s) => s.screen);
   const opening = useDocuments((s) => s.opening);
   const doc = useActiveDocument();
@@ -137,9 +156,12 @@ function Screen() {
   const saved = useSignatures((s) => s.list.length);
   const savesTo = useSavesTo();
   const versionLabel = useVersionLabel();
-  const files = useDocuments((s) => s.docs.filter((d) => !d.hidden).length);
+  const markdown = useMarkdown((s) => s.docs.find((d) => d.id === s.activeId));
+  const texts = useMarkdown((s) => s.docs.length);
+  const files = useDocuments((s) => s.docs.filter((d) => !d.hidden).length) + texts;
 
   if (screen === "images") return <ImagesScreen />;
+  if (screen === "markdown" && markdown) return <MarkdownFrame doc={markdown} />;
   if (screen === "settings") {
     return (
       <AppShell title="Settings  -  MECH OFFICE" status={settingsStatus}>

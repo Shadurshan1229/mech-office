@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 /** No router: the current screen lives here (CLAUDE.md). "home" is the suite, "launcher" the PDF tools. */
-export type Screen = "home" | "launcher" | "workspace" | "images" | "settings";
+export type Screen = "home" | "launcher" | "workspace" | "images" | "markdown" | "settings";
 /** What the workspace shows. Organize and extract pages share the merge board. */
 export type Tool = "pages" | "merge" | "split" | "compress" | "sign" | "extract-images" | "pdf-to-images";
 

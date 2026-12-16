@@ -5,7 +5,7 @@ import { Segmented } from "../../components/Segmented";
 import { formatJson, longestLine } from "../../lib/codeText";
 import { toEngineError } from "../../lib/engine";
 import { fileName } from "../../lib/format";
-import { previewText, type PreviewFile, type TextFile } from "./api";
+import { previewPicture, previewText, type PreviewFile, type TextFile } from "./api";
 import { CodePreview } from "./CodePreview";
 import { copyText } from "./copy";
 import { MarkdownPreview } from "./MarkdownPreview";
@@ -77,7 +77,7 @@ export function TextPreview({ file, onFacts }: { file: PreviewFile; onFacts: (fa
       </div>
       <div className="flex min-h-0 flex-1">
         {page ? (
-          <MarkdownPreview text={text} onFacts={onFacts} />
+          <MarkdownPreview text={text} findPicture={previewPicture} onFacts={onFacts} />
         ) : (
           <CodePreview key={shown} name={name} text={code} wrap={wrapped} onFacts={onFacts} />
         )}

@@ -1,7 +1,8 @@
-import { FileImage, FileText, FileX, Settings, X, type LucideIcon } from "lucide-react";
+import { FileImage, FilePen, FileText, FileX, Settings, X, type LucideIcon } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { useDocuments } from "../store/documents";
 import { useImageBoard } from "../store/imageBoard";
+import { isDirty, useMarkdown } from "../store/markdown";
 import { useUi } from "../store/ui";
 import { closeImages, closeSettings, closeTab } from "./openFiles";
 
@@ -59,6 +60,7 @@ export function DocTabs() {
   const setScreen = useUi((s) => s.setScreen);
   const settingsOpen = useUi((s) => s.settingsOpen);
   const images = useImageBoard((s) => s.images.length);
+  const markdown = useMarkdown();
 
   return (
     <>
@@ -75,6 +77,17 @@ export function DocTabs() {
             onClose={() => void closeTab(doc.docId)}
           />
         ))}
+      {markdown.docs.map((doc) => (
+        <Tab
+          key={doc.id}
+          icon={FilePen}
+          name={isDirty(doc) ? `* ${doc.name}` : doc.name}
+          title={`${doc.path ?? doc.name}${isDirty(doc) ? "\nNot saved" : ""}`}
+          active={screen === "markdown" && doc.id === markdown.activeId}
+          onOpen={() => markdown.activate(doc.id)}
+          onClose={() => void markdown.close(doc.id)}
+        />
+      ))}
       {(images > 0 || screen === "images") && (
         <Tab
           icon={FileImage}

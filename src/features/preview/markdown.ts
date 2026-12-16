@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
-import { Marked } from "marked";
+import { Marked, type Token } from "marked";
 import { escapeHtml } from "../../lib/codeText";
+import { countWords } from "../../lib/words";
 import { colour } from "./highlight";
 
 export type Heading = { id: string; level: number; text: string };
@@ -76,29 +77,61 @@ function markNotes(content: DocumentFragment) {
   }
 }
 
+export const isOnline = (address: string): boolean => /^[a-z][a-z0-9+.-]*:|^\/\//i.test(address);
+
+/** A small label in place of a picture that is not shown. */
+export function pictureChip(image: HTMLImageElement, reason: string) {
+  const chip = element("span", "md-remote", image.alt || "Picture");
+  chip.title = reason;
+  image.replaceWith(chip);
+}
+
 /** Nothing is loaded from the internet. Pictures beside the file are filled in later (data-address). */
 function holdPictures(content: DocumentFragment) {
   for (const image of content.querySelectorAll("img")) {
     const address = image.getAttribute("src") ?? "";
     if (address.startsWith("data:image/")) continue;
     image.removeAttribute("src");
-    if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(address)) {
-      const chip = element("span", "md-remote", image.alt || "Online picture");
-      chip.title = `Not loaded: ${address}`;
-      image.replaceWith(chip);
-    } else image.dataset.address = address;
+    if (isOnline(address)) pictureChip(image, `Not loaded: ${address}`);
+    else image.dataset.address = address;
   }
 }
 
-export function readMarkdown(text: string): MarkdownDoc {
+/**
+ * Marks where each part of the text begins, so that the editor and the page can scroll together.
+ * The marks are elements of their own first: HTML in a document can open a tag in one part and close it in another.
+ */
+function withLines(body: string, first: number): string {
+  const tokens = marked.lexer(body);
+  const marks: Token[] = [];
+  let line = first;
+  for (const token of tokens) {
+    if (token.type !== "space") marks.push({ type: "html", raw: "", text: `<i data-line="${line}"></i>`, block: true, pre: false });
+    marks.push(token);
+    line += token.raw.split("\n").length - 1;
+  }
+  return marked.parser(marks);
+}
+
+function moveLines(content: DocumentFragment) {
+  for (const mark of content.querySelectorAll<HTMLElement>("i[data-line]:empty")) {
+    const part = mark.nextElementSibling;
+    if (part && !part.matches("i[data-line]:empty")) part.setAttribute("data-line", mark.dataset.line!);
+    mark.remove();
+  }
+}
+
+/** `lines` adds the line of the text to each part of the page. */
+export function readMarkdown(text: string, lines = false): MarkdownDoc {
   const { front, body } = splitFrontMatter(text);
-  const html = (front === null ? "" : codeBlock(front, "yaml")) + marked.parse(body, { async: false });
+  const html = (front === null ? "" : codeBlock(front, "yaml")) + (lines ? withLines(body, text.slice(0, text.length - body.length).split("\n").length) : marked.parse(body, { async: false }));
   const clean = purifier.sanitize(html, {
     RETURN_DOM_FRAGMENT: true,
     FORBID_TAGS: ["style", "form", "button", "textarea", "select", "dialog", "svg", "math", "audio", "video", "source", "picture"],
     FORBID_ATTR: ["style", "srcset", "autofocus", "popover"],
   });
   const content = clean ?? document.createDocumentFragment();
+  moveLines(content);
   holdPictures(content);
   markNotes(content);
   frameCode(content);
@@ -116,5 +149,5 @@ export function readMarkdown(text: string): MarkdownDoc {
     el.id = times === 0 ? base : `${base}-${times}`;
     return { id: el.id, level: Number(el.tagName[1]), text: name };
   });
-  return { content, headings, words: body.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length };
+  return { content, headings, words: countWords(body) };
 }

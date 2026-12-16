@@ -1,6 +1,7 @@
 import { readSession, writeSession } from "../lib/settingsFile";
 import { EMPTY_SESSION, parseSession, type Session } from "../types/session";
 import { useDocuments } from "./documents";
+import { activeMarkdown, restoreMarkdown, useMarkdown } from "./markdown";
 import { useSettings } from "./settings";
 import { useUi } from "./ui";
 
@@ -9,8 +10,13 @@ function current(): Session {
   if (!useSettings.getState().settings.reopenLastFiles) return EMPTY_SESSION;
   const { docs, activeId } = useDocuments.getState();
   const tabs = docs.filter((d) => !d.hidden);
-  const front = useUi.getState().screen === "workspace" ? tabs.find((d) => d.docId === activeId) : undefined;
-  return { paths: tabs.map((d) => d.path), active: front?.path ?? null };
+  const { screen } = useUi.getState();
+  const front = screen === "workspace" ? tabs.find((d) => d.docId === activeId) : screen === "markdown" ? activeMarkdown() : undefined;
+  return {
+    paths: tabs.map((d) => d.path),
+    markdown: useMarkdown.getState().docs.flatMap((d) => d.path ?? []),
+    active: front?.path ?? null,
+  };
 }
 
 /** Writes the session whenever the tabs change. */
@@ -27,16 +33,20 @@ function remember(): void {
   };
   save();
   useDocuments.subscribe(save);
+  useMarkdown.subscribe(save);
   useUi.subscribe(save);
   useSettings.subscribe(save);
 }
 
 async function restore(): Promise<void> {
   await useSettings.getState().load();
-  if (useSettings.getState().settings.reopenLastFiles) {
-    const { paths, active } = parseSession(await readSession().catch(() => null));
-    await useDocuments.getState().restore(paths, active);
-  }
+  const reopen = useSettings.getState().settings.reopenLastFiles;
+  const { paths, markdown, active } = reopen ? parseSession(await readSession().catch(() => null)) : EMPTY_SESSION;
+  // Unsaved text comes back even when the files do not.
+  await Promise.all([useDocuments.getState().restore(paths, active), restoreMarkdown(markdown)]);
+  const { docs, activate } = useMarkdown.getState();
+  const front = docs.find((d) => d.path !== null && d.path === active);
+  if (front && useUi.getState().screen === "home") activate(front.id);
   remember();
 }
 

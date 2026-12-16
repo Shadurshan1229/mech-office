@@ -12,8 +12,11 @@ export const TOOL_KEYS: Record<Tool, string> = {
 };
 
 /** Letters belong to the field that has the focus, not to shortcuts. */
-export const isTyping = (e: KeyboardEvent): boolean =>
-  e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+export const isTyping = (e: KeyboardEvent): boolean => {
+  // The Markdown editor lives in a shadow root, where `target` only names its frame.
+  const target = e.composedPath()[0];
+  return target instanceof HTMLInputElement || target instanceof HTMLSelectElement || (target instanceof HTMLElement && target.isContentEditable);
+};
 
 /** The letter of a shortcut without Ctrl, Cmd or Alt. Null for anything else, and while a window is open over the app. */
 export function plainLetter(e: KeyboardEvent): string | null {

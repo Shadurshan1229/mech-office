@@ -2,7 +2,9 @@ mod commands;
 mod document;
 mod engine;
 mod jobs;
+mod markdown;
 mod opened;
+mod print;
 mod sheets;
 mod signatures;
 mod updates;
@@ -94,6 +96,7 @@ pub fn run() {
         .manage(OpenedFiles::default())
         .manage(Previews::default())
         .manage(Tables::default())
+        .manage(print::Prints::default())
         .manage(Started::default())
         .setup(|app| {
             let engine = start_engine(app);
@@ -138,6 +141,16 @@ pub fn run() {
             windows::open_table,
             windows::table_size,
             windows::table_cells,
+            markdown::open_markdown,
+            markdown::save_markdown,
+            markdown::markdown_stamps,
+            markdown::markdown_picture,
+            markdown::markdown_picture_bytes,
+            markdown::markdown_relative,
+            markdown::export_document,
+            markdown::export_markdown_pdf,
+            print::print_content,
+            print::print_ready,
             updates::check_update,
             updates::install_update,
         ])
