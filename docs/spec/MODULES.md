@@ -64,7 +64,8 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | OCR | DEFERRED | V3 | Tesseract, offline |
 | True redaction | DEFERRED | V3 | Must remove content, not cover it |
 | Batch jobs / watch folder | DEFERRED | V3 | |
-| Notes, Write, Grid, Deck apps | DEFERRED | After PDF V1 | Suite entries show NEXT / SOON in the launcher |
+| Markdown app | PLANNED | 14 | Editor with live preview, export to PDF, Word and HTML, HTML to Markdown. Instead of Notes (ADR-017) |
+| Write, Grid, Deck apps | DEFERRED | After Phase 14 | Suite entries show SOON on the home screen |
 
 ---
 

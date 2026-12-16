@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
-Last updated: 2026-12-15
-Current phase: none active. Phase 11 (MECH Office Preview) complete on Windows 11 and macOS (2026-12-16). Version 0.2.0 is published (2026-12-16). Phase 10 still needs one real update on both systems. Repo is public. Phase 8 complete
+Last updated: 2026-12-16
+Current phase: 13 (Preview: PowerPoint, Markdown, code), built, waits for the macOS test. Phase 14 (Markdown app) is planned and not started. Phases 1-12 are complete on Windows 11 and macOS. Version 0.2.1 is published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -215,8 +215,51 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
+## Phase 14 - Markdown app (PLANNED, waits for Ajai's go)
+
+**Goal:** Write Markdown with a live preview and save it as PDF, Word or HTML. Takes the place of Notes in the suite (ADR-017).
+
+**Step 1 - Trial of the PDF output**
+- [ ] Print a test page to a PDF without a dialog: WebView2 `PrintToPdf` on Windows, `WKWebView` on macOS
+- [ ] Check on both: A4 pages, page breaks, selectable text, no empty pages
+- [ ] If macOS cannot do it reliably: use its print window, where people choose "Save as PDF"
+- [ ] Record the result in ADR-017
+
+**Step 2 - Editor**
+- [ ] "Markdown" replaces Notes on the home screen. New, open, drop a file
+- [ ] Text on the left, page on the right. Views: Write, Both, Read
+- [ ] Scrolling moves both sides. Find and replace, undo, word count
+- [ ] Buttons and shortcuts for bold, italic, heading, list, task, link, table, code and picture
+- [ ] Several documents in tabs
+
+**Step 3 - Saving**
+- [ ] Save and Save as. Save writes to the opened file (ADR-017)
+- [ ] Warn before closing with unsaved changes. Get unsaved text back after a crash
+- [ ] Notice when another program changed the file, and ask
+
+**Step 4 - Export**
+- [ ] PDF: A4 or Letter, margins, page numbers if step 1 allows them
+- [ ] Word: real headings, lists, tables, pictures and links, so it can be edited further
+- [ ] HTML: one file with its styles and pictures inside
+- [ ] The usual done panel. A PDF can go straight to the PDF tools
+
+**Step 5 - HTML to Markdown**
+- [ ] Open an .html file, or paste from a web page, and get clean Markdown
+
+**Step 6 - Finish**
+- [ ] "Edit" button in the Markdown preview
+- [ ] Tested on Windows 11
+- [ ] Tested on macOS
+
+**Not in this phase:** editing HTML with its own design, Mermaid diagrams, formulas, text compare, JSON tools, sync, opening Word files.
+
+**Completion criteria:** On Windows 11 and macOS: a document with headings, a table, code and a picture is written, saved, opened again, and exported to PDF, Word and HTML. Each result opens without errors in another program.
+
+---
+
 ## Deferred / V2
 
 - Edit / annotate (overlays only), Watermark, Page numbers, Protect / unlock, Strip metadata as its own tool
 - V3: OCR (Tesseract), true redaction, batch jobs, watch folder
-- Suite apps: Notes next, then Write, Grid, Deck
+- Suite apps: Markdown next (Phase 14, instead of Notes), then Write, Grid, Deck
+- Markdown app, later: text compare, JSON tools, Mermaid diagrams, formulas

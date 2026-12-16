@@ -256,3 +256,24 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - The libraries load only when a file needs them, so the other previews stay fast
 
 **Consequences:** Slides are close to PowerPoint, not identical, mostly in charts and with missing fonts. `mtx-decompressor`, inside the slide library, uses MPL-2.0 and is unchanged, as with the Rust crates in ADR-013. `jszip` is used under MIT.
+
+---
+
+## ADR-017 - A Markdown app instead of Notes
+
+**Date:** 2026-12-16
+**Status:** Proposed. The direction is accepted by Ajai, the points below wait for the start of Phase 14. Changes ADR-004 and ADR-005 when accepted
+
+**Context:** Notes had no plan that made it better than existing apps. Markdown is now shown well in Preview, and turning it into PDF or Word mostly needs online tools or the command line.
+
+**Decision:**
+- Notes is dropped. The Markdown app takes its place and is the first suite app after PDF and Preview
+- Save writes to the file the user opened, as in every editor. This is the one exception to ADR-004, and only for Markdown files and only when the user presses Save. Through a temp file and an atomic rename. Exports never replace anything
+- Editor: CodeMirror 6 (MIT). It writes its own style tag, which our CSP blocks, so it runs inside a shadow root, where it uses another way. The CSP stays as it is
+- Page: the same reader and cleaner as Preview (ADR-016)
+- PDF: printed by the system's web view, which both systems already have. No extra engine to ship
+- Word: `docx` (MIT), built from the Markdown structure. HTML to Markdown: `turndown` (MIT) with the Joplin table plugin (MIT), after our own cleaning
+
+**Risk:** macOS has no simple call for a PDF with pages. `createPDF` gives one long page, and developers report empty pages from the print route. That is why Phase 14 starts with a trial on both systems.
+
+**Consequences:** The editor loads only when it is opened. Trial builds: editor about 620 KB, Word export 265 KB, HTML to Markdown 17 KB before compression.
