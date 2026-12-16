@@ -1,19 +1,13 @@
-import { Type } from "lucide-react";
+/** The M of the MECH logo (Figma 10:89). The Japanese part is left out: it cannot be read this small. */
+const M = "M75.7029 0H102.343V72H77.5543V29.7257L51.4286 61.92H50.1943L24.1714 29.7257V72H0V0H27.36L51.4286 31.3714L75.7029 0Z";
 
-/**
- * MECH OS "Key" app icon at title-bar size (22 px): raised surface, ink glyph,
- * 3-letter mono code bottom-left. Figma: App Icon (72:5104).
- */
-export function AppKey({ code = "PDF" }: { code?: string }) {
+/** The app icon: white M on signal orange. 22 px in the title bar. */
+export function AppKey({ className = "size-5.5" }: { className?: string }) {
   return (
-    <span
-      className="relative flex size-5.5 shrink-0 items-center justify-center overflow-hidden border-[0.5px] border-border-strong bg-bg-raised pb-0.5 text-text-primary"
-      aria-hidden
-    >
-      <Type size={10} strokeWidth={1.5} absoluteStrokeWidth strokeLinecap="square" strokeLinejoin="miter" />
-      <span className="absolute bottom-0 left-0.5 font-data text-[3px] leading-[1.3] tracking-[0.12em] text-text-secondary uppercase">
-        {code}
-      </span>
+    <span className={`flex shrink-0 items-center justify-center bg-bg-signal text-text-on-signal ${className}`} aria-hidden>
+      <svg viewBox="0 0 102.343 72" className="w-3/5" fill="currentColor">
+        <path d={M} />
+      </svg>
     </span>
   );
 }
