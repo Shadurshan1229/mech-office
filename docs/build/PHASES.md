@@ -148,7 +148,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] Public part of the key in `tauri.conf.json`
 - [x] First public release: 0.2.0, both installers tried by Ajai (2026-12-16)
 - [x] An installed 0.2.0 updates itself to 0.2.1 on Windows 11 (Ajai, 2026-12-16)
-- [ ] The same on macOS
+- [x] The same on macOS (Ajai, 2026-12-16)
 
 **Completion criteria:** An installed copy updates itself to the next release on Windows 11 and macOS.
 

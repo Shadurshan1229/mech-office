@@ -23,7 +23,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Launcher | COMPLETE | 1 | App shell | The PDF app: suite list, drop zone, tool grid, recent files, version |
 | Settings store | COMPLETE | 1 | - | `tauri-plugin-store`, JSON in app data dir |
 | Settings screen | COMPLETE | 8 | Settings store | General, Appearance, Signatures, Defaults, Shortcuts, Privacy, About |
-| Updates | IN PROGRESS | 10 | Settings store, GitHub releases | `updates.rs`, `store/updates.ts`, `UpdatePanel`, text from `CHANGELOG.md` |
+| Updates | COMPLETE | 10 | Settings store, GitHub releases | `updates.rs`, `store/updates.ts`, `UpdatePanel`, text from `CHANGELOG.md` |
 | Recent files | COMPLETE | 2 | Settings store | Local list, max 20, clearable |
 | Job runner | COMPLETE | 2 | Engine | In use by merge, organize, extract and split. Runs Rust ops off the UI thread, reports progress events, never overwrites originals |
 
