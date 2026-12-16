@@ -24,6 +24,12 @@ jobs:
         run: |
           test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
           test -n "$(node -p "require('./src-tauri/tauri.conf.json').plugins.updater.pubkey")"
+      - name: Release text from CHANGELOG.md
+        id: notes
+        shell: bash
+        run: |
+          text="$(node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}")"
+          { echo "text<<END_OF_NOTES"; echo "$text"; echo "END_OF_NOTES"; } >> "$GITHUB_OUTPUT"
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: npm ci
       - run: npm run setup:pdfium
@@ -35,6 +41,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: MECH Office __VERSION__
+          releaseBody: ${{ steps.notes.outputs.text }}
           releaseDraft: true
           updaterJsonPreferNsis: true
           args: --config src-tauri/tauri.release.conf.json
