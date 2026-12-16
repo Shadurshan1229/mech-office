@@ -225,3 +225,18 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - New file types are offered under "Open with" only. The app never becomes the default by itself
 
 **Consequences:** There is no Figma design for this window. It uses the app's title bar, buttons, page view and tokens. A Space key preview in Explorer or Finder would need separate system extensions.
+
+---
+
+## ADR-015 - Suite home and icon
+
+**Date:** 2026-12-16
+**Status:** Accepted (Ajai asked for the changes). Extends ADR-005
+
+**Decision:**
+- The app starts on a home screen for the whole suite. The old launcher is now the page of the PDF app. Notes, Write, Grid and Deck stay entries that cannot be clicked
+- There is no Figma design for the home screen. It uses the parts of the PDF launcher
+- The icon is the MECH mark in its "On Orange" colourway (Figma 10:89). Up to 64 px it shows the M alone, because the Japanese part cannot be read that small
+- Release texts come from the internet. The app takes the list items and shows them as plain text, never as HTML or links
+
+**Consequences:** Until 1.0 the app calls itself BETA (`src/lib/about.ts`).

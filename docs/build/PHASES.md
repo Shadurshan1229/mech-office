@@ -71,7 +71,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] `compress_pdf` with progress
 - [x] Advanced: DPI, JPEG quality, strip metadata, remove unused objects, grayscale
 - [x] Shared Done panel: size before/after, saved-as, Reveal in folder (`tauri-plugin-opener`), Open, chain another tool
-- [x] Weekly "saved by compress" counter on the launcher
+- [x] Weekly "saved by compress" counter on the launcher (removed in Phase 12)
 
 **Completion criteria:** A scan-heavy 18 MB PDF drops at least 60% on Balanced with readable text. If a result is bigger than the input, keep the original and say so.
 
@@ -174,6 +174,25 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Not shown:** charts, pictures, colours, merged cells, filters and frozen rows. Password-protected files get a clear message.
 
 **Completion criteria:** A double-clicked or right-clicked file shows in the preview window on Windows 11 and macOS.
+
+---
+
+## Phase 12 - Suite home (0.2.1)
+
+**Goal:** MECH Office opens as a suite, not as a PDF app. Asked for by Ajai, 2026-12-16.
+
+**Tasks:**
+- [x] Home screen as the start screen: apps, open or drop, quick tools, recent PDFs (ADR-015)
+- [x] Preview as an app of its own in the suite. Spreadsheets open from inside the app
+- [x] Status bar: open files, where results are saved, page, version. No more "READY", "V1" or "NO UPLOAD"
+- [x] Version and BETA instead of the engine and network card
+- [x] Weekly counter removed, with its data
+- [x] New icon: the MECH mark
+- [x] Update card and window with the version, what is new and the progress
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+**Completion criteria:** 0.2.1 starts on the home screen on Windows 11 and macOS, and an installed 0.2.0 updates to it.
 
 ---
 

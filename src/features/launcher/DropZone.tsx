@@ -18,11 +18,11 @@ export function DropZone() {
         <Icon icon={Upload} size={24} className="text-icon-active" />
       </span>
       <div className="flex flex-col gap-1">
-        <p className="t-label-lg text-text-primary">Drop PDFs or images here</p>
-        <p className="t-body-sm text-text-secondary">Opens instantly. Nothing leaves this machine.</p>
+        <p className="t-label-lg text-text-primary">Drop PDFs, spreadsheets or images here</p>
+        <p className="t-body-sm text-text-secondary">Spreadsheets open in Preview. Nothing leaves this machine.</p>
       </div>
       <span className="flex-1" />
-      <span className="t-mono-caps text-text-secondary">{MOD_LABEL} O</span>
+      <span className="t-mono-caps text-text-secondary whitespace-nowrap">{MOD_LABEL} O</span>
       <Button variant="primary" icon={FolderOpen} onClick={() => void pickAndOpen()}>
         Open file
       </Button>

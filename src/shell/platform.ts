@@ -35,5 +35,8 @@ export const NATIVE_WINDOW_CONTROLS = IS_MAC;
 /** File types for images to PDF. Only macOS can read HEIC photos by itself. */
 export const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", ...(IS_MAC ? ["heic", "heif"] : [])];
 
+/** Spreadsheets that the preview window shows. The same list as in src-tauri/src/windows.rs. */
+export const TABLE_EXTENSIONS = ["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
+
 /** Shortcut modifier label shown in the UI: CTRL on Windows, CMD on macOS. */
 export const MOD_LABEL = IS_MAC ? "CMD" : "CTRL";

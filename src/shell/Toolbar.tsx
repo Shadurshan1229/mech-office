@@ -1,4 +1,4 @@
-import { Download, LayoutGrid, Plus, Redo2, Undo2 } from "lucide-react";
+import { Download, House, Plus, Redo2, Undo2 } from "lucide-react";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
 import { useBoards } from "../store/boards";
@@ -9,6 +9,7 @@ import { useUi } from "../store/ui";
 import { DocTabs } from "./DocTabs";
 import { pickAndOpen } from "./openFiles";
 import { SettingsButton } from "./SettingsButton";
+import { UpdateButton } from "./UpdatePanel";
 
 const Sep = () => <span className="h-5 w-px shrink-0 bg-border-default" aria-hidden />;
 
@@ -50,7 +51,8 @@ function DocumentActions() {
 export function Toolbar({ meta }: { meta?: string }) {
   const screen = useUi((s) => s.screen);
   const setScreen = useUi((s) => s.setScreen);
-  const home = screen === "launcher";
+  const home = screen === "home";
+  const start = home || screen === "launcher";
 
   return (
     <nav className="flex h-12 shrink-0 items-center gap-1.5 overflow-visible bg-bg-base px-3">
@@ -58,12 +60,12 @@ export function Toolbar({ meta }: { meta?: string }) {
         type="button"
         aria-label="Home"
         aria-current={home ? "page" : undefined}
-        onClick={() => setScreen("launcher")}
+        onClick={() => setScreen("home")}
         className={`flex size-7 shrink-0 items-center justify-center transition-colors duration-150 ${
           home ? "bg-bg-inverse text-text-inverse" : "text-icon-default hover:bg-bg-hover"
         }`}
       >
-        <Icon icon={LayoutGrid} />
+        <Icon icon={House} />
       </button>
       <Sep />
       <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
@@ -78,7 +80,8 @@ export function Toolbar({ meta }: { meta?: string }) {
         <Icon icon={Plus} />
       </button>
       <span className="flex-1" />
-      {screen === "settings" ? null : home ? (
+      <UpdateButton />
+      {screen === "settings" ? null : start ? (
         <>
           {meta && <span className="t-mono-caps whitespace-nowrap text-text-secondary">{meta}</span>}
           {meta && <Sep />}

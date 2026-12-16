@@ -20,7 +20,7 @@ export function useToolKeys() {
     const onKey = (e: KeyboardEvent) => {
       const letter = plainLetter(e);
       const { screen, setScreen, setTool } = useUi.getState();
-      if (!letter || (screen !== "launcher" && screen !== "workspace")) return;
+      if (!letter || screen === "images" || screen === "settings") return;
       const reading = screen === "workspace" && activeDocument() !== null;
       const tool = reading && letter === TOOL_KEYS.pages ? "pages" : toolFor(letter);
       if (!tool) return;

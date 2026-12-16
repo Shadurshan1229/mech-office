@@ -2,26 +2,29 @@ import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, open, type DialogFilter } from "@tauri-apps/plugin-dialog";
-import { takeOpenedFiles } from "../lib/engine";
+import { openPreviews, takeOpenedFiles } from "../lib/engine";
 import { hasUnsavedWork } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
 import { isImage, useImageBoard } from "../store/imageBoard";
 import { startSession } from "../store/session";
 import { useSign } from "../store/sign";
 import { useUi, type Tool } from "../store/ui";
-import { IMAGE_EXTENSIONS, IN_TAURI } from "./platform";
+import { IMAGE_EXTENSIONS, IN_TAURI, TABLE_EXTENSIONS } from "./platform";
 
 const PDF: DialogFilter = { name: "PDF", extensions: ["pdf"] };
 const IMAGES: DialogFilter = { name: "Images", extensions: IMAGE_EXTENSIONS };
-const BOTH: DialogFilter = { name: "PDFs and images", extensions: ["pdf", ...IMAGE_EXTENSIONS] };
+const TABLES: DialogFilter = { name: "Spreadsheets", extensions: TABLE_EXTENSIONS };
+const ALL: DialogFilter = { name: "PDFs, spreadsheets and images", extensions: ["pdf", ...TABLE_EXTENSIONS, ...IMAGE_EXTENSIONS] };
+
+const isTable = (path: string) => TABLE_EXTENSIONS.some((e) => path.toLowerCase().endsWith(`.${e}`));
 
 let picking = false;
 
-async function pick(use: (paths: string[]) => Promise<void>, filter = PDF): Promise<void> {
+async function pick(use: (paths: string[]) => Promise<void>, ...filters: DialogFilter[]): Promise<void> {
   if (!IN_TAURI || picking) return;
   picking = true;
   try {
-    const picked = await open({ multiple: true, filters: [filter] });
+    const picked = await open({ multiple: true, filters: filters.length > 0 ? filters : [PDF] });
     if (picked) await use(picked);
   } catch (e) {
     useUi.getState().showNotice(`The file dialog could not open: ${e instanceof Error ? e.message : String(e)}`);
@@ -38,15 +41,24 @@ async function addImages(paths: string[]): Promise<void> {
   await useImageBoard.getState().add(paths);
 }
 
-/** PDFs get tabs, images go to images to PDF. */
+async function preview(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  await openPreviews(paths).catch((e) => useUi.getState().showNotice(String(e)));
+}
+
+/** PDFs get tabs, images go to images to PDF, spreadsheets to the preview window. */
 async function openFiles(paths: string[]): Promise<void> {
   const images = paths.filter(isImage);
-  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p)));
+  await preview(paths.filter(isTable));
+  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p) && !isTable(p)));
   await addImages(images);
 }
 
 /** Shows the system file dialog and opens what the user picks. */
-export const pickAndOpen = (): Promise<void> => pick(openFiles, BOTH);
+export const pickAndOpen = (): Promise<void> => pick(openFiles, ALL);
+
+/** The Preview app: every file gets a small window of its own. */
+export const pickAndPreview = (): Promise<void> => pick(preview, ALL, TABLES, PDF, IMAGES);
 
 /** Launcher tile and "Add images". */
 export const startImages = (): Promise<void> => pick(addImages, IMAGES);
@@ -55,7 +67,7 @@ export const startImages = (): Promise<void> => pick(addImages, IMAGES);
 export function closeImages(): void {
   useImageBoard.getState().clear();
   const { screen, setScreen } = useUi.getState();
-  if (screen === "images") setScreen(activeDocument() ? "workspace" : "launcher");
+  if (screen === "images") setScreen(activeDocument() ? "workspace" : "home");
 }
 
 /** Closes the Settings tab and goes back to where it was opened. */
@@ -63,8 +75,8 @@ export function closeSettings(): void {
   const { screen, back, setScreen } = useUi.getState();
   useUi.setState({ settingsOpen: false });
   if (screen !== "settings") return;
-  const there = back === "workspace" ? activeDocument() !== null : back === "images" && useImageBoard.getState().images.length > 0;
-  setScreen(there ? back : "launcher");
+  const there = back === "workspace" ? activeDocument() !== null : back !== "images" || useImageBoard.getState().images.length > 0;
+  setScreen(there ? back : "home");
 }
 
 /** Picks files and adds them to a document's merge board. */

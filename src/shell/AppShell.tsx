@@ -5,7 +5,7 @@ import { useUi } from "../store/ui";
 import { TitleBar } from "./TitleBar";
 import { Toolbar } from "./Toolbar";
 import { StatusBar } from "./StatusBar";
-import { UpdateBar } from "./UpdateBar";
+import { UpdateWindow } from "./UpdatePanel";
 
 /** Error under the toolbar, one line per problem. Stays until dismissed or the next open. */
 function Notice() {
@@ -39,7 +39,7 @@ export function AppShell({
   toolbarMeta?: string;
   status: { path: string; meta?: string; right?: string };
 }) {
-  const dragging = useUi((s) => s.dragging && s.screen !== "launcher");
+  const dragging = useUi((s) => s.dragging && s.screen !== "launcher" && s.screen !== "home");
   const dropLabel = useUi((s) =>
     s.screen === "images"
       ? "Drop images to add them as pages"
@@ -51,7 +51,6 @@ export function AppShell({
     <div className="flex h-full flex-col gap-px bg-border-default">
       <TitleBar title={title} />
       <Toolbar meta={toolbarMeta} />
-      <UpdateBar />
       <Notice />
       <main className="relative flex min-h-0 flex-1 bg-bg-base">
         {children}
@@ -62,6 +61,7 @@ export function AppShell({
         )}
       </main>
       <StatusBar {...status} />
+      <UpdateWindow />
     </div>
   );
 }

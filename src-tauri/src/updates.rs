@@ -30,12 +30,19 @@ impl FoundUpdate {
 #[derive(Clone, Serialize)]
 struct Progress(Option<f64>);
 
-/// The version number of a newer release, or nothing when this is the latest.
+/// What the window shows about a newer release.
+#[derive(Serialize)]
+pub struct NewVersion {
+    version: String,
+    notes: Option<String>,
+}
+
+/// The newer release, or nothing when this is the latest.
 #[tauri::command]
 pub async fn check_update(
     app: AppHandle,
     found: State<'_, FoundUpdate>,
-) -> Result<Option<String>, String> {
+) -> Result<Option<NewVersion>, String> {
     let updater = app
         .updater_builder()
         .timeout(CHECK_TIMEOUT)
@@ -45,9 +52,12 @@ pub async fn check_update(
         .check()
         .await
         .map_err(|e| format!("Could not check for updates: {e}"))?;
-    let version = update.as_ref().map(|u| u.version.clone());
+    let news = update.as_ref().map(|u| NewVersion {
+        version: u.version.clone(),
+        notes: u.body.clone(),
+    });
     found.set(update);
-    Ok(version)
+    Ok(news)
 }
 
 /// Downloads the new version, checks its signature, installs it and starts it.

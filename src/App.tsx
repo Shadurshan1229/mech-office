@@ -1,10 +1,11 @@
 import { MotionConfig } from "framer-motion";
+import { Home } from "./features/home/Home";
 import { Launcher } from "./features/launcher/Launcher";
 import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
-import { PDFIUM_VERSION } from "./lib/about";
-import { useAppFolder } from "./features/settings/appInfo";
+import { STAGE } from "./lib/about";
+import { useAppFolder, useAppVersion } from "./lib/appInfo";
 import { formatBytes, pagesLabel } from "./lib/format";
 import { zoomLabel } from "./lib/zoom";
 import { CrashGuard } from "./shell/CrashGuard";
@@ -24,7 +25,9 @@ import { filterImages } from "./lib/images";
 import { splitParts } from "./store/saveActions";
 import { useSign } from "./store/sign";
 import { useSignatures } from "./store/signatures";
+import { useSettings } from "./store/settings";
 import { useUi } from "./store/ui";
+import { useUpdates } from "./store/updates";
 
 /** Title and status bar of the workspace, which depend on the tool. */
 function useWorkspaceFrame(doc: OpenDocument | null) {
@@ -76,12 +79,27 @@ function useWorkspaceFrame(doc: OpenDocument | null) {
       right: `${count} ${count === 1 ? "SIGNATURE" : "SIGNATURES"} PLACED   ·   ${zoomLabel(doc.zoom ?? 1)}`,
     };
   }
-  return { title, path: doc.path, meta, right: `PDFIUM   ·   ${zoomLabel(doc.zoom ?? 1)}` };
+  return { title, path: doc.path, meta, right: `PAGE ${doc.page + 1} / ${doc.pageCount}   ·   ${zoomLabel(doc.zoom ?? 1)}` };
+}
+
+/** Where finished files go, for the status bar. */
+function useSavesTo(): string {
+  const to = useSettings((s) => s.settings.saveLocation);
+  return to === "ask" ? "ASKS WHERE TO SAVE" : to === "next-to-original" ? "SAVES NEXT TO THE ORIGINAL" : `SAVES TO ${to}`;
+}
+
+/** "UP TO DATE · 0.2.1 BETA" */
+function useVersionLabel(): string {
+  const version = useAppVersion();
+  const { status, version: newer } = useUpdates();
+  const news = newer ? `${newer} AVAILABLE` : status === "latest" ? "UP TO DATE" : null;
+  return [news, version && `${version} ${STAGE}`].filter(Boolean).join("   ·   ");
 }
 
 /** Images to PDF has no document behind it, so it gets its own frame. */
 function ImagesScreen() {
   const images = useImageBoard((s) => s.images);
+  const savesTo = useSavesTo();
   const bytes = images.reduce((sum, i) => sum + (i.file?.sizeBytes ?? 0), 0);
   return (
     <AppShell
@@ -89,7 +107,7 @@ function ImagesScreen() {
       status={{
         path: `${images.length} ${images.length === 1 ? "IMAGE" : "IMAGES"}`,
         meta: formatBytes(bytes),
-        right: "PDFIUM   ·   NO UPLOAD",
+        right: savesTo,
       }}
     >
       <ImagesToPdf />
@@ -99,10 +117,10 @@ function ImagesScreen() {
 
 function useSettingsStatus() {
   const folder = useAppFolder();
-  return { path: folder ?? "", meta: "SETTINGS SAVED AUTOMATICALLY", right: `PDFIUM ${PDFIUM_VERSION}` };
+  return { path: folder ?? "", meta: "SETTINGS SAVED AUTOMATICALLY", right: useVersionLabel() };
 }
 
-/** Screen switch: launcher | workspace | images | settings. */
+/** Screen switch: home | launcher (the PDF app) | workspace | images | settings. */
 function Screen() {
   useThemeSync();
   useFileDrop();
@@ -117,6 +135,9 @@ function Screen() {
   const frame = useWorkspaceFrame(doc);
   const settingsStatus = useSettingsStatus();
   const saved = useSignatures((s) => s.list.length);
+  const savesTo = useSavesTo();
+  const versionLabel = useVersionLabel();
+  const files = useDocuments((s) => s.docs.filter((d) => !d.hidden).length);
 
   if (screen === "images") return <ImagesScreen />;
   if (screen === "settings") {
@@ -138,11 +159,17 @@ function Screen() {
     );
   }
 
+  const openFiles = files === 0 ? "NO FILES OPEN" : `${files} ${files === 1 ? "FILE" : "FILES"} OPEN`;
+  const status = { path: opening ? "OPENING" : openFiles, meta: savesTo, right: versionLabel };
+  if (screen === "home") {
+    return (
+      <AppShell status={status}>
+        <Home />
+      </AppShell>
+    );
+  }
   return (
-    <AppShell
-      toolbarMeta={`${saved} ${saved === 1 ? "SIGNATURE" : "SIGNATURES"} SAVED`}
-      status={{ path: opening ? "OPENING" : "READY", meta: "12 TOOLS · V1", right: "PDFIUM   ·   NO UPLOAD" }}
-    >
+    <AppShell title="MECH PDF" toolbarMeta={`${saved} ${saved === 1 ? "SIGNATURE" : "SIGNATURES"} SAVED`} status={status}>
       <Launcher />
     </AppShell>
   );

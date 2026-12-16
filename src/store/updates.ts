@@ -15,10 +15,15 @@ type UpdatesState = {
   status: "idle" | "checking" | "latest" | "available" | "installing";
   /** The newer version, when there is one. */
   version: string | null;
+  /** Its release text, as Markdown. */
+  notes: string | null;
   /** 0 to 1 while downloading. Null when the size is not known. */
   progress: number | null;
-  /** "Later" was clicked: the bar stays away until the next start. */
+  /** "Later" was clicked: the card stays away until the next start. The toolbar button remains. */
   hidden: boolean;
+  /** The update window is open. */
+  open: boolean;
+  setOpen: (open: boolean) => void;
   /** Quiet checks keep a failure to themselves, such as no internet at start. */
   check: (quiet?: boolean) => Promise<void>;
   install: () => Promise<void>;
@@ -43,18 +48,21 @@ async function mayRestart(): Promise<boolean> {
 export const useUpdates = create<UpdatesState>((set, get) => ({
   status: "idle",
   version: null,
+  notes: null,
   progress: null,
   hidden: false,
+  open: false,
+  setOpen: (open) => set({ open }),
 
   check: async (quiet = false) => {
     const { status } = get();
     if (!IN_TAURI || status === "checking" || status === "installing") return;
     set({ status: "checking" });
     try {
-      const version = await invoke<string | null>("check_update");
-      set({ status: version ? "available" : "latest", version, hidden: false });
+      const found = await invoke<{ version: string; notes: string | null } | null>("check_update");
+      set({ status: found ? "available" : "latest", version: found?.version ?? null, notes: found?.notes ?? null, hidden: false });
     } catch (e) {
-      set({ status: "idle", version: null });
+      set({ status: "idle", version: null, notes: null });
       if (!quiet) useUi.getState().showNotice(message(e));
     }
   },
@@ -62,16 +70,17 @@ export const useUpdates = create<UpdatesState>((set, get) => ({
   install: async () => {
     if (get().status !== "available") return;
     if (useJob.getState().job?.status === "running") {
+      set({ open: false });
       useUi.getState().showNotice("Wait until the current job is done, then update.");
       return;
     }
     if (!(await mayRestart())) return;
-    set({ status: "installing", progress: null, hidden: false });
+    set({ status: "installing", progress: null, open: true });
     const unlisten = await listen<number | null>("update-progress", ({ payload }) => set({ progress: payload })).catch(() => () => {});
     try {
       await invoke("install_update");
     } catch (e) {
-      set({ status: "available", progress: null });
+      set({ status: "available", progress: null, open: false });
       useUi.getState().showNotice(message(e));
     } finally {
       unlisten();

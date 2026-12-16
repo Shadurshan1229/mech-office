@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
-/** Single window, no router: the current screen lives here (CLAUDE.md). */
-export type Screen = "launcher" | "workspace" | "images" | "settings";
+/** No router: the current screen lives here (CLAUDE.md). "home" is the suite, "launcher" the PDF tools. */
+export type Screen = "home" | "launcher" | "workspace" | "images" | "settings";
 /** What the workspace shows. Organize and extract pages share the merge board. */
 export type Tool = "pages" | "merge" | "split" | "compress" | "sign" | "extract-images" | "pdf-to-images";
 
@@ -29,7 +29,7 @@ type UiState = {
 };
 
 export const useUi = create<UiState>((set) => ({
-  screen: "launcher",
+  screen: "home",
   setScreen: (screen) =>
     set((s) =>
       screen === "settings" ? { screen, settingsOpen: true, back: s.screen === "settings" ? s.back : s.screen } : { screen },
@@ -37,7 +37,7 @@ export const useUi = create<UiState>((set) => ({
   settingsOpen: false,
   settingsPage: "general",
   setSettingsPage: (settingsPage) => set({ settingsPage }),
-  back: "launcher",
+  back: "home",
   tool: "pages",
   setTool: (tool) => set({ tool }),
   notice: null,

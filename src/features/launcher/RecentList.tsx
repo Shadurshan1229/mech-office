@@ -4,9 +4,8 @@ import { Icon } from "../../components/Icon";
 import { formatAge, formatBytes, pagesLabel } from "../../lib/format";
 import { useDocuments } from "../../store/documents";
 import { useRecent } from "../../store/recent";
-import { WeeklyStats } from "./WeeklyStats";
 
-/** Right column (Figma 127:850): recent files + weekly stats card. */
+/** Right column (Figma 127:850): recent files. */
 export function RecentList() {
   const files = useRecent((s) => s.files);
   const missing = useRecent((s) => s.missing);
@@ -61,8 +60,6 @@ export function RecentList() {
           );
         })}
       </ul>
-      <span className="flex-1" />
-      <WeeklyStats />
     </aside>
   );
 }

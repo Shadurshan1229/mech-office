@@ -33,7 +33,7 @@ Validate with Zod on load. On invalid or missing file, fall back to defaults and
 
 ## RecentFile
 
-**Purpose:** launcher "Recent" list. Stored in `settings.json` under `recent`.
+**Purpose:** "Recent" list on the home and PDF screens. Stored in `settings.json` under `recent`.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -57,19 +57,6 @@ If a file no longer exists, show it greyed with "Missing" and allow remove. Neve
 | active | string \| null | The one in front. Null when another screen was |
 
 Files that are gone are named once in a notice, then dropped. Unsaved page changes are not restored.
-
----
-
-## WeekStats
-
-**Purpose:** "Saved by compress" card on the launcher. Stored in `settings.json` under `week`. Starts again at zero every Monday (local time).
-
-| Field | Type | Notes |
-|---|---|---|
-| weekStart | string | Monday, `2026-12-14` |
-| filesProcessed | number | Input files of every finished job, all tools |
-| compressedBytes | number | Size of the compressed files before |
-| savedBytes | number | How much of that went away |
 
 ---
 

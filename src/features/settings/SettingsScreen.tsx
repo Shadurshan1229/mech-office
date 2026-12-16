@@ -3,10 +3,10 @@ import { resolveResource } from "@tauri-apps/api/path";
 import { Info, Keyboard, PenTool, Settings, Shield, SlidersHorizontal, Sun, type LucideIcon } from "lucide-react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
-import { PDFIUM_VERSION } from "../../lib/about";
+import { PDFIUM_VERSION, STAGE } from "../../lib/about";
 import { revealFile } from "../../store/saveActions";
 import { useUi, type SettingsPage } from "../../store/ui";
-import { useAppFolder, useAppVersion } from "./appInfo";
+import { useAppFolder, useAppVersion } from "../../lib/appInfo";
 import { Group, Row } from "./parts";
 import {
   DensityRow,
@@ -149,7 +149,7 @@ export function SettingsScreen() {
       {/* The key starts every page at its top. */}
       <div key={active} className="flex min-w-0 flex-1 flex-col gap-7 overflow-y-auto bg-bg-raised px-12 py-8">
         <header className="flex shrink-0 flex-col gap-1.5">
-          <p className="t-mono-caps m-0 text-text-signal">MECH OFFICE{version && ` · ${version}`}</p>
+          <p className="t-mono-caps m-0 text-text-signal">MECH OFFICE{version && ` · ${version} ${STAGE}`}</p>
           <h1 className="t-display-lg m-0 text-text-primary">{page.name}</h1>
         </header>
         <Content />

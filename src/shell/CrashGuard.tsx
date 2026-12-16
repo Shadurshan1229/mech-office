@@ -14,7 +14,7 @@ export class CrashGuard extends Component<{ children: ReactNode }, { error: Erro
   }
 
   private home = () => {
-    useUi.getState().setScreen("launcher");
+    useUi.getState().setScreen("home");
     this.setState({ error: null });
   };
 

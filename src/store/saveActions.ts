@@ -25,7 +25,6 @@ import { useJob, type JobTool } from "./job";
 import type { PageImages } from "./pageImages";
 import { useSettings } from "./settings";
 import { useSign } from "./sign";
-import { useStats } from "./stats";
 import { useUi } from "./ui";
 
 const source = (docId: string) => useDocuments.getState().docs.find((d) => d.docId === docId);
@@ -95,7 +94,6 @@ async function writePages(docId: string, tool: JobTool, pages: PlanPage[], name:
       keepAttachments: tool !== "extract-pages",
     }),
   );
-  if (result) void useStats.getState().record(files);
   return result !== null;
 }
 
@@ -136,10 +134,9 @@ export async function saveSplit(docId: string): Promise<void> {
   const parts = splitParts(split, doc.pageCount).map((r, i) => ({ ...r, name: partName(split.template, doc.name, i + 1) }));
   const outDir = await resolveFolder(doc.path);
   if (outDir === null) return;
-  const result = await useJob.getState().run("split", docId, (jobId) =>
+  await useJob.getState().run("split", docId, (jobId) =>
     splitPdf(jobId, docId, parts, outDir, split.newFolder ? partsFolder(doc.name) : null, split.keepBookmarks),
   );
-  if (result) void useStats.getState().record(1);
 }
 
 export const compressedName = (name: string): string =>
@@ -150,10 +147,9 @@ export async function saveCompressed(docId: string, options: CompressOptions): P
   if (!doc || isBusy()) return;
   const path = await resolvePath(doc.path, compressedName(doc.name), false);
   if (path === null) return;
-  const result = await useJob
+  await useJob
     .getState()
     .run("compress", docId, (jobId) => compressPdf(jobId, docId, options, path), doc.sizeBytes);
-  if (result && result.outputPaths.length > 0) void useStats.getState().record(1, doc.sizeBytes, result.outputBytes);
 }
 
 export const signedName = (name: string): string => toolName(name, useSettings.getState().settings.nameSuffix, "signed");
@@ -169,10 +165,9 @@ export async function saveSigned(docId: string): Promise<void> {
   const work = stamps(placed, doc.pageSizes, options.everyPage, shownDate);
   const images: StampImage[] = work.signatures.map((signature) => ({ signature }));
   if (shownDate) images.push({ png: Array.from(shownDate.png) });
-  const result = await useJob
+  await useJob
     .getState()
     .run("sign", docId, (jobId) => stampImages(jobId, docId, images, work.stamps, options.flatten, path));
-  if (result) void useStats.getState().record(1);
 }
 
 /** Several images go into a new folder, unless the user chose where. */
@@ -201,7 +196,6 @@ async function saveMany(
   const result = await useJob.getState().run(tool, doc.docId, (jobId) => work(jobId, outDir, imagesFolder(doc, to, count)));
   if (!result) return;
   if (to.openFolder && result.outputPaths[0]) revealFile(result.outputPaths[0]);
-  void useStats.getState().record(1);
 }
 
 export async function saveImages(docId: string, images: ImageInfo[], format: ImageFormat, to: SaveTo): Promise<void> {
@@ -236,6 +230,5 @@ export async function saveImagesPdf(): Promise<void> {
   const path = await resolvePath(images[0].path, imagesPdfName(), false);
   if (path === null) return;
   const list = images.map(({ path: from, rotation }) => ({ path: from, rotation }));
-  const result = await useJob.getState().run("images-to-pdf", IMAGES_ID, (jobId) => imagesToPdf(jobId, list, setup, path));
-  if (result) void useStats.getState().record(images.length);
+  await useJob.getState().run("images-to-pdf", IMAGES_ID, (jobId) => imagesToPdf(jobId, list, setup, path));
 }

@@ -174,7 +174,7 @@ export const useDocuments = create<DocumentsState>((set, get) => {
       patch(docId, { hidden: true });
       useBoards.getState().drop(docId);
       set({ activeId: next });
-      if (rest.length === 0 && useUi.getState().screen === "workspace") useUi.getState().setScreen("launcher");
+      if (rest.length === 0 && useUi.getState().screen === "workspace") useUi.getState().setScreen("home");
       releaseHidden();
     },
 

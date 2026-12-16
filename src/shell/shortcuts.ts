@@ -6,7 +6,7 @@ import { activeDocument, useDocuments } from "../store/documents";
 import { saveBoard } from "../store/saveActions";
 import { useSign } from "../store/sign";
 import { useUi } from "../store/ui";
-import { closeImages, closeSettings, closeTab, pickAndOpen } from "./openFiles";
+import { closeImages, closeSettings, closeTab, pickAndOpen, pickAndPreview } from "./openFiles";
 import { IS_MAC } from "./platform";
 
 /** Closes the tab in front. False on the home screen, which has none. */
@@ -37,8 +37,11 @@ function appKey(e: KeyboardEvent): boolean {
   if (key === "o") {
     if (!e.repeat) void pickAndOpen();
   } else if (key === ",") useUi.getState().setScreen("settings");
-  else if (key === "1") useUi.getState().setScreen("launcher");
-  else if (key === "w") return e.repeat || closeFront();
+  else if (key === "1") useUi.getState().setScreen("home");
+  else if (key === "2") useUi.getState().setScreen("launcher");
+  else if (key === "3") {
+    if (!e.repeat) void pickAndPreview();
+  } else if (key === "w") return e.repeat || closeFront();
   else return false;
   return true;
 }

@@ -128,6 +128,7 @@ pub fn run() {
             commands::import_signature,
             commands::cancel_job,
             opened::take_opened_files,
+            windows::open_previews,
             windows::preview_file,
             windows::open_in_office,
             windows::open_table,

@@ -195,6 +195,16 @@ pub fn closed(app: &AppHandle, label: &str) {
     }
 }
 
+/// The Preview app: shows files that were picked in MECH Office.
+#[tauri::command]
+pub async fn open_previews(app: AppHandle, paths: Vec<PathBuf>) -> Result<(), String> {
+    for path in paths {
+        let kind = Kind::of(&path).ok_or("This type of file cannot be previewed.")?;
+        show_preview(&app, path, kind).map_err(|e| format!("The preview did not open: {e}"))?;
+    }
+    Ok(())
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PreviewFile {

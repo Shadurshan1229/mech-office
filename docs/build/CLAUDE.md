@@ -123,10 +123,11 @@ No `.env` files. This app has no secrets.
 ```
 src/
   main.tsx
-  App.tsx                 - screen switch: launcher | workspace | images | settings
+  App.tsx                 - screen switch: home | launcher (PDF) | workspace | images | settings
   shell/                  - title bar, toolbar + tabs, status bar, theme, platform.ts
   features/
-    launcher/
+    home/                 - start screen of the suite
+    launcher/             - the PDF app's page, suite list
     pdf/
       workspace/          - tool rail, thumbnails, canvas, inspector frame
       tools/

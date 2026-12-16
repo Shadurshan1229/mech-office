@@ -7,7 +7,6 @@ import { listenForProgress } from "./store/job";
 import { useRecent } from "./store/recent";
 import { startSession } from "./store/session";
 import { useSignatures } from "./store/signatures";
-import { useStats } from "./store/stats";
 import { checkOnStart } from "./store/updates";
 import "./styles/globals.css";
 
@@ -17,7 +16,6 @@ listenForProgress();
 void useRecent.getState().load();
 void startSession();
 void checkOnStart();
-void useStats.getState().load();
 void useSignatures.getState().load();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

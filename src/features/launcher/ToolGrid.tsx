@@ -3,7 +3,7 @@ import { TILE_TOOL, TOOL_GROUPS, type ToolTileDef } from "./tools";
 import { start } from "./useToolKeys";
 
 /** PDF / Tool tile (Figma 126:610). Asks for files, then opens them in the tool. */
-function ToolTile({ tool }: { tool: ToolTileDef }) {
+export function ToolTile({ tool }: { tool: ToolTileDef }) {
   const opens = TILE_TOOL[tool.id];
   return (
     <button

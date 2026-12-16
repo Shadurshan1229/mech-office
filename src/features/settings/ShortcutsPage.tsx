@@ -15,6 +15,8 @@ const GROUPS: { label: string; shortcuts: Shortcut[] }[] = [
       { name: "Close tab", keys: [mod("W")] },
       { name: "Next tab, previous tab", keys: [["CTRL", "TAB"], ["CTRL", "SHIFT", "TAB"]] },
       { name: "Home", keys: [mod("1")] },
+      { name: "PDF tools", keys: [mod("2")] },
+      { name: "Preview a file", keys: [mod("3")] },
       { name: "Settings", keys: [mod(",")] },
     ],
   },

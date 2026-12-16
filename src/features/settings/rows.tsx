@@ -6,6 +6,7 @@ import { Select } from "../../components/Select";
 import { PRESETS, type PresetId } from "../../lib/compress";
 import { fileName } from "../../lib/format";
 import { toolName } from "../../lib/outputName";
+import { STAGE } from "../../lib/about";
 import { IS_MAC } from "../../shell/platform";
 import { useRecent } from "../../store/recent";
 import { pickFolder } from "../../store/saveActions";
@@ -164,19 +165,19 @@ export function UpdateCheckRow() {
 }
 
 export function VersionRow({ version }: { version: string | null }) {
-  const { status, version: newer, check, install } = useUpdates();
+  const { status, version: newer, check, setOpen } = useUpdates();
   const hint = {
     idle: "Checks only when you ask, or on start if that is on in Privacy & storage.",
     checking: "Looking for a newer version.",
     latest: "This is the latest version.",
-    available: `Version ${newer} is available. Updating restarts the app.`,
+    available: `Version ${newer} is available.`,
     installing: "Installing the update. The app restarts by itself.",
   }[status];
   const busy = status === "checking" || status === "installing";
   return (
-    <Row title={`Version ${version ?? "-"}`} hint={hint}>
-      <Button variant="secondary" disabled={busy} onClick={() => void (status === "available" ? install() : check())}>
-        {status === "available" || status === "installing" ? "Update now" : "Check for updates"}
+    <Row title={`Version ${version ?? "-"} ${STAGE.toLowerCase()}`} hint={hint}>
+      <Button variant="secondary" disabled={busy} onClick={() => void (status === "available" ? setOpen(true) : check())}>
+        {status === "available" || status === "installing" ? "See what is new" : "Check for updates"}
       </Button>
     </Row>
   );
