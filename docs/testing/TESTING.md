@@ -21,6 +21,7 @@ The engine is where files can get damaged, so it gets automated tests. The UI is
 | Sign: placement | Vitest: start size, page edges, corner resize, date spot, same spot on pages of other sizes | High |
 | Settings store | Vitest: defaults, Zod fallback on corrupt JSON | Medium |
 | Page plan logic (reorder / select / split ranges) | Vitest | Medium |
+| Markdown app | Vitest: format buttons, reading Markdown. Rust: saving, line ends, changes by other programs. Exports by eye in another program | High |
 | UI screens | Manual on both OSes against Figma | Medium |
 | Packaging | Manual fresh install, network disabled | High (Phase 7) |
 

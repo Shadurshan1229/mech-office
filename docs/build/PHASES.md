@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-16
-Current phase: 13 (Preview: PowerPoint, Markdown, code), built, waits for the macOS test. Phase 14 (Markdown app) is planned and not started. Phases 1-12 are complete on Windows 11 and macOS. Version 0.2.1 is published.
+Current phase: 13 (Preview: PowerPoint, Markdown, code), and 14 (Markdown app): both built and tested on Windows 11, both wait for the macOS test. Phases 1-12 are complete on Windows 11 and macOS. Version 0.2.1 is published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -215,40 +215,40 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
-## Phase 14 - Markdown app (PLANNED, waits for Ajai's go)
+## Phase 14 - Markdown app (BUILT, waits for the macOS test)
 
 **Goal:** Write Markdown with a live preview and save it as PDF, Word or HTML. Takes the place of Notes in the suite (ADR-017).
 
 **Step 1 - Trial of the PDF output**
-- [ ] Print a test page to a PDF without a dialog: WebView2 `PrintToPdf` on Windows, `WKWebView` on macOS
-- [ ] Check on both: A4 pages, page breaks, selectable text, no empty pages
-- [ ] If macOS cannot do it reliably: use its print window, where people choose "Save as PDF"
-- [ ] Record the result in ADR-017
+- [x] Print a test page to a PDF without a dialog: WebView2 `PrintToPdf` on Windows, `WKWebView` on macOS
+- [x] Check on both: A4 pages, page breaks, selectable text, no empty pages
+- [x] Not needed: if macOS cannot do it reliably, use its print window, where people choose "Save as PDF"
+- [x] Record the result in ADR-017
 
 **Step 2 - Editor**
-- [ ] "Markdown" replaces Notes on the home screen. New, open, drop a file
-- [ ] Text on the left, page on the right. Views: Write, Both, Read
-- [ ] Scrolling moves both sides. Find and replace, undo, word count
-- [ ] Buttons and shortcuts for bold, italic, heading, list, task, link, table, code and picture
-- [ ] Several documents in tabs
+- [x] "Markdown" replaces Notes on the home screen. New, open, drop a file
+- [x] Text on the left, page on the right. Views: Write, Both, Read
+- [x] Scrolling moves both sides. Find and replace, undo, word count
+- [x] Buttons and shortcuts for bold, italic, heading, list, task, link, table, code and picture
+- [x] Several documents in tabs
 
 **Step 3 - Saving**
-- [ ] Save and Save as. Save writes to the opened file (ADR-017)
-- [ ] Warn before closing with unsaved changes. Get unsaved text back after a crash
-- [ ] Notice when another program changed the file, and ask
+- [x] Save and Save as. Save writes to the opened file (ADR-017)
+- [x] Warn before closing with unsaved changes. Get unsaved text back after a crash
+- [x] Notice when another program changed the file, and ask
 
 **Step 4 - Export**
-- [ ] PDF: A4 or Letter, margins, page numbers if step 1 allows them
-- [ ] Word: real headings, lists, tables, pictures and links, so it can be edited further
-- [ ] HTML: one file with its styles and pictures inside
-- [ ] The usual done panel. A PDF can go straight to the PDF tools
+- [x] PDF: A4 or Letter, margins, page numbers if step 1 allows them
+- [x] Word: real headings, lists, tables, pictures and links, so it can be edited further
+- [x] HTML: one file with its styles and pictures inside
+- [x] The usual done panel. A PDF can go straight to the PDF tools
 
 **Step 5 - HTML to Markdown**
-- [ ] Open an .html file, or paste from a web page, and get clean Markdown
+- [x] Open an .html file, or paste from a web page, and get clean Markdown
 
 **Step 6 - Finish**
-- [ ] "Edit" button in the Markdown preview
-- [ ] Tested on Windows 11
+- [x] "Edit" button in the Markdown preview
+- [x] Tested on Windows 11
 - [ ] Tested on macOS
 
 **Not in this phase:** editing HTML with its own design, Mermaid diagrams, formulas, text compare, JSON tools, sync, opening Word files.

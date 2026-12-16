@@ -53,6 +53,15 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Preview window | COMPLETE | 11 | Workspace, Packaging | PDF, Excel, OpenDocument, CSV, images, PowerPoint, Markdown, code and text (Phase 13, not yet tried on macOS). |
 | Packaging | COMPLETE | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
 
+### Markdown app (UI, `src/features/markdown/`)
+
+| Module | Status | Phase | Depends On | Notes |
+|---|---|---|---|---|
+| Editor and live page | BUILT | 14 | Preview window | CodeMirror in a shadow root, format buttons, shared scrolling. Not yet tried on macOS |
+| Saving and drafts | BUILT | 14 | Settings store | `store/markdown.ts`, `markdown.rs`. Save, conflicts, text kept after a crash |
+| Export | BUILT | 14 | Job runner | PDF by the system web view (`print.rs`), Word (`toWord.ts`), HTML in one file |
+| HTML to Markdown | BUILT | 14 | Editor | From a file or the clipboard (`fromHtml.ts`) |
+
 ### Deferred
 
 | Module | Status | Phase | Notes |
@@ -64,12 +73,11 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | OCR | DEFERRED | V3 | Tesseract, offline |
 | True redaction | DEFERRED | V3 | Must remove content, not cover it |
 | Batch jobs / watch folder | DEFERRED | V3 | |
-| Markdown app | PLANNED | 14 | Editor with live preview, export to PDF, Word and HTML, HTML to Markdown. Instead of Notes (ADR-017) |
 | Write, Grid, Deck apps | DEFERRED | After Phase 14 | Suite entries show SOON on the home screen |
 
 ---
 
 ## Notes
 - The Rust engine owns all PDF reading and writing. The React UI never parses PDF bytes.
-- Every tool writes a new file. Originals are never modified (ADR-004).
+- Every tool writes a new file. Originals are never modified (ADR-004). The one exception is Save in the Markdown app (ADR-017).
 - "COMPLETE" means verified on both Windows 11 and macOS, not one.

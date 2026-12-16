@@ -40,7 +40,7 @@ Validate with Zod on load. On invalid or missing file, fall back to defaults and
 | path | string | yes | Absolute path. Unique key |
 | name | string | yes | File name for display |
 | sizeBytes | number | yes | |
-| pageCount | number | yes | |
+| pageCount | number | yes | 0 for Markdown |
 | openedAt | string (ISO) | yes | |
 
 If a file no longer exists, show it greyed with "Missing" and allow remove. Never delete anything on disk.
@@ -55,8 +55,22 @@ If a file no longer exists, show it greyed with "Missing" and allow remove. Neve
 |---|---|---|
 | paths | string[] | Files with a tab, in order |
 | active | string \| null | The one in front. Null when another screen was |
+| markdown | string[] | Markdown files with a tab. Default `[]` |
 
 Files that are gone are named once in a notice, then dropped. Unsaved page changes are not restored.
+
+---
+
+## Draft
+
+**Purpose:** unsaved text of the Markdown app. Stored in `drafts.json`, written 0.8 s after the last change, empty when everything is saved or discarded.
+
+| Field | Type | Notes |
+|---|---|---|
+| path | string \| null | Null for a document that was never saved |
+| name | string | |
+| text | string | |
+| stamp | string \| null | Version of the file the text started from. If the file has another one now, the app asks which to keep |
 
 ---
 
@@ -117,7 +131,7 @@ Organize / merge / split work on a page plan (`PageRef[]`) in the UI. Rust only 
 | Field | Type | Notes |
 |---|---|---|
 | jobId | string | |
-| tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize'` | |
+| tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize' \| 'markdown'` | |
 | status | `'queued' \| 'running' \| 'done' \| 'failed' \| 'cancelled'` | |
 | progress | number 0-1 | From Rust progress events |
 | docId | string | The tab it was started from. `"images"` for images to PDF |
@@ -158,6 +172,14 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `remove_signature` | `{ id }` | none |
 | `take_opened_files` | none | `string[]`: files from "Open with". The event `files-opened` says there are new ones |
 | `import_signature` | `{ path, clearBackground }` | `{ png: number[], opaque }`. Nothing is saved yet |
+| `open_markdown` | `{ path }` | Text and stamp of a Markdown, text or HTML file |
+| `save_markdown` | `{ path, text, expected }` | The new stamp. Keeps encoding mark and line ends. Fails with `file_changed` if the stamp on disk is not `expected` |
+| `markdown_stamps` | `{ paths }` | Stamps on disk, to notice changes by other programs |
+| `markdown_picture`, `markdown_picture_bytes` | document and address | Where a linked picture is, or its bytes for an export |
+| `markdown_relative` | document and picture | Address of the picture as seen from the document |
+| `export_document` | raw bytes, headers `job-id` and `out-path` | `JobResult`. Only .docx and .html |
+| `export_markdown_pdf` | `{ jobId, content, sheet, pageNumbers, outPath }` | `JobResult`. `sheet` in points |
+| `print_content`, `print_ready` | none | Only for the hidden print window |
 
 `CompressOptions` = `{ dpi: number | null, quality: number | null, stripMetadata, removeUnused, grayscale }`. `dpi` null keeps the resolution, `quality` null is lossless. Presets exist only in the UI (`src/lib/compress.ts`).
 

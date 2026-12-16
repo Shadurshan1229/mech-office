@@ -24,6 +24,7 @@ Validation:      Zod (settings, command payloads)
 Drag and drop:   @dnd-kit/core + @dnd-kit/sortable (page board, file order)
 Icons:           lucide-react (strokeWidth 1.5)
 Animation:       Framer Motion (opacity and position only, 80-300 ms)
+Markdown:        CodeMirror 6 (editor), marked + dompurify (page), docx (Word), turndown (HTML to Markdown)
 Fonts:           Space Grotesk, Poppins, JetBrains Mono - bundled locally via @fontsource packages
 Tauri plugins:   dialog, fs, store, opener (reveal in folder), os, single-instance, updater
 Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, calamine, csv, encoding_rs, serde, serde_json, thiserror, tokio, uuid
@@ -95,7 +96,7 @@ No `.env` files. This app has no secrets.
 - Capabilities: only the fs scopes and plugins listed in the stack. No `http` plugin
 
 ### Files (ADR-004)
-- Never modify, move or delete a user's original file
+- Never modify, move or delete a user's original file. One exception: Save in the Markdown app writes to the opened file (ADR-017)
 - Write outputs to a temp file, then atomic rename to the final name
 - Name collisions get ` (2)`, ` (3)` - never overwrite
 
@@ -114,7 +115,7 @@ No `.env` files. This app has no secrets.
 
 ### Suite boundary (ADR-005)
 - `src/shell/` must not import from `src/features/*`
-- Notes, Write, Grid, Deck are launcher entries only. Do not build them
+- Write, Grid, Deck are launcher entries only. Do not build them
 
 ---
 
@@ -123,7 +124,7 @@ No `.env` files. This app has no secrets.
 ```
 src/
   main.tsx
-  App.tsx                 - screen switch: home | launcher (PDF) | workspace | images | settings
+  App.tsx                 - screen switch: home | launcher (PDF) | workspace | images | markdown | settings
   shell/                  - title bar, toolbar + tabs, status bar, theme, platform.ts
   features/
     home/                 - start screen of the suite
@@ -138,6 +139,7 @@ src/
         images-convert/
         sign/
       done/               - shared result panel
+    markdown/             - Markdown app: editor, exports, print page (print.html), ADR-017
     settings/
     preview/              - MECH Office Preview: own window and entry (preview.html), ADR-014
   components/             - MECH primitives: Button, Checkbox, Radio, Segmented, Field, Badge, IconBox
@@ -151,6 +153,8 @@ src-tauri/
     commands/             - thin #[tauri::command] layer
     engine/               - render.rs, structure.rs, compress/, images.rs, stamp.rs, error.rs
     jobs.rs
+    markdown.rs           - open, save and export of the Markdown app
+    print.rs              - page to PDF through the system web view
   resources/pdfium/       - per-OS PDFium library
   tests/fixtures/
 design-system/tokens.css  - generated from Figma, source copy

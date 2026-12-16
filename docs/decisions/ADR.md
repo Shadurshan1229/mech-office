@@ -90,6 +90,8 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 
 **Decision:** Every tool writes a new file using the name suffix setting (`{name} - {tool}.pdf`). If the target exists, append ` (2)`, ` (3)`. Writes go to a temp file first, then an atomic rename.
 
+**Exception:** Save in the Markdown app writes to the opened file (ADR-017).
+
 **Consequences:** No "undo after save" needed. Users never lose a source file.
 
 ---
@@ -97,7 +99,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-005 - Suite shell, PDF first
 
 **Date:** 2026-12-14
-**Status:** Accepted
+**Status:** Accepted. Notes was replaced by the Markdown app (ADR-017)
 
 **Decision:** One app called MECH Office with a launcher listing suite apps. PDF is the only live app in V1. Notes, Write, Grid and Deck show as NEXT / SOON and are not clickable.
 
@@ -262,7 +264,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-017 - A Markdown app instead of Notes
 
 **Date:** 2026-12-16
-**Status:** Proposed. The direction is accepted by Ajai, the points below wait for the start of Phase 14. Changes ADR-004 and ADR-005 when accepted
+**Status:** Accepted (2026-12-16). Changes ADR-004 and ADR-005
 
 **Context:** Notes had no plan that made it better than existing apps. Markdown is now shown well in Preview, and turning it into PDF or Word mostly needs online tools or the command line.
 
@@ -274,6 +276,8 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - PDF: printed by the system's web view, which both systems already have. No extra engine to ship
 - Word: `docx` (MIT), built from the Markdown structure. HTML to Markdown: `turndown` (MIT) with the Joplin table plugin (MIT), after our own cleaning
 
-**Risk:** macOS has no simple call for a PDF with pages. `createPDF` gives one long page, and developers report empty pages from the print route. That is why Phase 14 starts with a trial on both systems.
+**Risk:** macOS has no simple call for a PDF with pages. `createPDF` gives one long page, and developers report empty pages from the print route. That is why Phase 14 started with a trial on both systems.
 
-**Consequences:** The editor loads only when it is opened. Trial builds: editor about 620 KB, Word export 265 KB, HTML to Markdown 17 KB before compression.
+**Result of the trial:** Both print from a hidden window without a dialog, with A4 pages, selectable text and Tamil script. Windows uses `PrintToPdf` and took 0.5 s for 9 pages. macOS uses `NSPrintOperation` with a save job and took 2.5 to 5 s in a debug build on GitHub's Mac. Two differences on macOS: the heading row of a long table is not repeated on the next page, and a table row can be cut by a page break between its lines. `print.css` keeps headings with their text on both, and turns off joined signs in code, because `===` copied from a PDF came out as `=`.
+
+**Consequences:** Save refuses to write over a file that another program changed, and asks. Unsaved text is kept in `drafts.json` and comes back after a crash. The editor loads only when it is opened. Trial builds: editor about 620 KB, Word export 265 KB, HTML to Markdown 17 KB before compression.
