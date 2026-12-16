@@ -1,4 +1,5 @@
 mod commands;
+mod document;
 mod engine;
 mod jobs;
 mod opened;
@@ -131,6 +132,9 @@ pub fn run() {
             windows::open_previews,
             windows::preview_file,
             windows::open_in_office,
+            windows::preview_text,
+            windows::preview_slides,
+            windows::preview_picture,
             windows::open_table,
             windows::table_size,
             windows::table_cells,

@@ -98,6 +98,81 @@
         "name": "Image",
         "role": "Viewer",
         "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "pptx",
+          "pptm",
+          "ppsx"
+        ],
+        "contentTypes": [
+          "org.openxmlformats.presentationml.presentation",
+          "org.openxmlformats.presentationml.presentation.macroenabled",
+          "org.openxmlformats.presentationml.slideshow"
+        ],
+        "name": "Presentation",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "md",
+          "markdown"
+        ],
+        "contentTypes": [
+          "net.daringfireball.markdown"
+        ],
+        "name": "Markdown document",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": [
+          "txt",
+          "log",
+          "json",
+          "xml",
+          "yml",
+          "yaml",
+          "toml",
+          "ini",
+          "html",
+          "css",
+          "js",
+          "jsx",
+          "ts",
+          "tsx",
+          "py",
+          "rb",
+          "php",
+          "java",
+          "kt",
+          "go",
+          "rs",
+          "swift",
+          "dart",
+          "c",
+          "h",
+          "cpp",
+          "cs",
+          "sql",
+          "sh",
+          "ps1"
+        ],
+        "contentTypes": [
+          "public.plain-text",
+          "public.source-code",
+          "public.script",
+          "public.json",
+          "public.xml",
+          "public.yaml",
+          "public.html",
+          "public.css",
+          "com.netscape.javascript-source"
+        ],
+        "name": "Text or code",
+        "role": "Viewer",
+        "rank": "Alternate"
       }
     ],
     "macOS": {

@@ -253,7 +253,7 @@ fn sheet_error(e: calamine::Error) -> EngineError {
 }
 
 /// UTF-8 and UTF-16 as marked, then UTF-8 if it is valid, then the old Windows encoding.
-fn decode(bytes: &[u8]) -> Cow<'_, str> {
+pub fn decode(bytes: &[u8]) -> Cow<'_, str> {
     if let Some((encoding, _)) = encoding_rs::Encoding::for_bom(bytes) {
         return encoding.decode(bytes).0;
     }

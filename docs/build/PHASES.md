@@ -197,6 +197,24 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
+## Phase 13 - PowerPoint, Markdown and code preview
+
+**Goal:** Preview shows the other files people get. Asked for by Ajai, 2026-12-16.
+
+**Tasks:**
+- [x] PowerPoint: .pptx, .pptm, .ppsx (ADR-016). Old .ppt files get a clear message
+- [x] Markdown as a formatted page: contents, tables, task lists, GitHub notes, coloured code with a copy button, pictures beside the file
+- [x] Code and text in colour with line numbers, line wrapping, readable JSON
+- [x] "Open with" for the new types on both systems, never as the default
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+**Not shown:** animations, videos and speaker notes of slides, online pictures, Mermaid diagrams and formulas in Markdown.
+
+**Completion criteria:** The new types open in the preview window on Windows 11 and macOS.
+
+---
+
 ## Deferred / V2
 
 - Edit / annotate (overlays only), Watermark, Page numbers, Protect / unlock, Strip metadata as its own tool

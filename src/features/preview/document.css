@@ -1,0 +1,307 @@
+/* Markdown, code and slides in the preview window. Tokens only. */
+
+.md-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-10) var(--space-16);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+}
+.md-page :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.8em 0 0.6em;
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+  line-height: 1.25;
+  scroll-margin-top: var(--space-5);
+}
+.md-page > :first-child {
+  margin-top: 0;
+}
+.md-page h1 {
+  font-size: 32px;
+  letter-spacing: -0.01em;
+}
+.md-page h2 {
+  font-size: 23px;
+}
+.md-page h3 {
+  font-size: 18px;
+}
+.md-page :is(h4, h5, h6) {
+  font-size: 15px;
+}
+.md-page :is(p, ul, ol, dl, details, blockquote, .md-code, .md-table) {
+  margin: 0 0 1.1em;
+}
+.md-page ul {
+  padding-left: 1.5em;
+  list-style: square;
+}
+.md-page ol {
+  padding-left: 1.7em;
+  list-style: decimal;
+}
+.md-page li {
+  margin: 0.3em 0;
+}
+.md-page li :is(ul, ol) {
+  margin-bottom: 0.3em;
+}
+.md-page li::marker {
+  color: var(--text-signal);
+  font-weight: 600;
+}
+.md-page li:has(> input[type="checkbox"], > p > input[type="checkbox"]) {
+  margin-left: -1.5em;
+  list-style: none;
+}
+.md-page input[type="checkbox"] {
+  margin: 0 0.6em 0 0;
+  accent-color: var(--bg-signal);
+  vertical-align: -1px;
+}
+.md-page a {
+  color: var(--text-signal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.md-page a.md-copied {
+  color: var(--text-success);
+}
+.md-page a.md-copied::after {
+  content: " (address copied)";
+}
+.md-page hr {
+  height: var(--stroke-thin);
+  margin: 2.2em 0;
+  border: 0;
+  background: var(--border-default);
+}
+.md-page img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+}
+.md-page img[data-address]:not([src]) {
+  display: none;
+}
+.md-page .md-remote {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: var(--stroke-thin) dashed var(--border-default);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.md-page blockquote {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+.md-page blockquote > :last-child {
+  margin-bottom: 0;
+}
+.md-page .md-note {
+  border: var(--stroke-thin) solid var(--border-info);
+  background: var(--bg-info-subtle);
+  color: var(--text-primary);
+}
+.md-page .md-note-title {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-info);
+}
+.md-page .md-tip {
+  border-color: var(--border-success);
+  background: var(--bg-success-subtle);
+}
+.md-page .md-tip .md-note-title {
+  color: var(--text-success);
+}
+.md-page .md-important {
+  border-color: var(--border-signal);
+  background: var(--bg-signal-subtle);
+}
+.md-page .md-important .md-note-title {
+  color: var(--text-signal);
+}
+.md-page .md-warning {
+  border-color: var(--border-warning);
+  background: var(--bg-warning-subtle);
+}
+.md-page .md-warning .md-note-title {
+  color: var(--text-warning);
+}
+.md-page .md-caution {
+  border-color: var(--border-error);
+  background: var(--bg-error-subtle);
+}
+.md-page .md-caution .md-note-title {
+  color: var(--text-error);
+}
+.md-page .md-table {
+  overflow-x: auto;
+}
+.md-page table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.md-page :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border: var(--stroke-thin) solid var(--border-default);
+  text-align: left;
+  vertical-align: top;
+}
+.md-page :is(th, td)[align="right"] {
+  text-align: right;
+}
+.md-page :is(th, td)[align="center"],
+.md-page :is(p, div, h1, h2, h3)[align="center"] {
+  text-align: center;
+}
+.md-page th {
+  background: var(--bg-hover);
+  font-family: var(--font-grotesk);
+  font-weight: 600;
+}
+.md-page summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.md-page :is(code, kbd, samp) {
+  padding: 2px 5px;
+  background: var(--bg-hover);
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+}
+.md-page kbd {
+  border: var(--stroke-thin) solid var(--border-strong);
+}
+.md-page .md-code {
+  border: var(--stroke-thin) solid var(--border-default);
+  background: var(--bg-base);
+}
+.md-page .md-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  background: var(--bg-hover);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.md-page .md-copy {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-grotesk);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.md-page .md-copy:hover {
+  background: var(--bg-panel);
+  color: var(--text-primary);
+}
+.md-page pre {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  line-height: 1.6;
+  tab-size: 4;
+}
+.md-page pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+
+.code-page {
+  --numbers: calc(var(--digits) * 8px + var(--space-8));
+  min-width: max-content;
+  padding: var(--space-3) 0 var(--space-10);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-primary);
+  white-space: pre;
+  tab-size: 4;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.code-page.code-wrap {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Only with wrapping: without it, the widest line decides how far the page scrolls. */
+.code-wrap .code-group {
+  content-visibility: auto;
+}
+.code-line {
+  position: relative;
+  min-height: 20px;
+  padding: 0 var(--space-4) 0 calc(var(--numbers) + var(--space-3));
+}
+.code-line:hover {
+  background: var(--bg-hover);
+}
+.code-line::before {
+  content: attr(data-line);
+  position: absolute;
+  left: 0;
+  width: var(--numbers);
+  padding-right: var(--space-3);
+  text-align: right;
+  color: var(--text-muted);
+}
+
+/* Colours of code, in both themes. */
+:is(.hljs-comment, .hljs-quote) {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+:is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section, .hljs-built_in, .hljs-doctag) {
+  color: var(--text-signal);
+}
+:is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-tag, .hljs-selector-attr) {
+  color: var(--text-success);
+}
+:is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet, .hljs-variable, .hljs-template-variable, .hljs-selector-class, .hljs-selector-id) {
+  color: var(--text-warning);
+}
+:is(.hljs-attr, .hljs-attribute, .hljs-type, .hljs-property, .hljs-link, .hljs-meta, .hljs-selector-pseudo) {
+  color: var(--text-info);
+}
+:is(.hljs-title, .hljs-strong) {
+  font-weight: 700;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-deletion {
+  color: var(--text-error);
+}
+
+/* The slide drawer gives each slide a shadow of its own. */
+.slides [data-slide-index] > div {
+  box-shadow: none !important;
+}
+
+/* Tables may grow: rows can need more room than the file says. Cut off text would be lost. */
+.slides :has(> table) {
+  overflow: visible !important;
+}

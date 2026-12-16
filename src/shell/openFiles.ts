@@ -9,14 +9,18 @@ import { isImage, useImageBoard } from "../store/imageBoard";
 import { startSession } from "../store/session";
 import { useSign } from "../store/sign";
 import { useUi, type Tool } from "../store/ui";
-import { IMAGE_EXTENSIONS, IN_TAURI, TABLE_EXTENSIONS } from "./platform";
+import { CODE_EXTENSIONS, IMAGE_EXTENSIONS, IN_TAURI, MARKDOWN_EXTENSIONS, SLIDE_EXTENSIONS, TABLE_EXTENSIONS } from "./platform";
 
 const PDF: DialogFilter = { name: "PDF", extensions: ["pdf"] };
 const IMAGES: DialogFilter = { name: "Images", extensions: IMAGE_EXTENSIONS };
 const TABLES: DialogFilter = { name: "Spreadsheets", extensions: TABLE_EXTENSIONS };
-const ALL: DialogFilter = { name: "PDFs, spreadsheets and images", extensions: ["pdf", ...TABLE_EXTENSIONS, ...IMAGE_EXTENSIONS] };
+const SLIDES: DialogFilter = { name: "Presentations", extensions: SLIDE_EXTENSIONS };
+const TEXT: DialogFilter = { name: "Markdown, text and code", extensions: [...MARKDOWN_EXTENSIONS, ...CODE_EXTENSIONS] };
+/** Files that only the preview window can show. */
+const PREVIEW_ONLY = [...TABLE_EXTENSIONS, ...SLIDE_EXTENSIONS, ...TEXT.extensions];
+const ALL: DialogFilter = { name: "All supported files", extensions: ["pdf", ...PREVIEW_ONLY, ...IMAGE_EXTENSIONS] };
 
-const isTable = (path: string) => TABLE_EXTENSIONS.some((e) => path.toLowerCase().endsWith(`.${e}`));
+const isPreviewOnly = (path: string) => PREVIEW_ONLY.some((e) => path.toLowerCase().endsWith(`.${e}`));
 
 let picking = false;
 
@@ -46,11 +50,11 @@ async function preview(paths: string[]): Promise<void> {
   await openPreviews(paths).catch((e) => useUi.getState().showNotice(String(e)));
 }
 
-/** PDFs get tabs, images go to images to PDF, spreadsheets to the preview window. */
+/** PDFs get tabs, images go to images to PDF, everything else to the preview window. */
 async function openFiles(paths: string[]): Promise<void> {
   const images = paths.filter(isImage);
-  await preview(paths.filter(isTable));
-  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p) && !isTable(p)));
+  await preview(paths.filter(isPreviewOnly));
+  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p) && !isPreviewOnly(p)));
   await addImages(images);
 }
 
@@ -58,7 +62,7 @@ async function openFiles(paths: string[]): Promise<void> {
 export const pickAndOpen = (): Promise<void> => pick(openFiles, ALL);
 
 /** The Preview app: every file gets a small window of its own. */
-export const pickAndPreview = (): Promise<void> => pick(preview, ALL, TABLES, PDF, IMAGES);
+export const pickAndPreview = (): Promise<void> => pick(preview, ALL, SLIDES, TABLES, TEXT, PDF, IMAGES);
 
 /** Launcher tile and "Add images". */
 export const startImages = (): Promise<void> => pick(addImages, IMAGES);

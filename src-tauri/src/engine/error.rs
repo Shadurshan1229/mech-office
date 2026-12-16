@@ -67,6 +67,14 @@ pub enum EngineError {
     SheetPassword,
     #[error("There are no sheets to show in this file.")]
     NoSheets,
+    #[error("There is no text to show in this file.")]
+    NotText,
+    #[error(
+        "This is an old PowerPoint file (.ppt), or it is protected with a password. Save it as .pptx without a password to preview it."
+    )]
+    SlidesOld,
+    #[error("This presentation is damaged or is not a PowerPoint file.")]
+    SlidesDamaged,
     #[error("This file is too large to preview.")]
     PreviewTooLarge,
     #[error("Cancelled.")]
@@ -106,6 +114,9 @@ impl EngineError {
             Self::SheetDamaged => "sheet_damaged",
             Self::SheetPassword => "sheet_password",
             Self::NoSheets => "no_sheets",
+            Self::NotText => "not_text",
+            Self::SlidesOld => "slides_old",
+            Self::SlidesDamaged => "slides_damaged",
             Self::PreviewTooLarge => "preview_too_large",
             Self::Cancelled => "cancelled",
         }

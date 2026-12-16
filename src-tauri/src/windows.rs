@@ -10,6 +10,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use crate::commands::EngineState;
+use crate::document::{self, TextFile};
 use crate::engine::error::EngineError;
 use crate::opened::{self, OpenedFiles};
 use crate::sheets::{CellText, SheetSize, TableInfo, Tables};
@@ -18,6 +19,82 @@ pub const MAIN: &str = "main";
 const PREVIEW: &str = "preview-";
 
 const TABLES: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
+const SLIDES: &[&str] = &["pptx", "pptm", "ppsx", "ppt"];
+const MARKDOWN: &[&str] = &["md", "markdown", "mdx"];
+const CODE: &[&str] = &[
+    "txt",
+    "log",
+    "json",
+    "jsonc",
+    "xml",
+    "yml",
+    "yaml",
+    "toml",
+    "ini",
+    "conf",
+    "properties",
+    "env",
+    "html",
+    "htm",
+    "css",
+    "scss",
+    "less",
+    "js",
+    "mjs",
+    "cjs",
+    "jsx",
+    "ts",
+    "mts",
+    "cts",
+    "tsx",
+    "vue",
+    "svelte",
+    "py",
+    "rb",
+    "php",
+    "java",
+    "kt",
+    "kts",
+    "scala",
+    "go",
+    "rs",
+    "swift",
+    "dart",
+    "c",
+    "h",
+    "cc",
+    "cpp",
+    "hpp",
+    "cs",
+    "m",
+    "sql",
+    "graphql",
+    "lua",
+    "r",
+    "pl",
+    "sh",
+    "bash",
+    "zsh",
+    "ps1",
+    "psm1",
+    "bat",
+    "cmd",
+    "diff",
+    "patch",
+    "tex",
+    "dockerfile",
+];
+/// Files that are known by their whole name.
+const CODE_NAMES: &[&str] = &[
+    "dockerfile",
+    "makefile",
+    "license",
+    "readme",
+    ".gitignore",
+    ".gitattributes",
+    ".editorconfig",
+    ".env",
+];
 const IMAGES: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "bmp", "avif", "svg"];
 /// Safari's engine reads these, the one on Windows does not.
 const MAC_IMAGES: &[&str] = &["heic", "heif", "tif", "tiff"];
@@ -28,17 +105,31 @@ pub enum Kind {
     Pdf,
     Table,
     Image,
+    Slides,
+    Markdown,
+    /// Any other text, code or not.
+    Code,
 }
 
 impl Kind {
     /// From the file name, which is also how Explorer and Finder choose the app.
     fn of(path: &Path) -> Option<Self> {
+        let name = path.file_name()?.to_string_lossy().to_ascii_lowercase();
+        if CODE_NAMES.contains(&name.as_str()) {
+            return Some(Self::Code);
+        }
         let extension = path.extension()?.to_string_lossy().to_ascii_lowercase();
         let extension = extension.as_str();
         if extension == "pdf" {
             Some(Self::Pdf)
         } else if TABLES.contains(&extension) {
             Some(Self::Table)
+        } else if SLIDES.contains(&extension) {
+            Some(Self::Slides)
+        } else if MARKDOWN.contains(&extension) {
+            Some(Self::Markdown)
+        } else if CODE.contains(&extension) {
+            Some(Self::Code)
         } else if IMAGES.contains(&extension)
             || (cfg!(target_os = "macos") && MAC_IMAGES.contains(&extension))
         {
@@ -76,9 +167,9 @@ impl Previews {
     }
 }
 
-/// Settings > General > "Files opened from Explorer". Spreadsheets have no place in the app yet.
+/// Settings > General > "Files opened from Explorer". Only PDFs and images have a place in the app.
 fn use_preview(app: &AppHandle, kind: Kind) -> bool {
-    if kind == Kind::Table {
+    if !matches!(kind, Kind::Pdf | Kind::Image) {
         return true;
     }
     let chosen = app
@@ -252,6 +343,58 @@ pub async fn open_in_office(
     window.close().map_err(|e| e.to_string())
 }
 
+/// Runs off the main thread: the file may be on a slow disk. `kind` keeps a window to its own sort of file.
+async fn read_own<T: Send + 'static>(
+    window: &WebviewWindow,
+    previews: &Previews,
+    kinds: &[Kind],
+    read: impl FnOnce(&Path) -> Result<T, EngineError> + Send + 'static,
+) -> Result<T, EngineError> {
+    let path = previews
+        .shown()
+        .get(window.label())
+        .filter(|s| kinds.contains(&s.kind))
+        .map(|s| s.path.clone())
+        .ok_or(EngineError::DocumentClosed)?;
+    tauri::async_runtime::spawn_blocking(move || read(&path))
+        .await
+        .map_err(|e| EngineError::Render(e.to_string()))?
+}
+
+#[tauri::command]
+pub async fn preview_text(
+    window: WebviewWindow,
+    previews: State<'_, Previews>,
+) -> Result<TextFile, EngineError> {
+    let kinds = [Kind::Markdown, Kind::Code];
+    read_own(&window, &previews, &kinds, document::read_text).await
+}
+
+#[tauri::command]
+pub async fn preview_slides(
+    window: WebviewWindow,
+    previews: State<'_, Previews>,
+) -> Result<tauri::ipc::Response, EngineError> {
+    let bytes = read_own(&window, &previews, &[Kind::Slides], document::read_slides).await?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+/// The path of a picture that a Markdown file shows, if it is beside that file.
+#[tauri::command]
+pub async fn preview_picture(
+    app: AppHandle,
+    window: WebviewWindow,
+    previews: State<'_, Previews>,
+    address: String,
+) -> Result<Option<PathBuf>, EngineError> {
+    let found = read_own(&window, &previews, &[Kind::Markdown], move |file| {
+        Ok(document::beside(file, &address).filter(|p| Kind::of(p) == Some(Kind::Image)))
+    })
+    .await?;
+    // The window loads the picture itself, and may read only this file.
+    Ok(found.filter(|p| app.asset_protocol_scope().allow_file(p).is_ok()))
+}
+
 #[tauri::command]
 pub async fn open_table(
     window: WebviewWindow,
@@ -297,6 +440,11 @@ mod tests {
         assert_eq!(Kind::of(Path::new("C:/x/b.Xlsx")), Some(Kind::Table));
         assert_eq!(Kind::of(Path::new("c.csv")), Some(Kind::Table));
         assert_eq!(Kind::of(Path::new("d.jpeg")), Some(Kind::Image));
+        assert_eq!(Kind::of(Path::new("d.PPTX")), Some(Kind::Slides));
+        assert_eq!(Kind::of(Path::new("README.md")), Some(Kind::Markdown));
+        assert_eq!(Kind::of(Path::new("main.rs")), Some(Kind::Code));
+        assert_eq!(Kind::of(Path::new("x/Dockerfile")), Some(Kind::Code));
+        assert_eq!(Kind::of(Path::new(".gitignore")), Some(Kind::Code));
         assert_eq!(Kind::of(Path::new("e.exe")), None);
         assert_eq!(Kind::of(Path::new("pdf")), None);
     }

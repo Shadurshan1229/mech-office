@@ -38,5 +38,13 @@ export const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", ...(IS_MAC ? ["heic", "he
 /** Spreadsheets that the preview window shows. The same list as in src-tauri/src/windows.rs. */
 export const TABLE_EXTENSIONS = ["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
 
+/** PowerPoint, Markdown, text and code, also shown by the preview window. The same lists as in windows.rs. */
+export const SLIDE_EXTENSIONS = ["pptx", "pptm", "ppsx", "ppt"];
+export const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx"];
+export const CODE_EXTENSIONS = (
+  "txt log json jsonc xml yml yaml toml ini conf properties env html htm css scss less js mjs cjs jsx ts mts cts tsx vue svelte py rb php java kt kts " +
+  "scala go rs swift dart c h cc cpp hpp cs m sql graphql lua r pl sh bash zsh ps1 psm1 bat cmd diff patch tex dockerfile"
+).split(" ");
+
 /** Shortcut modifier label shown in the UI: CTRL on Windows, CMD on macOS. */
 export const MOD_LABEL = IS_MAC ? "CMD" : "CTRL";

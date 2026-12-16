@@ -2,6 +2,13 @@
 
 The text of a version goes into its release page and into the update window of the app, which shows the list items. Newest first.
 
+## 0.3.0
+
+- Preview shows PowerPoint slides, with charts and tables
+- Preview shows Markdown as a formatted page, with contents, notes and coloured code
+- Preview shows code and text files in colour, with line numbers
+- JSON on one long line is laid out so you can read it
+
 ## 0.2.1
 
 - New home screen: choose an app, open a file or start a common tool

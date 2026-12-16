@@ -104,7 +104,7 @@ export function OpenFilesRow() {
   return (
     <Row
       title={IS_MAC ? "Files opened from Finder" : "Files opened from Explorer"}
-      hint="PDFs and images. Excel and CSV files always open in Preview."
+      hint="PDFs and images. Everything else always opens in Preview."
     >
       <Segmented
         label="Files opened from outside"

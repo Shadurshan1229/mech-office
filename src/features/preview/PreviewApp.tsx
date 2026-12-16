@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { FileX, FolderOpen } from "lucide-react";
 import { Button } from "../../components/Button";
@@ -13,6 +13,10 @@ import { ImagePreview } from "./ImagePreview";
 import { Message } from "./Message";
 import { PdfPreview } from "./PdfPreview";
 import { SheetPreview } from "./SheetPreview";
+
+// These bring large libraries along. Other files open faster without them.
+const TextPreview = lazy(() => import("./TextPreview").then((m) => ({ default: m.TextPreview })));
+const SlidesPreview = lazy(() => import("./SlidesPreview").then((m) => ({ default: m.SlidesPreview })));
 
 /** Escape, or Ctrl/Cmd W: a preview goes away as quickly as it came. */
 function useCloseKeys() {
@@ -54,7 +58,7 @@ export function PreviewApp() {
             Show in folder
           </Button>
         )}
-        {file && file.kind !== "table" && (
+        {file && (file.kind === "pdf" || file.kind === "image") && (
           <Button onClick={() => openInOffice().catch((e) => setOpenError(String(e)))}>Open in MECH Office</Button>
         )}
       </div>
@@ -68,6 +72,10 @@ export function PreviewApp() {
         {file?.kind === "pdf" && <PdfPreview path={file.path} onFacts={showFacts} />}
         {file?.kind === "image" && <ImagePreview path={file.path} onFacts={showFacts} />}
         {file?.kind === "table" && <SheetPreview onFacts={showFacts} />}
+        <Suspense fallback={null}>
+          {file && (file.kind === "markdown" || file.kind === "code") && <TextPreview file={file} onFacts={showFacts} />}
+          {file?.kind === "slides" && <SlidesPreview onFacts={showFacts} />}
+        </Suspense>
       </main>
     </div>
   );

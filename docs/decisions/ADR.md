@@ -240,3 +240,19 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Release texts come from the internet. The app takes the list items and shows them as plain text, never as HTML or links
 
 **Consequences:** Until 1.0 the app calls itself BETA (`src/lib/about.ts`).
+
+---
+
+## ADR-016 - PowerPoint, Markdown and code in Preview
+
+**Date:** 2026-12-16
+**Status:** Accepted (Ajai asked for the types). Extends ADR-014
+
+**Decision:**
+- Slides are drawn in the window by `@aiden0z/pptx-renderer` (Apache-2.0). Compared with `pptx-glimpse` on our own test slides and four LibreOffice templates: it got tables, patterns and shapes right that the other one did not. No Rust library could do it, and LibreOffice would be far too large to ship
+- Markdown is read by `marked` (MIT) and cleaned by `dompurify` (Apache-2.0). Code is coloured by `highlight.js` (BSD-3)
+- A file can come from anyone. Scripts, forms, frames, styles and foreign classes are removed. Nothing is loaded from the internet. Pictures load only from relative addresses, because a network path would tell a server who reads the file. Links copy their address and never open
+- JSON is laid out from its own text, not through a parser, so long numbers stay exact
+- The libraries load only when a file needs them, so the other previews stay fast
+
+**Consequences:** Slides are close to PowerPoint, not identical, mostly in charts and with missing fonts. `mtx-decompressor`, inside the slide library, uses MPL-2.0 and is unchanged, as with the Rust crates in ADR-013. `jszip` is used under MIT.
