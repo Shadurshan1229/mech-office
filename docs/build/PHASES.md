@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-15
-Current phase: none active. Phase 11 (MECH Office Preview) complete on Windows 11 and macOS (2026-12-16). Phases 9 and 10 built, waiting for the first release. Repo is public. Phase 8 complete
+Current phase: none active. Phase 11 (MECH Office Preview) complete on Windows 11 and macOS (2026-12-16). Version 0.2.0 is published (2026-12-16). Phase 10 still needs one real update on both systems. Repo is public. Phase 8 complete
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -146,7 +146,8 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] Release builds for both systems from one tag (RELEASING.md)
 - [x] Private update key and password in GitHub secrets (Ajai, 2026-12-16)
 - [x] Public part of the key in `tauri.conf.json`
-- [ ] First public release
+- [x] First public release: 0.2.0, both installers tried by Ajai (2026-12-16)
+- [ ] An installed 0.2.0 updates itself to the next version on Windows 11 and macOS
 
 **Completion criteria:** An installed copy updates itself to the next release on Windows 11 and macOS.
 
