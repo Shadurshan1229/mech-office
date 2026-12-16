@@ -190,7 +190,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] New icon: the MECH mark
 - [x] Update card and window with the version, what is new and the progress
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-16)
 
 **Completion criteria:** 0.2.1 starts on the home screen on Windows 11 and macOS, and an installed 0.2.0 updates to it.
 
