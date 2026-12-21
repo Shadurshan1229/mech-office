@@ -281,3 +281,20 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 **Result of the trial:** Both print from a hidden window without a dialog, with A4 pages, selectable text and Tamil script. Windows uses `PrintToPdf` and took 0.5 s for 9 pages. macOS uses `NSPrintOperation` with a save job and took 2.5 to 5 s in a debug build on GitHub's Mac. Two differences on macOS: the heading row of a long table is not repeated on the next page, and a table row can be cut by a page break between its lines. `print.css` keeps headings with their text on both, and turns off joined signs in code, because `===` copied from a PDF came out as `=`.
 
 **Consequences:** Save refuses to write over a file that another program changed, and asks. Unsaved text is kept in `drafts.json` and comes back after a crash. The editor loads only when it is opened. Trial builds: editor about 620 KB, Word export 265 KB, HTML to Markdown 17 KB before compression.
+
+---
+
+## ADR-018 - An icon per file type on Windows
+
+**Date:** 2026-12-21
+**Status:** Accepted (Ajai's design and brief: Figma 191:3661)
+
+**Context:** Every file that opens with MECH Office had the logo of the app as its icon, so PDFs and spreadsheets looked the same.
+
+**Decision:**
+- Eight icons: PDF, XLS, CSV, PPT, MD, TXT, IMG and FILE for code. DOC is in the design, but the app cannot open such files, so it is not registered
+- The source is one SVG from Figma (`design-system/file-icons.svg`). `scripts/gen-file-icons.mjs` makes an .ico of seven sizes from it. Small sizes come from their own drawings
+- One ProgID per icon, not one per extension as in the brief. The result in Explorer is the same. The names from 0.2.0 stay, because Windows stores them as the choice of the user and a new name would lose it
+- CSV got a ProgID of its own. Someone who chose MECH Office for CSV before 0.3.0 sees the XLS icon until they choose it again
+
+**Not done:** The icons for macOS (part 4 of the brief). Tauri has no setting for them, so the document types would move into an `Info.plist` of our own.

@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
-Last updated: 2026-12-16
-Current phase: 13 (Preview: PowerPoint, Markdown, code), and 14 (Markdown app): both built and tested on Windows 11, both wait for the macOS test. Phases 1-12 are complete on Windows 11 and macOS. Version 0.2.1 is published.
+Last updated: 2026-12-21
+Current phase: none. Phases 1-14 are complete on Windows 11 and macOS. File type icons for Windows (ADR-018) are built and wait for a check in Explorer with the next installer. Version 0.2.1 is published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -207,7 +207,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] Code and text in colour with line numbers, line wrapping, readable JSON
 - [x] "Open with" for the new types on both systems, never as the default
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-21)
 
 **Not shown:** animations, videos and speaker notes of slides, online pictures, Mermaid diagrams and formulas in Markdown.
 
@@ -215,7 +215,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
-## Phase 14 - Markdown app (BUILT, waits for the macOS test)
+## Phase 14 - Markdown app (COMPLETE)
 
 **Goal:** Write Markdown with a live preview and save it as PDF, Word or HTML. Takes the place of Notes in the suite (ADR-017).
 
@@ -249,7 +249,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Step 6 - Finish**
 - [x] "Edit" button in the Markdown preview
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-21)
 
 **Not in this phase:** editing HTML with its own design, Mermaid diagrams, formulas, text compare, JSON tools, sync, opening Word files.
 

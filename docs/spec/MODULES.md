@@ -50,17 +50,17 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Images to PDF / PDF to images | COMPLETE | 5 | Images | Not in Figma: built from the existing layouts. Images to PDF has its own tab, PDF to images is in the tool rail |
 | Sign | COMPLETE | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
 | Done state | COMPLETE | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
-| Preview window | COMPLETE | 11 | Workspace, Packaging | PDF, Excel, OpenDocument, CSV, images, PowerPoint, Markdown, code and text (Phase 13, not yet tried on macOS). |
-| Packaging | COMPLETE | 7 | All above | Windows installer + macOS .dmg, "Open with" file association for .pdf |
+| Preview window | COMPLETE | 11 | Workspace, Packaging | PDF, Excel, OpenDocument, CSV, images, PowerPoint, Markdown, code and text. |
+| Packaging | COMPLETE | 7 | All above | Windows installer + macOS .dmg, "Open with" for the types that the app opens, an icon per type on Windows (ADR-018) |
 
 ### Markdown app (UI, `src/features/markdown/`)
 
 | Module | Status | Phase | Depends On | Notes |
 |---|---|---|---|---|
-| Editor and live page | BUILT | 14 | Preview window | CodeMirror in a shadow root, format buttons, shared scrolling. Not yet tried on macOS |
-| Saving and drafts | BUILT | 14 | Settings store | `store/markdown.ts`, `markdown.rs`. Save, conflicts, text kept after a crash |
-| Export | BUILT | 14 | Job runner | PDF by the system web view (`print.rs`), Word (`toWord.ts`), HTML in one file |
-| HTML to Markdown | BUILT | 14 | Editor | From a file or the clipboard (`fromHtml.ts`) |
+| Editor and live page | COMPLETE | 14 | Preview window | CodeMirror in a shadow root, format buttons, shared scrolling. |
+| Saving and drafts | COMPLETE | 14 | Settings store | `store/markdown.ts`, `markdown.rs`. Save, conflicts, text kept after a crash |
+| Export | COMPLETE | 14 | Job runner | PDF by the system web view (`print.rs`), Word (`toWord.ts`), HTML in one file |
+| HTML to Markdown | COMPLETE | 14 | Editor | From a file or the clipboard (`fromHtml.ts`) |
 
 ### Deferred
 
