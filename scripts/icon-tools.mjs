@@ -1,11 +1,11 @@
-// Shared by the icon scripts: drawing in Edge or Chrome, and packing .ico files.
+// Shared by the icon scripts: drawing in Edge or Chrome, and packing .ico and .icns files.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** Runs `draw(job, extra)` in a browser for each job. It returns a PNG as a data URL. */
+/** Runs `draw(job, extra)` in a browser for each job. It returns a data URL: a PNG, or raw pixels. */
 export function drawInBrowser(draw, jobs, extra = null) {
   const tmp = mkdtempSync(join(tmpdir(), "mech-icons-"));
   try {
@@ -54,4 +54,45 @@ export function packIco(parts) {
     offset += png.length;
   });
   return Buffer.concat([head, ...parts.map((p) => p.png)]);
+}
+
+/** One colour channel in Apple's run-length code: up to 128 bytes as they are, or 3 to 130 times the same byte. */
+function packChannel(bytes) {
+  const out = [];
+  let plain = [];
+  const flush = () => {
+    if (plain.length) out.push(plain.length - 1, ...plain);
+    plain = [];
+  };
+  for (let i = 0; i < bytes.length; ) {
+    let run = 1;
+    while (run < 130 && bytes[i + run] === bytes[i]) run++;
+    if (run >= 3) {
+      flush();
+      out.push(run + 125, bytes[i]);
+      i += run;
+    } else {
+      plain.push(bytes[i++]);
+      if (plain.length === 128) flush();
+    }
+  }
+  flush();
+  return Buffer.from(out);
+}
+
+/** Raw RGBA pixels as an ARGB part of an .icns, one channel after the other. */
+export function packArgb(rgba) {
+  const channel = (at) => packChannel(rgba.filter((_, i) => i % 4 === at));
+  return Buffer.concat([Buffer.from("ARGB"), channel(3), channel(0), channel(1), channel(2)]);
+}
+
+/** An .icns, the same as iconutil makes on a Mac: `[{ type, data }]`. */
+export function packIcns(parts) {
+  const chunk = (type, data) => {
+    const head = Buffer.alloc(8);
+    head.write(type, "latin1");
+    head.writeUInt32BE(data.length + 8, 4);
+    return Buffer.concat([head, data]);
+  };
+  return chunk("icns", Buffer.concat(parts.map(({ type, data }) => chunk(type, data))));
 }

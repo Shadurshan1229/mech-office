@@ -51,7 +51,7 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Sign | COMPLETE | 6 | Stamp | Signature library, draw / type / import, place, date, flatten |
 | Done state | COMPLETE | 4 | Job runner | Shared result panel: size, saved-as, reveal, chain next tool |
 | Preview window | COMPLETE | 11 | Workspace, Packaging | PDF, Excel, OpenDocument, CSV, images, PowerPoint, Markdown, code and text. |
-| Packaging | COMPLETE | 7 | All above | Windows installer + macOS .dmg, "Open with" for the types that the app opens, an icon per type on Windows (ADR-018) |
+| Packaging | COMPLETE | 7 | All above | Windows installer + macOS .dmg, "Open with" for the types that the app opens, an icon per type (ADR-018) |
 
 ### Markdown app (UI, `src/features/markdown/`)
 

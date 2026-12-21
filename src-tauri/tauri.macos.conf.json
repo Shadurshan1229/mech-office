@@ -28,153 +28,19 @@
       "dmg"
     ],
     "resources": {
+      "icons/files-mac/file-pdf.icns": "file-pdf.icns",
+      "icons/files-mac/file-xls.icns": "file-xls.icns",
+      "icons/files-mac/file-csv.icns": "file-csv.icns",
+      "icons/files-mac/file-img.icns": "file-img.icns",
+      "icons/files-mac/file-ppt.icns": "file-ppt.icns",
+      "icons/files-mac/file-md.icns": "file-md.icns",
+      "icons/files-mac/file-txt.icns": "file-txt.icns",
+      "icons/files-mac/file-file.icns": "file-file.icns",
       "resources/pdfium/libpdfium.dylib": "pdfium/libpdfium.dylib",
       "resources/pdfium/licenses/": "licenses/pdfium/",
       "resources/THIRD-PARTY-NOTICES.txt": "licenses/THIRD-PARTY-NOTICES.txt",
       "../LICENSE": "licenses/LICENSE.txt"
     },
-    "fileAssociations": [
-      {
-        "ext": [
-          "pdf"
-        ],
-        "contentTypes": [
-          "com.adobe.pdf"
-        ],
-        "name": "PDF document",
-        "role": "Viewer",
-        "rank": "Alternate"
-      },
-      {
-        "ext": [
-          "xlsx",
-          "xlsm",
-          "xlsb",
-          "xls",
-          "ods",
-          "csv",
-          "tsv"
-        ],
-        "contentTypes": [
-          "org.openxmlformats.spreadsheetml.sheet",
-          "org.openxmlformats.spreadsheetml.sheet.macroenabled",
-          "com.microsoft.excel.sheet.binary.macroenabled",
-          "com.microsoft.excel.xls",
-          "org.oasis-open.opendocument.spreadsheet",
-          "public.comma-separated-values-text",
-          "public.tab-separated-values-text"
-        ],
-        "name": "Spreadsheet",
-        "role": "Viewer",
-        "rank": "Alternate"
-      },
-      {
-        "ext": [
-          "png",
-          "jpg",
-          "jpeg",
-          "gif",
-          "webp",
-          "bmp",
-          "avif",
-          "svg",
-          "heic",
-          "heif",
-          "tif",
-          "tiff"
-        ],
-        "contentTypes": [
-          "public.png",
-          "public.jpeg",
-          "com.compuserve.gif",
-          "org.webmproject.webp",
-          "com.microsoft.bmp",
-          "public.avif",
-          "public.svg-image",
-          "public.heic",
-          "public.heif",
-          "public.tiff"
-        ],
-        "name": "Image",
-        "role": "Viewer",
-        "rank": "Alternate"
-      },
-      {
-        "ext": [
-          "pptx",
-          "pptm",
-          "ppsx"
-        ],
-        "contentTypes": [
-          "org.openxmlformats.presentationml.presentation",
-          "org.openxmlformats.presentationml.presentation.macroenabled",
-          "org.openxmlformats.presentationml.slideshow"
-        ],
-        "name": "Presentation",
-        "role": "Viewer",
-        "rank": "Alternate"
-      },
-      {
-        "ext": [
-          "md",
-          "markdown"
-        ],
-        "contentTypes": [
-          "net.daringfireball.markdown"
-        ],
-        "name": "Markdown document",
-        "role": "Viewer",
-        "rank": "Alternate"
-      },
-      {
-        "ext": [
-          "txt",
-          "log",
-          "json",
-          "xml",
-          "yml",
-          "yaml",
-          "toml",
-          "ini",
-          "html",
-          "css",
-          "js",
-          "jsx",
-          "ts",
-          "tsx",
-          "py",
-          "rb",
-          "php",
-          "java",
-          "kt",
-          "go",
-          "rs",
-          "swift",
-          "dart",
-          "c",
-          "h",
-          "cpp",
-          "cs",
-          "sql",
-          "sh",
-          "ps1"
-        ],
-        "contentTypes": [
-          "public.plain-text",
-          "public.source-code",
-          "public.script",
-          "public.json",
-          "public.xml",
-          "public.yaml",
-          "public.html",
-          "public.css",
-          "com.netscape.javascript-source"
-        ],
-        "name": "Text or code",
-        "role": "Viewer",
-        "rank": "Alternate"
-      }
-    ],
     "macOS": {
       "minimumSystemVersion": "13.3",
       "signingIdentity": "-",

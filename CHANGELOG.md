@@ -8,7 +8,7 @@ The text of a version goes into its release page and into the update window of t
 - Save Markdown as PDF, Word or HTML
 - Turn a web page into Markdown, from a file or by pasting
 - Text you did not save comes back after a crash
-- On Windows, each file type has its own icon instead of the MECH logo
+- Each file type has its own icon instead of the MECH logo
 - Preview shows PowerPoint slides, with charts and tables
 - Preview shows Markdown as a formatted page, with contents, notes and coloured code
 - Preview shows code and text files in colour, with line numbers
