@@ -300,4 +300,4 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - macOS: the document types moved from `tauri.macos.conf.json` into `src-tauri/Info.plist`, because Tauri has no setting for an icon per type. Tauri merges that file, and its list replaces the one that Tauri would write. Spreadsheets and CSV, and text and code, became separate types there too. The offer stays "Alternate", so the app still does not take over as default
 - The .icns files are packed by our own script on Windows, not by `iconutil`. They lie in `icons/files-mac/`, because the Windows installer takes the whole folder `icons/files/`
 
-**Open:** A check in Finder with the next .dmg, and in Explorer with the next installer.
+**Checked:** In Explorer and Finder with the 0.3.0 installers (Ajai, 2026-12-21).

@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-21
-Current phase: none. Phases 1-14 are complete on Windows 11 and macOS. File type icons (ADR-018) are built and wait for a check in Explorer and Finder with the next installers. Version 0.2.1 is published.
+Current phase: none. Phases 1-14 are complete on Windows 11 and macOS. File type icons (ADR-018) are checked in Explorer and Finder (Ajai, 2026-12-21). Version 0.3.0 is published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
