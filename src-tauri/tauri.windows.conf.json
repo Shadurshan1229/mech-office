@@ -22,6 +22,7 @@
       "nsis"
     ],
     "resources": {
+      "icons/files/": "file-icons/",
       "resources/pdfium/pdfium.dll": "pdfium/pdfium.dll",
       "resources/pdfium/licenses/": "licenses/pdfium/",
       "resources/THIRD-PARTY-NOTICES.txt": "licenses/THIRD-PARTY-NOTICES.txt",

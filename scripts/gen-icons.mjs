@@ -2,10 +2,11 @@
 // Run on Windows after changing it: node scripts/gen-icons.mjs
 // Uses Edge or Chrome as the drawing program.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { drawInBrowser, packIco } from "./icon-tools.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const icons = join(root, "src-tauri", "icons");
@@ -62,47 +63,11 @@ const jobs = [
 ];
 const tmp = mkdtempSync(join(tmpdir(), "mech-icons-"));
 try {
-  const page = join(tmp, "icon.html");
-  writeFileSync(
-    page,
-    `<pre></pre><script>${draw}
-    document.querySelector("pre").textContent = JSON.stringify(${JSON.stringify(jobs)}.map((j) => draw(j, ${JSON.stringify(mark)})));</script>`,
-  );
-  const browsers = [
-    join(process.env["ProgramFiles(x86)"], "Microsoft/Edge/Application/msedge.exe"),
-    join(process.env.ProgramFiles, "Google/Chrome/Application/chrome.exe"),
-  ].filter(existsSync);
-  let found;
-  for (const [i, browser] of browsers.entries()) {
-    // Edge exits without a word while it is being updated. Then the next one draws.
-    const dom = execFileSync(
-      browser,
-      ["--headless", `--user-data-dir=${join(tmp, `profile${i}`)}`, "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(page).href],
-      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
-    );
-    found = dom.match(/<pre>(\[.*?\])<\/pre>/s)?.[1];
-    if (found) break;
-  }
-  if (!found) throw new Error("No browser drew the icon.");
-  const pngs = JSON.parse(found).map((url) => Buffer.from(url.split(",")[1], "base64"));
+  const pngs = drawInBrowser(draw, jobs, mark);
 
   // The .ico has a drawing of its own for every size, instead of one picture scaled down.
   const parts = jobs.slice(0, -2).map(({ size }, i) => ({ size, png: pngs[i] }));
-  const head = Buffer.alloc(6 + 16 * parts.length);
-  head.writeUInt16LE(1, 2);
-  head.writeUInt16LE(parts.length, 4);
-  let offset = head.length;
-  parts.forEach(({ size, png }, i) => {
-    const at = 6 + 16 * i;
-    head.writeUInt8(size % 256, at);
-    head.writeUInt8(size % 256, at + 1);
-    head.writeUInt16LE(1, at + 4);
-    head.writeUInt16LE(32, at + 6);
-    head.writeUInt32LE(png.length, at + 8);
-    head.writeUInt32LE(offset, at + 12);
-    offset += png.length;
-  });
-  writeFileSync(join(icons, "icon.ico"), Buffer.concat([head, ...parts.map((p) => p.png)]));
+  writeFileSync(join(icons, "icon.ico"), packIco(parts));
   writeFileSync(join(icons, "32x32.png"), parts.find((p) => p.size === 32).png);
   writeFileSync(join(icons, "icon.png"), pngs.at(-2));
 
