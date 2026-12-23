@@ -2,7 +2,7 @@
 
 The text of a version goes into its release page and into the update window of the app, which shows the list items. Newest first.
 
-## Next
+## 0.4.1
 
 - New switch in Settings > About: get test versions as updates
 
