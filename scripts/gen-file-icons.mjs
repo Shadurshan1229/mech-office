@@ -10,8 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sheet = readFileSync(join(root, "design-system", "file-icons.svg"), "utf8");
 const icons = join(root, "src-tauri", "icons");
 
-/** Kinds that the app opens, in the order of the sheet. DOC is drawn too, but the app cannot open it. */
-const KINDS = { PDF: 0, TXT: 2, MD: 3, XLS: 4, CSV: 5, PPT: 6, IMG: 7, FILE: 8 };
+/** Kinds that the app opens, in the order of the sheet. */
+const KINDS = { PDF: 0, DOC: 1, TXT: 2, MD: 3, XLS: 4, CSV: 5, PPT: 6, IMG: 7, FILE: 8 };
 /** Where each drawing is in a row of the sheet. */
 const DRAWINGS = { 256: [40, 40], 48: [336, 248], 32: [412, 264], 16: [472, 280] };
 const ROW = 296;

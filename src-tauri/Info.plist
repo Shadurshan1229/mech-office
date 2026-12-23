@@ -111,6 +111,28 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Word document</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>file-doc.icns</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>docx</string>
+				<string>docm</string>
+				<string>dotx</string>
+			</array>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>org.openxmlformats.wordprocessingml.document</string>
+				<string>org.openxmlformats.wordprocessingml.document.macroenabled</string>
+				<string>org.openxmlformats.wordprocessingml.template</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Presentation</string>
 			<key>CFBundleTypeIconFile</key>
 			<string>file-ppt.icns</string>
