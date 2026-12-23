@@ -2,6 +2,10 @@
 
 The text of a version goes into its release page and into the update window of the app, which shows the list items. Newest first.
 
+## Next
+
+- Preview shows Word documents as pages, with tables, pictures and page numbers
+
 ## 0.3.0
 
 - New Markdown app: write with the finished page beside it, in place of Notes

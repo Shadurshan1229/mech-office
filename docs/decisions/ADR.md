@@ -292,7 +292,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 **Context:** Every file that opens with MECH Office had the logo of the app as its icon, so PDFs and spreadsheets looked the same.
 
 **Decision:**
-- Eight icons: PDF, XLS, CSV, PPT, MD, TXT, IMG and FILE for code. DOC is in the design, but the app cannot open such files, so it is not registered
+- Eight icons: PDF, XLS, CSV, PPT, MD, TXT, IMG and FILE for code. DOC joined them in Phase 15 (ADR-019)
 - The source is one SVG from Figma (`design-system/file-icons.svg`). `scripts/gen-file-icons.mjs` makes an .ico of seven sizes and an .icns of ten from it. Small sizes come from their own drawings
 - One ProgID per icon, not one per extension as in the brief. The result in Explorer is the same. The names from 0.2.0 stay, because Windows stores them as the choice of the user and a new name would lose it
 - CSV got a ProgID of its own. Someone who chose MECH Office for CSV before 0.3.0 sees the XLS icon until they choose it again
@@ -301,3 +301,22 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - The .icns files are packed by our own script on Windows, not by `iconutil`. They lie in `icons/files-mac/`, because the Windows installer takes the whole folder `icons/files/`
 
 **Checked:** In Explorer and Finder with the 0.3.0 installers (Ajai, 2026-12-21).
+
+---
+
+## ADR-019 - Word files in Preview
+
+**Date:** 2026-12-23
+**Status:** Accepted
+
+**Context:** Word was the one common Office type that Preview could not show.
+
+**Decision:**
+- `docx-preview` (Apache-2.0) draws the pages from the file, in the window, without a network. It loads only when a Word file is opened
+- Its style tags would be blocked by our CSP. The text of them goes into style sheets of a shadow root, as in the Markdown editor (ADR-017). The CSP stays as it is. Fonts inside a file would need a hole in it, so they are not used
+- In the trial the library lost colours and fonts, repeated page numbers, put new sections on the wrong page and skipped some text. `wordXml.ts` puts the file in order in memory before the library reads it. The file on disk is only read
+- Page starts come from the places that Word stores in the file. We do not lay out pages ourselves
+- Old .doc files and files with a password get a message. `.doc` is not offered under "Open with"
+- Files that unpack to more than 600 MB are refused
+
+**Consequences:** Pages are close to Word, not identical. Files that store no page starts, as some programs write them, show as long pages between their own page breaks. A missing font is replaced by a similar one, so a page can be longer than the paper. Old vector pictures (EMF, WMF) and charts are not drawn. `jsdom` (MIT) is a new development tool for the tests of `wordXml.ts`, and does not ship.

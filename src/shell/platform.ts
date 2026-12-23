@@ -38,8 +38,9 @@ export const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", ...(IS_MAC ? ["heic", "he
 /** Spreadsheets that the preview window shows. The same list as in src-tauri/src/windows.rs. */
 export const TABLE_EXTENSIONS = ["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
 
-/** PowerPoint, Markdown, text and code, also shown by the preview window. The same lists as in windows.rs. */
+/** PowerPoint, Word, Markdown, text and code, also shown by the preview window. The same lists as in windows.rs. */
 export const SLIDE_EXTENSIONS = ["pptx", "pptm", "ppsx", "ppt"];
+export const WORD_EXTENSIONS = ["docx", "docm", "dotx", "doc"];
 export const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx"];
 export const CODE_EXTENSIONS = (
   "txt log json jsonc xml yml yaml toml ini conf properties env html htm css scss less js mjs cjs jsx ts mts cts tsx vue svelte py rb php java kt kts " +

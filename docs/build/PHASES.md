@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
-Last updated: 2026-12-21
-Current phase: none. Phases 1-14 are complete on Windows 11 and macOS. File type icons (ADR-018) are checked in Explorer and Finder (Ajai, 2026-12-21). Version 0.3.0 is published.
+Last updated: 2026-12-23
+Current phase: 15 (Word files in Preview), waiting for the check on macOS. Phases 1-14 are complete on Windows 11 and macOS. File type icons (ADR-018) are checked in Explorer and Finder (Ajai, 2026-12-21). Version 0.3.0 is published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -254,6 +254,25 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 **Not in this phase:** editing HTML with its own design, Mermaid diagrams, formulas, text compare, JSON tools, sync, opening Word files.
 
 **Completion criteria:** On Windows 11 and macOS: a document with headings, a table, code and a picture is written, saved, opened again, and exported to PDF, Word and HTML. Each result opens without errors in another program.
+
+---
+
+## Phase 15 - Word files in Preview
+
+**Goal:** Look at a Word file without Word, in MECH Office Preview (ADR-019).
+
+- [x] Trial of the library on sample documents, compared with LibreOffice
+- [x] Pages with headings, lists, tables, pictures, headers, footers and footnotes. Real page numbers
+- [x] Pages start where Word started them when it saved the file. Portrait and landscape in one document
+- [x] Wide pages fit the window. Links inside the document work, other addresses are copied
+- [x] Clear messages for old .doc files, files with a password and damaged files
+- [x] DOC icon and "Open with" for .docx, .docm and .dotx on both systems
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+**Not in this phase:** editing, comments and tracked changes in the margin (the page shows the text with all changes accepted), .odt, .rtf, fonts stored inside the file.
+
+**Completion criteria:** On Windows 11 and macOS: a document with headings, a table, a picture and page numbers opens from "Open with" and looks close to Word.
 
 ---
 

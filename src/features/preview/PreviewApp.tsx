@@ -17,6 +17,7 @@ import { SheetPreview } from "./SheetPreview";
 // These bring large libraries along. Other files open faster without them.
 const TextPreview = lazy(() => import("./TextPreview").then((m) => ({ default: m.TextPreview })));
 const SlidesPreview = lazy(() => import("./SlidesPreview").then((m) => ({ default: m.SlidesPreview })));
+const WordPreview = lazy(() => import("./WordPreview").then((m) => ({ default: m.WordPreview })));
 
 /** Escape, or Ctrl/Cmd W: a preview goes away as quickly as it came. */
 function useCloseKeys() {
@@ -77,6 +78,7 @@ export function PreviewApp() {
         <Suspense fallback={null}>
           {file && (file.kind === "markdown" || file.kind === "code") && <TextPreview file={file} onFacts={showFacts} />}
           {file?.kind === "slides" && <SlidesPreview onFacts={showFacts} />}
+          {file?.kind === "word" && <WordPreview onFacts={showFacts} />}
         </Suspense>
       </main>
     </div>

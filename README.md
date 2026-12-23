@@ -7,7 +7,7 @@ Fast PDF tools for Windows 11 and macOS that run on your own computer. No upload
 - **Compress**, with the result shown before you save
 - **Images**: get the pictures out of a PDF, turn images into a PDF, or pages into images
 - **Sign** with a drawn, typed or imported signature
-- **MECH Office Preview**: a small, fast window for PDFs, Excel (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`), OpenDocument (`.ods`), CSV, PowerPoint, Markdown, code and images, without opening the full app
+- **MECH Office Preview**: a small, fast window for PDFs, Excel (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`), OpenDocument (`.ods`), CSV, Word, PowerPoint, Markdown, code and images, without opening the full app
 - **Markdown**: write with the finished page beside it, save as PDF, Word or HTML, and turn web pages into Markdown
 
 Originals are never changed: every result is a new file. Only Save in the Markdown editor writes to the file you opened.

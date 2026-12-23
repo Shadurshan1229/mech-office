@@ -20,6 +20,7 @@ const PREVIEW: &str = "preview-";
 
 const TABLES: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
 const SLIDES: &[&str] = &["pptx", "pptm", "ppsx", "ppt"];
+const WORD: &[&str] = &["docx", "docm", "dotx", "doc"];
 const MARKDOWN: &[&str] = &["md", "markdown", "mdx"];
 const CODE: &[&str] = &[
     "txt",
@@ -106,6 +107,7 @@ pub enum Kind {
     Table,
     Image,
     Slides,
+    Word,
     Markdown,
     /// Any other text, code or not.
     Code,
@@ -126,6 +128,8 @@ impl Kind {
             Some(Self::Table)
         } else if SLIDES.contains(&extension) {
             Some(Self::Slides)
+        } else if WORD.contains(&extension) {
+            Some(Self::Word)
         } else if MARKDOWN.contains(&extension) {
             Some(Self::Markdown)
         } else if CODE.contains(&extension) {
@@ -379,6 +383,15 @@ pub async fn preview_slides(
     Ok(tauri::ipc::Response::new(bytes))
 }
 
+#[tauri::command]
+pub async fn preview_word(
+    window: WebviewWindow,
+    previews: State<'_, Previews>,
+) -> Result<tauri::ipc::Response, EngineError> {
+    let bytes = read_own(&window, &previews, &[Kind::Word], document::read_word).await?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 /// The path of a picture that a Markdown file shows, if it is beside that file.
 #[tauri::command]
 pub async fn preview_picture(
@@ -441,6 +454,7 @@ mod tests {
         assert_eq!(Kind::of(Path::new("c.csv")), Some(Kind::Table));
         assert_eq!(Kind::of(Path::new("d.jpeg")), Some(Kind::Image));
         assert_eq!(Kind::of(Path::new("d.PPTX")), Some(Kind::Slides));
+        assert_eq!(Kind::of(Path::new("d.Docx")), Some(Kind::Word));
         assert_eq!(Kind::of(Path::new("README.md")), Some(Kind::Markdown));
         assert_eq!(Kind::of(Path::new("main.rs")), Some(Kind::Code));
         assert_eq!(Kind::of(Path::new("x/Dockerfile")), Some(Kind::Code));

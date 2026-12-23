@@ -75,6 +75,12 @@ pub enum EngineError {
     SlidesOld,
     #[error("This presentation is damaged or is not a PowerPoint file.")]
     SlidesDamaged,
+    #[error(
+        "This is an old Word file (.doc), or it is protected with a password. Save it as .docx without a password to preview it."
+    )]
+    WordOld,
+    #[error("This document is damaged or is not a Word file.")]
+    WordDamaged,
     #[error("This file is too large to preview.")]
     PreviewTooLarge,
     #[error("This file is larger than 4 MB. That is too much for the editor.")]
@@ -123,6 +129,8 @@ impl EngineError {
             Self::NotText => "not_text",
             Self::SlidesOld => "slides_old",
             Self::SlidesDamaged => "slides_damaged",
+            Self::WordOld => "word_old",
+            Self::WordDamaged => "word_damaged",
             Self::PreviewTooLarge => "preview_too_large",
             Self::TextTooLarge => "text_too_large",
             Self::FileReadOnly => "file_read_only",

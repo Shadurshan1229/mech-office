@@ -1,4 +1,4 @@
-//! Text, Markdown, code and PowerPoint files for the preview window. Read only.
+//! Text, Markdown, code, PowerPoint and Word files for the preview window. Read only.
 //! The window formats and draws them. It gets the content of its own file and no path to others.
 
 use std::io::Read;
@@ -11,9 +11,9 @@ use crate::sheets::decode;
 
 /// More text than this is cut off. Nobody reads it in a preview, and it would be slow.
 const MAX_TEXT: usize = 4 * 1024 * 1024;
-const MAX_SLIDES: u64 = 300 * 1024 * 1024;
+const MAX_OFFICE: u64 = 300 * 1024 * 1024;
 
-/// How zip files start (.pptx), and how old Office files and protected ones start.
+/// How zip files start (.pptx, .docx), and how old Office files and protected ones start.
 const ZIP: &[u8] = b"PK";
 const OLD_OFFICE: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0];
 
@@ -65,21 +65,34 @@ pub fn read_text(path: &Path) -> Result<TextFile, EngineError> {
     read_text_up_to(path, MAX_TEXT)
 }
 
-pub fn read_slides(path: &Path) -> Result<Vec<u8>, EngineError> {
+/// A PowerPoint or Word file as it is. The errors say what is wrong with one that is old, or no such file.
+fn read_office(
+    path: &Path,
+    old: EngineError,
+    damaged: EngineError,
+) -> Result<Vec<u8>, EngineError> {
     let size = std::fs::metadata(path)
         .map_err(EngineError::from_file_io)?
         .len();
-    if size > MAX_SLIDES {
+    if size > MAX_OFFICE {
         return Err(EngineError::PreviewTooLarge);
     }
     let bytes = std::fs::read(path).map_err(EngineError::from_file_io)?;
     if bytes.starts_with(OLD_OFFICE) {
-        Err(EngineError::SlidesOld)
+        Err(old)
     } else if !bytes.starts_with(ZIP) {
-        Err(EngineError::SlidesDamaged)
+        Err(damaged)
     } else {
         Ok(bytes)
     }
+}
+
+pub fn read_slides(path: &Path) -> Result<Vec<u8>, EngineError> {
+    read_office(path, EngineError::SlidesOld, EngineError::SlidesDamaged)
+}
+
+pub fn read_word(path: &Path) -> Result<Vec<u8>, EngineError> {
+    read_office(path, EngineError::WordOld, EngineError::WordDamaged)
 }
 
 /// A picture next to a Markdown file. Only relative addresses count: a full one could
@@ -143,6 +156,8 @@ mod tests {
             Err(EngineError::SlidesOld)
         ));
         assert!(matches!(read(b"hello"), Err(EngineError::SlidesDamaged)));
+        let word = read_word(&file("a.docx", &[0xD0, 0xCF, 0x11, 0xE0]));
+        assert!(matches!(word, Err(EngineError::WordOld)));
     }
 
     #[test]

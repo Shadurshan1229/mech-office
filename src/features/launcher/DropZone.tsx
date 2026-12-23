@@ -19,7 +19,7 @@ export function DropZone() {
       </span>
       <div className="flex flex-col gap-1">
         <p className="t-label-lg text-text-primary">Drop files here</p>
-        <p className="t-body-sm text-text-secondary">PDF, PowerPoint, Excel, Markdown, code and images. Nothing leaves this machine.</p>
+        <p className="t-body-sm text-text-secondary">PDF, Word, PowerPoint, Excel, Markdown, code and images. Nothing leaves this machine.</p>
       </div>
       <span className="flex-1" />
       <span className="t-mono-caps text-text-secondary whitespace-nowrap">{MOD_LABEL} O</span>

@@ -137,6 +137,7 @@ pub fn run() {
             windows::open_in_office,
             windows::preview_text,
             windows::preview_slides,
+            windows::preview_word,
             windows::preview_picture,
             windows::open_table,
             windows::table_size,

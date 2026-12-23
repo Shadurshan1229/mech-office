@@ -17,7 +17,7 @@ export const APPS: SuiteApp[] = [
   },
   {
     name: "Preview",
-    blurb: "PowerPoint, Excel, Markdown and code",
+    blurb: "Word, PowerPoint, Excel, Markdown and code",
     icon: Eye,
     tag: `${MOD_LABEL} 3`,
     open: () => void pickAndPreview(),
