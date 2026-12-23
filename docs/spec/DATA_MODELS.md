@@ -25,6 +25,7 @@ App data dir: `%APPDATA%\MECH Office\` on Windows, `~/Library/Application Suppor
 | compressPreset | `'light' \| 'balanced' \| 'strong'` | yes | Default `balanced` |
 | openFilesIn | `'preview' \| 'office'` | yes | Default `preview`. For PDFs and images from Explorer or Finder. Also read by Rust (ADR-014) |
 | checkForUpdates | boolean | yes | Default `true` (ADR-012) |
+| testVersions | boolean | yes | Default `false`. Also offers test versions (ADR-020) |
 | recentLimit | number | yes | Default `20` |
 
 Validate with Zod on load. On invalid or missing file, fall back to defaults and rewrite.

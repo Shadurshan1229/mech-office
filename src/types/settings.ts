@@ -23,6 +23,8 @@ export const SettingsSchema = z.object({
   /** Where PDFs and images from Explorer or Finder open. Read by the Rust side (windows.rs). */
   openFilesIn: z.enum(["preview", "office"]).default("preview").catch("preview"),
   checkForUpdates: z.boolean().default(true).catch(true),
+  /** Also offer versions that are still being tested (ADR-020). */
+  testVersions: z.boolean().default(false).catch(false),
   recentLimit: z.number().int().min(1).max(100).default(20).catch(20),
 });
 

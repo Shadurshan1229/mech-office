@@ -320,3 +320,20 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Files that unpack to more than 600 MB are refused
 
 **Consequences:** Pages are close to Word, not identical. Files that store no page starts, as some programs write them, show as long pages between their own page breaks. A missing font is replaced by a similar one, so a page can be longer than the paper. Old vector pictures (EMF, WMF) and charts are not drawn. `jsdom` (MIT) is a new development tool for the tests of `wordXml.ts`, and does not ship.
+
+---
+
+## ADR-020 - Test versions as updates
+
+**Date:** 2026-12-23
+**Status:** Accepted (Ajai). Adds to ADR-012
+
+**Context:** Trying a draft meant downloading and installing it by hand on both computers. Drafts can only be read when signed in to GitHub, and the app must not hold such a login.
+
+**Decision:**
+- A switch, "Get test versions", off by default. With it on, the app also reads `latest.json` of the release "test" and offers the higher of the two versions. If that file cannot be read, only the normal answer counts
+- Test versions are named `0.5.0-beta.1` and published as pre-releases, which GitHub leaves out of "latest". So copies without the switch never see them
+- The workflow offers one only when both installers are there
+- Same key, same signature check, same window, same file with code (`updates.rs`). Nothing more is sent
+
+**Consequences:** Test versions are public for anyone who looks at the releases page. Switching off does not go back to an older version. The final version is built again from the same code, so it is a different file from the one that was tested.

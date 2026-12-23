@@ -3,7 +3,7 @@ import { resolveResource } from "@tauri-apps/api/path";
 import { Info, Keyboard, PenTool, Settings, Shield, SlidersHorizontal, Sun, type LucideIcon } from "lucide-react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
-import { PDFIUM_VERSION, STAGE } from "../../lib/about";
+import { PDFIUM_VERSION, versionLabel } from "../../lib/about";
 import { revealFile } from "../../store/saveActions";
 import { useUi, type SettingsPage } from "../../store/ui";
 import { useAppFolder, useAppVersion } from "../../lib/appInfo";
@@ -18,6 +18,7 @@ import {
   ReopenRow,
   SaveLocationRow,
   SuffixRow,
+  TestVersionsRow,
   ThemeRow,
   UpdateCheckRow,
   VersionRow,
@@ -91,6 +92,7 @@ function About() {
     <>
       <Group label="MECH OFFICE">
         <VersionRow version={version} />
+        <TestVersionsRow />
         <Row title="PDF engine" hint="Opens, draws and checks every PDF on this device.">
           {value(`PDFium ${PDFIUM_VERSION}`)}
         </Row>
@@ -149,7 +151,7 @@ export function SettingsScreen() {
       {/* The key starts every page at its top. */}
       <div key={active} className="flex min-w-0 flex-1 flex-col gap-7 overflow-y-auto bg-bg-raised px-12 py-8">
         <header className="flex shrink-0 flex-col gap-1.5">
-          <p className="t-mono-caps m-0 text-text-signal">MECH OFFICE{version && ` · ${version} ${STAGE}`}</p>
+          <p className="t-mono-caps m-0 text-text-signal">MECH OFFICE{version && ` · ${versionLabel(version)}`}</p>
           <h1 className="t-display-lg m-0 text-text-primary">{page.name}</h1>
         </header>
         <Content />

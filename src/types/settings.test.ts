@@ -12,6 +12,7 @@ describe("parseSettings", () => {
       compressPreset: "balanced",
       openFilesIn: "preview",
       checkForUpdates: true,
+      testVersions: false,
       recentLimit: 20,
     });
   });

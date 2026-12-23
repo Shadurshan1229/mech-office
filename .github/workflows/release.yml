@@ -1,4 +1,5 @@
 # Builds both installers for a version tag and puts them in a draft release. See docs/build/RELEASING.md.
+# A test version (v0.5.0-beta.1) is published as a pre-release and offered to people who asked for test versions (ADR-020).
 name: Release
 on:
   push:
@@ -43,5 +44,25 @@ jobs:
           releaseName: MECH Office __VERSION__
           releaseBody: ${{ steps.notes.outputs.text }}
           releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-beta.') }}
           updaterJsonPreferNsis: true
           args: --config src-tauri/tauri.release.conf.json
+
+  # Only when both installers are there. The app reads latest.json of the release "test".
+  offer-test-version:
+    needs: build
+    if: contains(github.ref_name, '-beta.')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish as a pre-release and offer it
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern latest.json
+          test "$(jq -r .version latest.json)" = "${GITHUB_REF_NAME#v}"
+          jq -e '.platforms | has("windows-x86_64") and has("darwin-aarch64")' latest.json
+          gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease --latest=false
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Test versions" --notes "The app looks here when \"Get test versions\" is on. The installers are in the pre-releases."
+          gh release upload test latest.json --clobber

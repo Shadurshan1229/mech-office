@@ -2256,6 +2256,7 @@ dependencies = [
  "pdfium-render",
  "png",
  "rayon",
+ "semver",
  "serde",
  "serde_json",
  "tauri",

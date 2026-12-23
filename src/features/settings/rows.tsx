@@ -6,7 +6,7 @@ import { Select } from "../../components/Select";
 import { PRESETS, type PresetId } from "../../lib/compress";
 import { fileName } from "../../lib/format";
 import { toolName } from "../../lib/outputName";
-import { STAGE } from "../../lib/about";
+import { versionLabel } from "../../lib/about";
 import { IS_MAC } from "../../shell/platform";
 import { useRecent } from "../../store/recent";
 import { pickFolder } from "../../store/saveActions";
@@ -175,10 +175,27 @@ export function VersionRow({ version }: { version: string | null }) {
   }[status];
   const busy = status === "checking" || status === "installing";
   return (
-    <Row title={`Version ${version ?? "-"} ${STAGE.toLowerCase()}`} hint={hint}>
+    <Row title={`Version ${version ? versionLabel(version).toLowerCase() : "-"}`} hint={hint}>
       <Button variant="secondary" disabled={busy} onClick={() => void (status === "available" ? setOpen(true) : check())}>
         {status === "available" || status === "installing" ? "See what is new" : "Check for updates"}
       </Button>
+    </Row>
+  );
+}
+
+export function TestVersionsRow() {
+  const [wanted, setWanted] = useSetting("testVersions");
+  return (
+    <Row title="Get test versions" hint="Offers versions before they are finished, which can have faults. If you switch this off, you keep the one you have until a newer finished one is out.">
+      <Checkbox
+        label="Get test versions"
+        hideLabel
+        checked={wanted}
+        onChange={(on) => {
+          setWanted(on);
+          useUpdates.getState().forget();
+        }}
+      />
     </Row>
   );
 }

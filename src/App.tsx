@@ -5,7 +5,7 @@ import { Launcher } from "./features/launcher/Launcher";
 import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
-import { STAGE } from "./lib/about";
+import { versionLabel } from "./lib/about";
 import { useAppFolder, useAppVersion } from "./lib/appInfo";
 import { formatBytes, pagesLabel } from "./lib/format";
 import { countWords, wordsLabel } from "./lib/words";
@@ -99,7 +99,7 @@ function useVersionLabel(): string {
   const version = useAppVersion();
   const { status, version: newer } = useUpdates();
   const news = newer ? `${newer} AVAILABLE` : status === "latest" ? "UP TO DATE" : null;
-  return [news, version && `${version} ${STAGE}`].filter(Boolean).join("   ·   ");
+  return [news, version && versionLabel(version)].filter(Boolean).join("   ·   ");
 }
 
 /** Images to PDF has no document behind it, so it gets its own frame. */

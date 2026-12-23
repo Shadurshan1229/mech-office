@@ -20,4 +20,17 @@ The repository must be public: installed copies download from its releases page 
 4. Install both from the draft and try them
 5. Publish the release. Its text comes from `CHANGELOG.md`. From then on it is offered as an update
 
+## A test version
+
+For trying something on real computers before it is finished (ADR-020). It is public, but only offered to copies where Settings > About > "Get test versions" is on.
+
+1. `npm version 0.5.0-beta.1 --no-git-tag-version`, then `beta.2` and so on. Its text is the section `## 0.5.0` in `CHANGELOG.md`, or one of its own
+2. Commit, `git tag v0.5.0-beta.1`, push both as above
+3. When both installers are built, the workflow publishes them as a pre-release and copies `latest.json` to the release "test". Never delete that release: the app looks there
+4. The final version is a normal release, `0.5.0`. It is higher than its test versions, so everyone gets it
+
+Always use `-beta.<number>`: the workflow and the order of versions depend on it.
+
+## Taking back
+
 Installed copies only update to higher version numbers. To take back a bad release, publish a higher one.

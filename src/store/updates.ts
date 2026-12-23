@@ -26,6 +26,8 @@ type UpdatesState = {
   setOpen: (open: boolean) => void;
   /** Quiet checks keep a failure to themselves, such as no internet at start. */
   check: (quiet?: boolean) => Promise<void>;
+  /** The last answer no longer counts, because other versions are wanted now. */
+  forget: () => void;
   install: () => Promise<void>;
   later: () => void;
 };
@@ -59,12 +61,21 @@ export const useUpdates = create<UpdatesState>((set, get) => ({
     if (!IN_TAURI || status === "checking" || status === "installing") return;
     set({ status: "checking" });
     try {
-      const found = await invoke<{ version: string; notes: string | null } | null>("check_update");
+      const { testVersions } = useSettings.getState().settings;
+      const found = await invoke<{ version: string; notes: string | null } | null>("check_update", {
+        testVersions,
+      });
+      // Switched while the answer was on its way.
+      if (testVersions !== useSettings.getState().settings.testVersions) return set({ status: "idle", version: null, notes: null });
       set({ status: found ? "available" : "latest", version: found?.version ?? null, notes: found?.notes ?? null, hidden: false });
     } catch (e) {
       set({ status: "idle", version: null, notes: null });
       if (!quiet) useUi.getState().showNotice(message(e));
     }
+  },
+
+  forget: () => {
+    if (["latest", "available"].includes(get().status)) set({ status: "idle", version: null, notes: null, open: false });
   },
 
   install: async () => {

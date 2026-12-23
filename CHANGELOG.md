@@ -2,6 +2,10 @@
 
 The text of a version goes into its release page and into the update window of the app, which shows the list items. Newest first.
 
+## Next
+
+- New switch in Settings > About: get test versions as updates
+
 ## 0.4.0
 
 - Preview shows Word documents as pages, with tables, pictures and page numbers
