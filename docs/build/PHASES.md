@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-23
-Current phase: none. Phases 1-15 are complete on Windows 11 and macOS. Version 0.4.0 is published. The switch for test versions (ADR-020) comes with the next version.
+Current phase: none. Phases 1-15 are complete on Windows 11 and macOS. Version 0.4.1 is published, with the switch for test versions (ADR-020).
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
