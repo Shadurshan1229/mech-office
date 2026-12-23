@@ -2,9 +2,10 @@
 
 The text of a version goes into its release page and into the update window of the app, which shows the list items. Newest first.
 
-## Next
+## 0.4.0
 
 - Preview shows Word documents as pages, with tables, pictures and page numbers
+- Word files have their own icon and "Open with MECH Office"
 
 ## 0.3.0
 
