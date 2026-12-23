@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-23
-Current phase: 15 (Word files in Preview), waiting for the check on macOS. Phases 1-14 are complete on Windows 11 and macOS. File type icons (ADR-018) are checked in Explorer and Finder (Ajai, 2026-12-21). Version 0.3.0 is published.
+Current phase: none. Phases 1-15 are complete on Windows 11 and macOS. Version 0.4.0 is published. The switch for test versions (ADR-020) comes with the next version.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -257,7 +257,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
-## Phase 15 - Word files in Preview
+## Phase 15 - Word files in Preview (COMPLETE)
 
 **Goal:** Look at a Word file without Word, in MECH Office Preview (ADR-019).
 
@@ -268,7 +268,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] Clear messages for old .doc files, files with a password and damaged files
 - [x] DOC icon and "Open with" for .docx, .docm and .dotx on both systems
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-23)
 
 **Not in this phase:** editing, comments and tracked changes in the margin (the page shows the text with all changes accepted), .odt, .rtf, fonts stored inside the file.
 
