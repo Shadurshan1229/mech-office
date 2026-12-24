@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-23
-Current phase: 16-18 (Write, Grid, Deck), built together on 2026-12-24. Tested on Windows 11, the test on macOS is open. Phases 1-15 are complete. Version 0.4.1 is published.
+Current phase: none open. Phases 1-18 are complete. Version 0.4.1 is published, 0.5.0-beta.1 (Write, Grid, Deck) is out as a test version.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -276,7 +276,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
-## Phase 16 - Write (IN PROGRESS)
+## Phase 16 - Write (COMPLETE)
 
 **Goal:** Edit Word files without Word (ADR-021).
 
@@ -285,9 +285,9 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] Outline, find and replace, word count
 - [x] Export to PDF and Markdown
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-24)
 
-## Phase 17 - Grid (IN PROGRESS)
+## Phase 17 - Grid (COMPLETE)
 
 **Goal:** Edit Excel files without Excel (ADR-021).
 
@@ -297,9 +297,9 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] A message names what a file has and the copy will not have
 - [x] Export to PDF and CSV
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-24)
 
-## Phase 18 - Deck (IN PROGRESS)
+## Phase 18 - Deck (COMPLETE)
 
 **Goal:** Edit and show PowerPoint files without PowerPoint (ADR-021).
 
@@ -308,7 +308,7 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 - [x] Show on the full screen, find and replace
 - [x] Export to PDF
 - [x] Tested on Windows 11
-- [ ] Tested on macOS
+- [x] Tested on macOS (Ajai, 2026-12-24)
 
 **Completion criteria for 16-18:** On Windows 11 and macOS: a file from Office is opened, changed, saved as a copy, exported to PDF, and the copy opens in another program. The first file is unchanged.
 

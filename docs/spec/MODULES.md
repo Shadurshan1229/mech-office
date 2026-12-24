@@ -66,10 +66,10 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 
 | Module | Status | Phase | Depends on | Notes |
 |---|---|---|---|---|
-| Shared base | IN PROGRESS | 16 | Settings store | `store/office.ts`, `features/office/`, `office.rs`. Tabs, saving to a copy, drafts, export window |
-| Write | IN PROGRESS | 16 | Shared base | `features/write/`. Documents, export to PDF and Markdown |
-| Grid | IN PROGRESS | 17 | Shared base | `features/grid/`, `src-tauri/src/grid/`. Workbooks, export to PDF and CSV |
-| Deck | IN PROGRESS | 18 | Shared base | `features/deck/`. Presentations, full screen show, export to PDF |
+| Shared base | COMPLETE | 16 | Settings store | `store/office.ts`, `features/office/`, `office.rs`. Tabs, saving to a copy, drafts, export window |
+| Write | COMPLETE | 16 | Shared base | `features/write/`. Documents, export to PDF and Markdown |
+| Grid | COMPLETE | 17 | Shared base | `features/grid/`, `src-tauri/src/grid/`. Workbooks, export to PDF and CSV |
+| Deck | COMPLETE | 18 | Shared base | `features/deck/`. Presentations, full screen show, export to PDF |
 
 ### Deferred
 
