@@ -312,19 +312,27 @@ async function writeTabs(): Promise<void> {
   }
 }
 
-/** Long documents take a moment to write, so drafts wait for a pause. */
-const DRAFT_MS = 6000;
+/** Long documents take a moment to write, so drafts wait for a pause, but not for ever. */
+const PAUSE_MS = 2000;
+const LONGEST_MS = 20000;
 
 function watch(): void {
   let timer: number | undefined;
   let tabTimer: number | undefined;
   let versions = "";
+  /** When the oldest change happened that is in no draft. */
+  let since: number | null = null;
   useOffice.subscribe(({ docs }) => {
     const now = docs.map((d) => `${d.id}${d.version}`).join();
     if (now !== versions) {
       versions = now;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => void keepOfficeWork(), DRAFT_MS);
+      since ??= Date.now();
+      const wait = Math.max(0, Math.min(PAUSE_MS, since + LONGEST_MS - Date.now()));
+      timer = window.setTimeout(() => {
+        since = null;
+        void keepOfficeWork();
+      }, wait);
     }
     window.clearTimeout(tabTimer);
     tabTimer = window.setTimeout(() => void (drafting = drafting.then(writeTabs, writeTabs)), 500);
