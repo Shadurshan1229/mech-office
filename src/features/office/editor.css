@@ -43,3 +43,15 @@
   border-radius: var(--radius-none);
   box-shadow: none;
 }
+/* Radios are square everywhere in the app. */
+:is(.docx-editor, .pptx-editor) input[type="radio"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-base);
+}
+:is(.docx-editor, .pptx-editor) input[type="radio"]:checked {
+  border: 4px solid var(--border-signal);
+}
