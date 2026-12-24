@@ -1,0 +1,44 @@
+/* Sheets on paper (export.rs). White in both themes, like every PDF page (ADR-010). */
+
+.grid-print {
+  break-after: page;
+  color: black;
+}
+.grid-print:last-child {
+  break-after: auto;
+}
+.grid-print h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-grotesk);
+  font-weight: 500;
+  font-size: 16px;
+}
+.grid-print table {
+  table-layout: fixed;
+  border-collapse: collapse;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.grid-print thead {
+  display: table-header-group;
+}
+.grid-print tr {
+  break-inside: avoid;
+}
+.grid-print td {
+  height: 22px;
+  padding: 3px 7px;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  vertical-align: bottom;
+  white-space: pre;
+}
+.grid-print td.number {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+.grid-print table.lines td {
+  border: var(--stroke-thin) solid var(--border-default);
+}

@@ -1,0 +1,45 @@
+/* The parts that the Word and PowerPoint editors draw themselves, in our tokens. Pages and slides stay paper in both themes (ADR-010). */
+:is(.docx-editor.docx-editor, .pptx-editor.pptx-editor) {
+  --doc-primary: var(--bg-signal);
+  --doc-primary-hover: var(--bg-signal-hover);
+  --doc-primary-light: var(--bg-signal-subtle);
+  --doc-on-primary: var(--text-on-signal);
+  --doc-accent: var(--border-signal);
+  --doc-accent-bg: var(--bg-signal-subtle);
+  --doc-bg: var(--bg-raised);
+  --doc-bg-subtle: var(--bg-raised);
+  --doc-bg-hover: var(--bg-hover);
+  --doc-bg-input: var(--bg-base);
+  --doc-card: var(--bg-base);
+  --doc-surface: var(--bg-base);
+  --doc-text: var(--text-primary);
+  --doc-text-muted: var(--text-secondary);
+  --doc-text-subtle: var(--text-secondary);
+  --doc-text-placeholder: var(--text-muted);
+  --doc-border: var(--border-default);
+  --doc-border-light: var(--border-default);
+  --doc-border-dark: var(--border-default);
+  --doc-border-input: var(--border-default);
+  --doc-error: var(--text-error);
+  --doc-error-bg: var(--bg-error-subtle);
+  --doc-focus-ring: var(--focus-ring);
+  --doc-overlay: var(--bg-scrim);
+  --doc-anchor-highlight-color: var(--border-signal);
+  --doc-refresh-highlight-color: var(--border-signal);
+  --doc-cell-selection: var(--bg-signal-subtle);
+  --doc-shadow: transparent;
+  --doc-shadow-lg: none;
+  --doc-shadow-subtle: transparent;
+  --doc-card-shadow: none;
+  --doc-card-shadow-strong: none;
+  --doc-caret: var(--border-signal);
+  --doc-selection: var(--focus-ring);
+  --doc-selection-mark: var(--border-signal);
+  --radius: var(--radius-none);
+  font-family: var(--font-body);
+}
+:is(.docx-editor.docx-editor, .pptx-editor.pptx-editor),
+:is(.docx-editor.docx-editor, .pptx-editor.pptx-editor) * {
+  border-radius: var(--radius-none);
+  box-shadow: none;
+}

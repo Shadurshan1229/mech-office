@@ -70,13 +70,13 @@ pub enum EngineError {
     #[error("There is no text to show in this file.")]
     NotText,
     #[error(
-        "This is an old PowerPoint file (.ppt), or it is protected with a password. Save it as .pptx without a password to preview it."
+        "This is an old PowerPoint file (.ppt), or it is protected with a password. Save it as .pptx without a password to open it here."
     )]
     SlidesOld,
     #[error("This presentation is damaged or is not a PowerPoint file.")]
     SlidesDamaged,
     #[error(
-        "This is an old Word file (.doc), or it is protected with a password. Save it as .docx without a password to preview it."
+        "This is an old Word file (.doc), or it is protected with a password. Save it as .docx without a password to open it here."
     )]
     WordOld,
     #[error("This document is damaged or is not a Word file.")]

@@ -1,3 +1,5 @@
+/* The editors of Write and Deck come below our own classes. */
+@layer theme, base, docx, pptx, components, utilities;
 @import "tailwindcss";
 @import "./fonts.css";
 @import "./tokens.css" layer(base);

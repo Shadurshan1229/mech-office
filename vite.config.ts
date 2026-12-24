@@ -9,6 +9,8 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(() => ({
   plugins: [react(), tailwindcss()],
 
+  resolve: { alias: { "@docx-editor.dev/fonts": new URL("src/features/deck/noFonts.ts", import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:)/, "").replaceAll("%20", " ") } },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors

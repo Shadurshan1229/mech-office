@@ -154,6 +154,7 @@ pub fn run() {
             office::open_office,
             office::save_office,
             office::export_office,
+            office::export_pages_pdf,
             office::write_office_draft,
             office::read_office_draft,
             office::keep_office_drafts,

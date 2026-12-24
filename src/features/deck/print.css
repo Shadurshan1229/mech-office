@@ -1,0 +1,4 @@
+/* Slides on paper bring everything with them. Text keeps its spaces as in the editor. */
+.print-page > svg {
+  display: block;
+}

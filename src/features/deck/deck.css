@@ -1,0 +1,47 @@
+@import "@pptx-editor.dev/core/styles/editor.css" layer(pptx);
+@import "../office/editor.css";
+
+/* The slides on the left (Figma 77:1029): number, then a thumbnail with a full border. */
+.deck .pptx-rail {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-base);
+}
+.deck .pptx-rail__list {
+  padding: 14px;
+}
+.deck .pptx-rail__number {
+  font-family: var(--font-mono);
+}
+.deck .pptx-rail__thumb {
+  border: 1px solid var(--border-default);
+}
+.deck .pptx-rail__item:is([aria-current="true"], [aria-selected="true"]) .pptx-rail__thumb {
+  border-color: var(--border-signal);
+  outline: 1px solid var(--border-signal);
+}
+.deck .pptx-rail__item[data-drop="before"] .pptx-rail__thumb,
+.deck .pptx-rail__item[data-drop="after"] .pptx-rail__thumb {
+  outline: 2px dashed var(--border-signal);
+}
+.deck .pptx-notes {
+  border: 0;
+  background: var(--bg-base);
+}
+.deck .pptx-notes {
+  margin: 0;
+}
+.deck .deck-two .pptx-layout-gallery__grid {
+  grid-template-columns: 1fr 1fr;
+}
+.deck .deck-two.pptx-layout-gallery {
+  padding: 0;
+}
+/* Our own panel leads to the chart settings, so the tabs of the editor's panel are not needed. */
+.deck .pptx-panel__head {
+  display: none;
+}
+.deck :is(.pptx-surface__handle--rot, .pptx-surface__handle--adjust) {
+  fill: var(--border-signal);
+  stroke: white;
+}

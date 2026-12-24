@@ -53,3 +53,23 @@ body {
 .md-print .md-copy {
   display: none;
 }
+
+/* Finished pages (pagesPdf.ts). Each one starts at the top left of a sheet, and office.rs cuts the sheet to its size. */
+.print-page {
+  position: relative;
+  break-after: page;
+  break-inside: avoid;
+  overflow: hidden;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* The editors place their pages on a long canvas. Here, each has its own paper. */
+.print-page > * {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+.print-page:last-child {
+  break-after: auto;
+}

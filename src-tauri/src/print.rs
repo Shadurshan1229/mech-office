@@ -31,6 +31,8 @@ pub struct Sheet {
 pub struct Content {
     pub title: String,
     pub html: String,
+    /// The style sheet that finished pages need: "word", "slides" or "grid". Markdown has none.
+    pub look: Option<String>,
 }
 
 struct Job {
