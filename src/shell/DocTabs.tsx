@@ -28,8 +28,8 @@ function Tab({
     <div
       title={title}
       onAuxClick={(e) => e.button === 1 && onClose()}
-      className={`flex min-w-16 max-w-55 items-center border transition-colors duration-150 ${
-        active ? "border-border-default bg-bg-raised" : "border-transparent hover:bg-bg-hover"
+      className={`flex max-w-55 items-center border transition-colors duration-150 ${
+        active ? "shrink-0 border-border-default bg-bg-raised" : "min-w-16 border-transparent hover:bg-bg-hover"
       }`}
     >
       <button
@@ -53,7 +53,7 @@ function Tab({
   );
 }
 
-/** Open documents (Figma 129:981). Active tab = raised fill + full border. Tabs shrink to fit. */
+/** Open documents (Figma 129:981). Active tab = raised fill + full border. Tabs shrink to fit, all but the active one. */
 export function DocTabs() {
   const docs = useDocuments((s) => s.docs);
   const activeId = useDocuments((s) => s.activeId);

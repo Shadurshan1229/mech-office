@@ -23,10 +23,15 @@ type UiState = {
   notice: string | null;
   showNotice: (message: string) => void;
   clearNotice: () => void;
+  /** A short message that goes away by itself. */
+  tip: string | null;
+  showTip: (message: string) => void;
   /** A file is being dragged over the window. */
   dragging: boolean;
   setDragging: (d: boolean) => void;
 };
+
+let tipTimer: number | undefined;
 
 export const useUi = create<UiState>((set) => ({
   screen: "home",
@@ -43,6 +48,12 @@ export const useUi = create<UiState>((set) => ({
   notice: null,
   showNotice: (notice) => set({ notice }),
   clearNotice: () => set({ notice: null }),
+  tip: null,
+  showTip: (tip) => {
+    window.clearTimeout(tipTimer);
+    tipTimer = window.setTimeout(() => set({ tip: null }), 3000);
+    set({ tip });
+  },
   dragging: false,
   setDragging: (dragging) => set({ dragging }),
 }));

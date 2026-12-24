@@ -1,6 +1,6 @@
 # MECH Office - Data Models
 
-Last updated: 2026-12-15
+Last updated: 2026-12-24
 
 No database and no backend. Everything lives on the local disk:
 - Settings + recent files: `tauri-plugin-store` JSON in the app data dir
@@ -75,6 +75,23 @@ Files that are gone are named once in a notice, then dropped. Unsaved page chang
 
 ---
 
+## OfficeTab
+
+**Purpose:** the open documents of Write, Grid and Deck. Stored in `drafts.json` under `office`. Unsaved work lies next to it in the folder `drafts`, one file per document, named by the id.
+
+| Field | Type | Notes |
+|---|---|---|
+| id | string (uuid) | |
+| app | `'write' \| 'grid' \| 'deck'` | |
+| name | string | |
+| source | string \| null | The file that was opened. Never written to |
+| copy | string \| null | The file this app made for it. Save updates this one |
+| stamp | string \| null | Version of `copy`. If the file has another one, the app asks before saving |
+| draft | boolean | There is unsaved work |
+| front | boolean | Was the tab in front |
+
+---
+
 ## Signature
 
 **Purpose:** saved signatures. PNG at `signatures/{id}.png`, index in `signatures/index.json`.
@@ -132,7 +149,7 @@ Organize / merge / split work on a page plan (`PageRef[]`) in the UI. Rust only 
 | Field | Type | Notes |
 |---|---|---|
 | jobId | string | |
-| tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize' \| 'markdown'` | |
+| tool | `'merge' \| 'split' \| 'compress' \| 'extract-images' \| 'images-to-pdf' \| 'pdf-to-images' \| 'sign' \| 'organize' \| 'markdown' \| 'office'` | |
 | status | `'queued' \| 'running' \| 'done' \| 'failed' \| 'cancelled'` | |
 | progress | number 0-1 | From Rust progress events |
 | docId | string | The tab it was started from. `"images"` for images to PDF |
@@ -180,6 +197,12 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `markdown_relative` | document and picture | Address of the picture as seen from the document |
 | `export_document` | raw bytes, headers `job-id` and `out-path` | `JobResult`. Only .docx and .html |
 | `export_markdown_pdf` | `{ jobId, content, sheet, pageNumbers, outPath }` | `JobResult`. `sheet` in points |
+| `open_office` | `{ path }` | The bytes of a Word or PowerPoint file |
+| `save_office` | raw bytes, headers `out-path` and `expected` | `{ path, stamp, sizeBytes }`. Without `expected` always a new file. With it, only a file with that stamp is updated |
+| `export_office` | raw bytes, headers `job-id` and `out-path` | `JobResult` |
+| `export_pages_pdf` | `{ jobId, content, sizes, outPath }` | `JobResult`. One size per page, in points |
+| `write_office_draft`, `read_office_draft`, `keep_office_drafts` | id, or the ids that stay | Unsaved work |
+| `grid_*` | see `src/lib/grid.ts` | Workbooks stay in Rust. The UI asks for the cells in view and sends one change at a time |
 | `print_content`, `print_ready` | none | Only for the hidden print window |
 
 `CompressOptions` = `{ dpi: number | null, quality: number | null, stripMetadata, removeUnused, grayscale }`. `dpi` null keeps the resolution, `quality` null is lossless. Presets exist only in the UI (`src/lib/compress.ts`).

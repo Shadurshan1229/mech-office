@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-23
-Current phase: none. Phases 1-15 are complete on Windows 11 and macOS. Version 0.4.1 is published, with the switch for test versions (ADR-020).
+Current phase: 16-18 (Write, Grid, Deck), built together on 2026-12-24. Tested on Windows 11, the test on macOS is open. Phases 1-15 are complete. Version 0.4.1 is published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 
@@ -276,9 +276,47 @@ Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-00
 
 ---
 
+## Phase 16 - Write (IN PROGRESS)
+
+**Goal:** Edit Word files without Word (ADR-021).
+
+- [x] New, open, tabs, save to a copy, unsaved work comes back after a crash
+- [x] Text, paragraph and table tools, pictures, links, lists, headers, footers, footnotes, contents, page setup
+- [x] Outline, find and replace, word count
+- [x] Export to PDF and Markdown
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+## Phase 17 - Grid (IN PROGRESS)
+
+**Goal:** Edit Excel files without Excel (ADR-021).
+
+- [x] New, open (.xlsx and similar, .csv), tabs, save to a copy as .xlsx
+- [x] Cells, formulas, formats, borders, merged cells, rows and columns, frozen parts, sorting, fill, sheets
+- [x] Sum, average and count of the selection
+- [x] A message names what a file has and the copy will not have
+- [x] Export to PDF and CSV
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+## Phase 18 - Deck (IN PROGRESS)
+
+**Goal:** Edit and show PowerPoint files without PowerPoint (ADR-021).
+
+- [x] New, open, tabs, save to a copy
+- [x] Slides, layouts, text, shapes, lines, pictures, tables, charts, transitions, notes
+- [x] Show on the full screen, find and replace
+- [x] Export to PDF
+- [x] Tested on Windows 11
+- [ ] Tested on macOS
+
+**Completion criteria for 16-18:** On Windows 11 and macOS: a file from Office is opened, changed, saved as a copy, exported to PDF, and the copy opens in another program. The first file is unchanged.
+
+---
+
 ## Deferred / V2
 
 - Edit / annotate (overlays only), Watermark, Page numbers, Protect / unlock, Strip metadata as its own tool
 - V3: OCR (Tesseract), true redaction, batch jobs, watch folder
-- Suite apps: Markdown next (Phase 14, instead of Notes), then Write, Grid, Deck
+- Write: comments in the margin, .odt, .rtf. Grid: charts, filters, .ods. Deck: ready-made themes
 - Markdown app, later: text compare, JSON tools, Mermaid diagrams, formulas

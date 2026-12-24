@@ -4,6 +4,9 @@ import type { OfficeApp } from "../../lib/officeFile";
 import { useOffice, type OfficeDoc } from "../../store/office";
 import { useUi } from "../../store/ui";
 import { Message } from "../preview/Message";
+import { catchLinks } from "./links";
+
+catchLinks();
 
 /** `active` is false while another tab or screen is in front. The editor stays as it is, with its undo steps. */
 export type EditorProps = { doc: OfficeDoc; active: boolean };

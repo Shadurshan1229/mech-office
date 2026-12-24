@@ -62,6 +62,15 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | Export | COMPLETE | 14 | Job runner | PDF by the system web view (`print.rs`), Word (`toWord.ts`), HTML in one file |
 | HTML to Markdown | COMPLETE | 14 | Editor | From a file or the clipboard (`fromHtml.ts`) |
 
+### Write, Grid, Deck (ADR-021)
+
+| Module | Status | Phase | Depends on | Notes |
+|---|---|---|---|---|
+| Shared base | IN PROGRESS | 16 | Settings store | `store/office.ts`, `features/office/`, `office.rs`. Tabs, saving to a copy, drafts, export window |
+| Write | IN PROGRESS | 16 | Shared base | `features/write/`. Documents, export to PDF and Markdown |
+| Grid | IN PROGRESS | 17 | Shared base | `features/grid/`, `src-tauri/src/grid/`. Workbooks, export to PDF and CSV |
+| Deck | IN PROGRESS | 18 | Shared base | `features/deck/`. Presentations, full screen show, export to PDF |
+
 ### Deferred
 
 | Module | Status | Phase | Notes |
@@ -73,11 +82,10 @@ Stack: Desktop app - Tauri 2 (Rust core) + React/Vite UI. Windows 11 + macOS.
 | OCR | DEFERRED | V3 | Tesseract, offline |
 | True redaction | DEFERRED | V3 | Must remove content, not cover it |
 | Batch jobs / watch folder | DEFERRED | V3 | |
-| Write, Grid, Deck apps | DEFERRED | After Phase 14 | Suite entries show SOON on the home screen |
 
 ---
 
 ## Notes
 - The Rust engine owns all PDF reading and writing. The React UI never parses PDF bytes.
-- Every tool writes a new file. Originals are never modified (ADR-004). The one exception is Save in the Markdown app (ADR-017).
+- Every tool writes a new file. Originals are never modified (ADR-004). The one exception is Save in the Markdown app (ADR-017). Write, Grid and Deck save to a copy (ADR-021).
 - "COMPLETE" means verified on both Windows 11 and macOS, not one.

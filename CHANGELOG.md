@@ -2,6 +2,14 @@
 
 The text of a version goes into its release page and into the update window of the app, which shows the list items. Newest first.
 
+## 0.5.0
+
+- New app Write: edit Word documents, and save them as PDF or Markdown
+- New app Grid: edit Excel workbooks and CSV files with formulas
+- New app Deck: edit PowerPoint presentations and show them on the full screen
+- The file you open is never changed: your work is saved in a copy
+- Work you did not save comes back after a crash
+
 ## 0.4.1
 
 - New switch in Settings > About: get test versions as updates

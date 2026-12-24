@@ -3,13 +3,13 @@
 > Read this file at the start of every session before touching any code.
 > Check PHASES.md to confirm the active phase before starting work.
 
-Last updated: 2026-12-16
+Last updated: 2026-12-24
 
 ---
 
 ## Project Summary
 
-MECH Office is an open source (MIT), single-user desktop app for Windows 11 and macOS. It is a small suite with a launcher; V1 ships only the PDF app, an offline replacement for sites like iLovePDF. Tools: merge, organize, split, compress, extract images, images to PDF, PDF to images, and sign with a saved signature. There is no account, no backend and no sync. The only network code is the update check (ADR-012). Files open from disk, the Rust engine does all PDF work, and every result is written as a new file next to the original. It must feel instant and stay small. Owner: Ajai.
+MECH Office is an open source (MIT), single-user desktop app for Windows 11 and macOS. It is a small suite with a home screen: PDF tools, Preview, Markdown, Write (documents), Grid (spreadsheets) and Deck (presentations). PDF tools: merge, organize, split, compress, extract images, images to PDF, PDF to images, and sign with a saved signature. There is no account, no backend and no sync. The only network code is the update check (ADR-012). Files open from disk, the Rust engine does all PDF and spreadsheet work, and every result is written as a new file next to the original. It must feel instant and stay small. Owner: Ajai.
 
 ---
 
@@ -25,9 +25,10 @@ Drag and drop:   @dnd-kit/core + @dnd-kit/sortable (page board, file order)
 Icons:           lucide-react (strokeWidth 1.5)
 Animation:       Framer Motion (opacity and position only, 80-300 ms)
 Markdown:        CodeMirror 6 (editor), marked + dompurify (page), docx (Word), turndown (HTML to Markdown)
+Write and Deck:  @docx-editor.dev and @pptx-editor.dev core + react (Apache-2.0, exact versions). Never their paid packages (ADR-021)
 Fonts:           Space Grotesk, Poppins, JetBrains Mono - bundled locally via @fontsource packages
 Tauri plugins:   dialog, fs, store, opener (reveal in folder), os, single-instance, updater
-Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, calamine, csv, encoding_rs, serde, serde_json, thiserror, tokio, uuid
+Rust crates:     pdfium-render, lopdf, image, png, jpeg-encoder, jpeg-decoder, calamine, csv, encoding_rs, ironcalc (Grid), quick-xml, zip, serde, serde_json, thiserror, tokio, uuid
 PDF engine:      PDFium dynamic library bundled as a Tauri resource (per OS)
 Unit tests:      cargo test (engine), Vitest (TS logic)
 Targets:         Windows 11 (WebView2), macOS latest (WKWebView)
@@ -96,7 +97,7 @@ No `.env` files. This app has no secrets.
 - Capabilities: only the fs scopes and plugins listed in the stack. No `http` plugin
 
 ### Files (ADR-004)
-- Never modify, move or delete a user's original file. One exception: Save in the Markdown app writes to the opened file (ADR-017)
+- Never modify, move or delete a user's original file. One exception: Save in the Markdown app writes to the opened file (ADR-017). Write, Grid and Deck save to a copy of their own (ADR-021)
 - Write outputs to a temp file, then atomic rename to the final name
 - Name collisions get ` (2)`, ` (3)` - never overwrite
 
@@ -115,7 +116,7 @@ No `.env` files. This app has no secrets.
 
 ### Suite boundary (ADR-005)
 - `src/shell/` must not import from `src/features/*`
-- Write, Grid, Deck are launcher entries only. Do not build them
+- Write, Grid and Deck share `src/features/office/` and `src/store/office.ts`. They do not import from each other
 
 ---
 
@@ -140,6 +141,10 @@ src/
         sign/
       done/               - shared result panel
     markdown/             - Markdown app: editor, exports, print page (print.html), ADR-017
+    office/               - shared by Write, Grid and Deck: bar, tabs, menus, find, export window, ADR-021
+    write/                - documents (.docx)
+    grid/                 - spreadsheets (.xlsx), draws what Rust calculates
+    deck/                 - presentations (.pptx), own chart drawing (charts.ts)
     settings/
     preview/              - MECH Office Preview: own window and entry (preview.html), ADR-014
   components/             - MECH primitives: Button, Checkbox, Radio, Segmented, Field, Badge, IconBox
@@ -154,6 +159,8 @@ src-tauri/
     engine/               - render.rs, structure.rs, compress/, images.rs, stamp.rs, error.rs
     jobs.rs
     markdown.rs           - open, save and export of the Markdown app
+    office.rs             - open, save, drafts and PDF of Write and Deck
+    grid/                 - workbooks of Grid: IronCalc, reading, saving, export
     print.rs              - page to PDF through the system web view
   resources/pdfium/       - per-OS PDFium library
   tests/fixtures/

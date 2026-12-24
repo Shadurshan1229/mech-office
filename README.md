@@ -1,6 +1,6 @@
 # MECH Office
 
-Fast PDF tools for Windows 11 and macOS that run on your own computer. No uploads, no account, no tracking.
+PDF tools and a small office suite for Windows 11 and macOS that run on your own computer. No uploads, no account, no tracking.
 
 - **Merge and organize**: combine files, reorder, rotate, duplicate and delete pages
 - **Split and extract** pages
@@ -8,9 +8,12 @@ Fast PDF tools for Windows 11 and macOS that run on your own computer. No upload
 - **Images**: get the pictures out of a PDF, turn images into a PDF, or pages into images
 - **Sign** with a drawn, typed or imported signature
 - **MECH Office Preview**: a small, fast window for PDFs, Excel (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`), OpenDocument (`.ods`), CSV, Word, PowerPoint, Markdown, code and images, without opening the full app
+- **Write**: edit Word documents (`.docx`), save as PDF or Markdown
+- **Grid**: edit Excel workbooks (`.xlsx`) and CSV with formulas, save as PDF or CSV
+- **Deck**: edit and show PowerPoint presentations (`.pptx`), save as PDF
 - **Markdown**: write with the finished page beside it, save as PDF, Word or HTML, and turn web pages into Markdown
 
-Originals are never changed: every result is a new file. Only Save in the Markdown editor writes to the file you opened.
+Originals are never changed: every result is a new file. Write, Grid and Deck save to a copy. Only Save in the Markdown editor writes to the file you opened.
 
 ## Install
 Download the latest version from [Releases](https://github.com/Shadurshan1229/mech-office/releases/latest): the `.exe` for Windows 11, the `.dmg` for a Mac with Apple silicon (macOS 13.3 or later).

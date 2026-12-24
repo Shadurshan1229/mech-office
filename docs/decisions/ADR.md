@@ -90,7 +90,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 
 **Decision:** Every tool writes a new file using the name suffix setting (`{name} - {tool}.pdf`). If the target exists, append ` (2)`, ` (3)`. Writes go to a temp file first, then an atomic rename.
 
-**Exception:** Save in the Markdown app writes to the opened file (ADR-017).
+**Exception:** Save in the Markdown app writes to the opened file (ADR-017). Write, Grid and Deck follow the rule: they save to a copy (ADR-021).
 
 **Consequences:** No "undo after save" needed. Users never lose a source file.
 
@@ -99,7 +99,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 ## ADR-005 - Suite shell, PDF first
 
 **Date:** 2026-12-14
-**Status:** Accepted. Notes was replaced by the Markdown app (ADR-017)
+**Status:** Accepted. Notes was replaced by the Markdown app (ADR-017). Write, Grid and Deck are live since ADR-021
 
 **Decision:** One app called MECH Office with a launcher listing suite apps. PDF is the only live app in V1. Notes, Write, Grid and Deck show as NEXT / SOON and are not clickable.
 
@@ -337,3 +337,28 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - Same key, same signature check, same window, same file with code (`updates.rs`). Nothing more is sent
 
 **Consequences:** Test versions are public for anyone who looks at the releases page. Switching off does not go back to an older version. The final version is built again from the same code, so it is a different file from the one that was tested.
+
+---
+
+## ADR-021 - Write, Grid and Deck
+
+**Date:** 2026-12-24
+**Status:** Accepted (Ajai: build all three, and always save a copy)
+
+**Context:** The suite had entries for documents, spreadsheets and presentations, with nothing behind them. An editor for Office files is years of work, so ours stand on open source ones.
+
+**Decision:**
+- Write: `@docx-editor.dev`. Deck: `@pptx-editor.dev`. Both Apache-2.0, in exact versions. Only `core` and `react`: the same makers sell paid packages (pro, PDF export, charts), which must never come in. All bars, menus and panels are ours
+- Grid: IronCalc (MIT or Apache-2.0) in Rust keeps the workbook and calculates. The window draws only the cells in view
+- **Saving:** the file that was opened never changes. The first save makes a new file, later saves update that one, and only while nobody else changed it
+- Files are .docx, .xlsx and .pptx. The design showed own types (.MWR, .MGR, .MDK), which no other program could open
+- Unsaved work is written to the drafts folder and comes back after a crash
+- PDF: the editors draw their pages, the system web view prints them, as in Markdown (ADR-017). All sheets of a print have one size, so Rust cuts each one to its page
+- The CSP stays as it is. It ignores `style` attributes in drawn slides, so `useDrawnStyles` sets them again in the way it allows. It also blocks the fonts and the text shaping module that the PowerPoint editor wants to load. Text uses the fonts of the computer, and `noFonts.ts` keeps 11 MB of fonts out of the app. The editor writes two warnings about it to the console
+- Charts in slides: `charts.ts` draws them through the hook that the free library has for it. Column, bar, line, area, pie, ring and scatter. Other kinds show a placeholder and are saved unchanged
+- Links in documents open nothing. Their address is copied, as in Preview
+- Colours for text and shapes are content, so the palettes there are not tokens
+
+**Left out from the design:** the comments pane of Write (comments stay in the file) and the themes of Deck.
+
+**Consequences:** Grid cannot keep everything: charts, pictures, comments, tables, validation, pivot tables, macros and some more are missing in a saved copy. It says so when such a file is opened. IronCalc trusts its files, so `check.rs` looks at each one first, and a test opens hundreds of damaged ones. Files in .xls, .xlsb and .ods come in with their values only. Sorting 100,000 rows takes about 8 seconds. The app grows by about 7 MB for Grid. That is one more reason for the copy. Layout is close to Office, not identical, above all where a font is missing.
