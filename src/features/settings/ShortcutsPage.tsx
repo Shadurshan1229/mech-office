@@ -18,6 +18,7 @@ const GROUPS: { label: string; shortcuts: Shortcut[] }[] = [
       { name: "PDF tools", keys: [mod("2")] },
       { name: "Preview a file", keys: [mod("3")] },
       { name: "Markdown", keys: [mod("4")] },
+      { name: "Write, Grid, Deck", keys: [mod("5"), mod("6"), mod("7")] },
       { name: "Settings", keys: [mod(",")] },
     ],
   },
@@ -43,6 +44,18 @@ const GROUPS: { label: string; shortcuts: Shortcut[] }[] = [
     shortcuts: [
       { name: "Close the preview", keys: [["ESC"]] },
       { name: "Copy a cell", keys: [mod("C")], hint: "In Excel and CSV files." },
+    ],
+  },
+  {
+    label: "WRITE, GRID AND DECK",
+    shortcuts: [
+      { name: "New document", keys: [mod("N")] },
+      { name: "Save, save as", keys: [mod("S"), mod("SHIFT", "S")], hint: "The file you opened never changes. Saving makes a copy." },
+      { name: "Export", keys: [mod("E")] },
+      { name: "Bold, italic, underline", keys: [mod("B"), mod("I"), mod("U")] },
+      { name: "Undo, redo", keys: [mod("Z"), mod("Y")] },
+      { name: "Edit a cell", keys: [["F2"]], hint: "In Grid. Typing starts a new entry." },
+      { name: "Present, stop", keys: [["F5"], ["ESC"]], hint: "In Deck." },
     ],
   },
   {

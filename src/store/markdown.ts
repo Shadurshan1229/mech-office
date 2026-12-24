@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { message, save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { askToSave } from "../lib/ask";
 import { toEngineError } from "../lib/engine";
 import { fileName } from "../lib/format";
 import { markdownStamps, openMarkdown, saveMarkdown } from "../lib/markdownFile";
@@ -52,7 +53,7 @@ type MarkdownState = {
 };
 
 export const isDirty = (doc: MarkdownDoc): boolean => doc.text !== doc.saved;
-const dirtyDocs = () => useMarkdown.getState().docs.filter(isDirty);
+export const dirtyDocs = () => useMarkdown.getState().docs.filter(isDirty);
 
 const unify = (text: string) => text.replace(/\r\n?/g, "\n");
 const notice = (text: string) => useUi.getState().showNotice(text);
@@ -61,13 +62,6 @@ async function remember(doc: MarkdownDoc): Promise<void> {
   if (!doc.path) return;
   const sizeBytes = new TextEncoder().encode(doc.text).length;
   await useRecent.getState().add({ path: doc.path, name: doc.name, sizeBytes, pageCount: 0, openedAt: new Date().toISOString() });
-}
-
-/** "Save", "Don't save" or keep it open. */
-async function askToSave(title: string, text: string): Promise<"save" | "discard" | "cancel"> {
-  const buttons = { yes: "Save", no: "Don't save", cancel: "Cancel" };
-  const answer = await message(text, { title, kind: "warning", buttons }).catch(() => "Cancel");
-  return answer === "Save" || answer === "Yes" ? "save" : answer === "Don't save" || answer === "No" ? "discard" : "cancel";
 }
 
 export const useMarkdown = create<MarkdownState>((set, get) => {
@@ -256,19 +250,10 @@ export function showMarkdown(): void {
   else create();
 }
 
-/** Before the window closes. False if it has to stay open. */
-export async function settleMarkdown(): Promise<boolean> {
-  const dirty = dirtyDocs();
-  if (dirty.length === 0) return true;
-  const what = dirty.length === 1 ? `${dirty[0]!.name} has` : `${dirty.length} documents have`;
-  const answer = await askToSave("Close MECH Office?", `${what} changes that are not saved.`);
-  if (answer === "cancel") return false;
-  if (answer === "save") {
-    for (const doc of dirty) if (!(await useMarkdown.getState().save(doc.id))) return false;
-  }
+/** Everything was saved, or may be lost: the app closes. */
+export async function finishMarkdown(): Promise<void> {
   stopDrafts();
   await writeDrafts([]).catch(() => {});
-  return true;
 }
 
 let draftTimer: number | undefined;

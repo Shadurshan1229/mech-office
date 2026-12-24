@@ -4,6 +4,7 @@ import { stepZoom } from "../lib/zoom";
 import { useBoards } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
 import { activeMarkdown, showMarkdown, useMarkdown } from "../store/markdown";
+import { activeOffice, showOffice, useOffice } from "../store/office";
 import { saveBoard } from "../store/saveActions";
 import { useSign } from "../store/sign";
 import { useUi } from "../store/ui";
@@ -18,6 +19,7 @@ function closeFront(): boolean {
   else if (screen === "images") closeImages();
   else if (screen === "workspace" && doc) void closeTab(doc.docId);
   else if (screen === "markdown") void useMarkdown.getState().close(activeMarkdown()?.id ?? "");
+  else if (screen === "office") void useOffice.getState().close(activeOffice()?.id ?? "");
   else return false;
   return true;
 }
@@ -25,10 +27,12 @@ function closeFront(): boolean {
 function nextTab(step: 1 | -1): void {
   const { docs, activeId, activate } = useDocuments.getState();
   const markdown = useMarkdown.getState();
+  const office = useOffice.getState();
   const { screen } = useUi.getState();
   const tabs = [
     ...docs.filter((d) => !d.hidden).map((d) => ({ front: screen === "workspace" && d.docId === activeId, show: () => activate(d.docId) })),
     ...markdown.docs.map((d) => ({ front: screen === "markdown" && d.id === markdown.activeId, show: () => markdown.activate(d.id) })),
+    ...office.docs.map((d) => ({ front: screen === "office" && d.id === office.activeId, show: () => office.activate(d.id) })),
   ];
   const at = tabs.findIndex((t) => t.front);
   if (at !== -1) return tabs[(at + step + tabs.length) % tabs.length]!.show();
@@ -49,6 +53,9 @@ function appKey(e: KeyboardEvent): boolean {
   else if (key === "3") {
     if (!e.repeat) void pickAndPreview();
   } else if (key === "4") showMarkdown();
+  else if (key === "5") showOffice("write");
+  else if (key === "6") showOffice("grid");
+  else if (key === "7") showOffice("deck");
   else if (key === "w") return e.repeat || closeFront();
   else return false;
   return true;

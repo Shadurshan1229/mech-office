@@ -47,5 +47,12 @@ export const CODE_EXTENSIONS = (
   "scala go rs swift dart c h cc cpp hpp cs m sql graphql lua r pl sh bash zsh ps1 psm1 bat cmd diff patch tex dockerfile"
 ).split(" ");
 
+/** What Write, Grid and Deck can open. The others are old formats that only have a preview. */
+export const EDITABLE = {
+  write: ["docx", "docm", "dotx"],
+  grid: TABLE_EXTENSIONS,
+  deck: ["pptx", "pptm", "ppsx"],
+};
+
 /** Shortcut modifier label shown in the UI: CTRL on Windows, CMD on macOS. */
 export const MOD_LABEL = IS_MAC ? "CMD" : "CTRL";

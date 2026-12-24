@@ -1,10 +1,13 @@
-import { FileImage, FilePen, FileText, FileX, Settings, X, type LucideIcon } from "lucide-react";
+import { FileImage, FilePen, FileSpreadsheet, FileText, FileX, Monitor, Settings, Type, X, type LucideIcon } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { useDocuments } from "../store/documents";
 import { useImageBoard } from "../store/imageBoard";
 import { isDirty, useMarkdown } from "../store/markdown";
+import { isUnsaved, useOffice } from "../store/office";
 import { useUi } from "../store/ui";
 import { closeImages, closeSettings, closeTab } from "./openFiles";
+
+const OFFICE_ICON = { write: Type, grid: FileSpreadsheet, deck: Monitor };
 
 function Tab({
   icon,
@@ -61,6 +64,7 @@ export function DocTabs() {
   const settingsOpen = useUi((s) => s.settingsOpen);
   const images = useImageBoard((s) => s.images.length);
   const markdown = useMarkdown();
+  const office = useOffice();
 
   return (
     <>
@@ -86,6 +90,17 @@ export function DocTabs() {
           active={screen === "markdown" && doc.id === markdown.activeId}
           onOpen={() => markdown.activate(doc.id)}
           onClose={() => void markdown.close(doc.id)}
+        />
+      ))}
+      {office.docs.map((doc) => (
+        <Tab
+          key={doc.id}
+          icon={OFFICE_ICON[doc.app]}
+          name={isUnsaved(doc) ? `* ${doc.name}` : doc.name}
+          title={`${doc.copy ?? doc.source ?? doc.name}${isUnsaved(doc) ? "\nNot saved" : ""}`}
+          active={screen === "office" && doc.id === office.activeId}
+          onOpen={() => office.activate(doc.id)}
+          onClose={() => void office.close(doc.id)}
         />
       ))}
       {(images > 0 || screen === "images") && (

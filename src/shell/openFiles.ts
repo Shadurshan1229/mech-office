@@ -6,12 +6,15 @@ import { ask, open, type DialogFilter } from "@tauri-apps/plugin-dialog";
 import { openPreviews, takeOpenedFiles } from "../lib/engine";
 import { hasUnsavedWork } from "../store/boards";
 import { activeDocument, useDocuments } from "../store/documents";
-import { activeMarkdown, isDirty, settleMarkdown, useMarkdown } from "../store/markdown";
+import type { OfficeApp } from "../lib/officeFile";
+import { activeMarkdown, isDirty, useMarkdown } from "../store/markdown";
 import { isImage, useImageBoard } from "../store/imageBoard";
 import { startSession } from "../store/session";
+import { activeOffice, isUnsaved, useOffice } from "../store/office";
 import { useSign } from "../store/sign";
+import { settle } from "../store/unsaved";
 import { useUi, type Tool } from "../store/ui";
-import { CODE_EXTENSIONS, IMAGE_EXTENSIONS, IN_TAURI, MARKDOWN_EXTENSIONS, SLIDE_EXTENSIONS, TABLE_EXTENSIONS, WORD_EXTENSIONS } from "./platform";
+import { CODE_EXTENSIONS, EDITABLE, IMAGE_EXTENSIONS, IN_TAURI, MARKDOWN_EXTENSIONS, SLIDE_EXTENSIONS, TABLE_EXTENSIONS, WORD_EXTENSIONS } from "./platform";
 
 const PDF: DialogFilter = { name: "PDF", extensions: ["pdf"] };
 const IMAGES: DialogFilter = { name: "Images", extensions: IMAGE_EXTENSIONS };
@@ -19,13 +22,18 @@ const TABLES: DialogFilter = { name: "Spreadsheets", extensions: TABLE_EXTENSION
 const SLIDES: DialogFilter = { name: "Presentations", extensions: SLIDE_EXTENSIONS };
 const WORD: DialogFilter = { name: "Word documents", extensions: WORD_EXTENSIONS };
 const TEXT: DialogFilter = { name: "Markdown, text and code", extensions: [...MARKDOWN_EXTENSIONS, ...CODE_EXTENSIONS] };
-/** Files that only the preview window can show. */
-const PREVIEW_ONLY = [...WORD_EXTENSIONS, ...TABLE_EXTENSIONS, ...SLIDE_EXTENSIONS, ...CODE_EXTENSIONS];
-const ALL: DialogFilter = { name: "All supported files", extensions: ["pdf", ...MARKDOWN_EXTENSIONS, ...PREVIEW_ONLY, ...IMAGE_EXTENSIONS] };
+const OFFICE = [...WORD_EXTENSIONS, ...TABLE_EXTENSIONS, ...SLIDE_EXTENSIONS];
+const ALL: DialogFilter = {
+  name: "All supported files",
+  extensions: ["pdf", ...MARKDOWN_EXTENSIONS, ...OFFICE, ...CODE_EXTENSIONS, ...IMAGE_EXTENSIONS],
+};
 const MARKDOWN: DialogFilter = { name: "Markdown and text", extensions: [...MARKDOWN_EXTENSIONS, "txt"] };
 
 const isOneOf = (path: string, extensions: string[]) => extensions.some((e) => path.toLowerCase().endsWith(`.${e}`));
-const isPreviewOnly = (path: string) => isOneOf(path, PREVIEW_ONLY);
+const APPS = Object.keys(EDITABLE) as OfficeApp[];
+const appOf = (path: string) => APPS.find((app) => isOneOf(path, EDITABLE[app]));
+/** Files that only the preview window can show. */
+const isPreviewOnly = (path: string) => isOneOf(path, [...OFFICE, ...CODE_EXTENSIONS]) && !appOf(path);
 const isMarkdown = (path: string) => isOneOf(path, MARKDOWN_EXTENSIONS);
 
 let picking = false;
@@ -56,12 +64,13 @@ async function preview(paths: string[]): Promise<void> {
   await openPreviews(paths).catch((e) => useUi.getState().showNotice(String(e)));
 }
 
-/** PDFs and Markdown get tabs, images go to images to PDF, everything else to the preview window. */
+/** Documents get tabs in their app, images go to images to PDF, everything else to the preview window. */
 export async function openFiles(paths: string[]): Promise<void> {
   const images = paths.filter(isImage);
   await preview(paths.filter(isPreviewOnly));
-  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p) && !isPreviewOnly(p) && !isMarkdown(p)));
+  await useDocuments.getState().openPaths(paths.filter((p) => !isImage(p) && !isPreviewOnly(p) && !isMarkdown(p) && !appOf(p)));
   await useMarkdown.getState().openPaths(paths.filter(isMarkdown));
+  for (const app of APPS) await useOffice.getState().openPaths(app, paths.filter((p) => appOf(p) === app));
   await addImages(images);
 }
 
@@ -73,6 +82,10 @@ export const pickAndPreview = (): Promise<void> => pick(preview, ALL, WORD, SLID
 
 /** The Markdown app's own "Open": text files can be edited there too. */
 export const pickMarkdown = (): Promise<void> => pick((paths) => useMarkdown.getState().openPaths(paths), MARKDOWN);
+
+/** "Open" in Write, Grid and Deck. */
+export const pickOffice = (app: OfficeApp): Promise<void> =>
+  pick((paths) => useOffice.getState().openPaths(app, paths), { name: { write: WORD, grid: TABLES, deck: SLIDES }[app].name, extensions: EDITABLE[app] });
 
 /** Launcher tile and "Add images". */
 export const startImages = (): Promise<void> => pick(addImages, IMAGES);
@@ -94,7 +107,9 @@ export function closeSettings(): void {
       ? activeDocument() !== null
       : back === "markdown"
         ? activeMarkdown() !== null
-        : back !== "images" || useImageBoard.getState().images.length > 0;
+        : back === "office"
+          ? activeOffice() !== null
+          : back !== "images" || useImageBoard.getState().images.length > 0;
   setScreen(there ? back : "home");
 }
 
@@ -188,7 +203,9 @@ export function useOpenWith(): void {
 
 /** Asks about unsaved documents before the window closes. Only listens while there are some. */
 export function useCloseGuard(): void {
-  const dirty = useMarkdown((s) => s.docs.some(isDirty));
+  const texts = useMarkdown((s) => s.docs.some(isDirty));
+  const office = useOffice((s) => s.docs.some(isUnsaved));
+  const dirty = texts || office;
   useEffect(() => {
     if (!IN_TAURI || !dirty) return;
     const frame = getCurrentWindow();
@@ -197,7 +214,7 @@ export function useCloseGuard(): void {
       event.preventDefault();
       if (asking) return;
       asking = true;
-      const close = await settleMarkdown().catch(() => true);
+      const close = await settle().catch(() => true);
       asking = false;
       if (close) await frame.destroy();
     });

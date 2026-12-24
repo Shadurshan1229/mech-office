@@ -50,7 +50,14 @@ pub fn file_name(name: &str, ext: &str) -> String {
 fn numbered(name: &str, n: u32) -> String {
     match (n, name.rsplit_once('.')) {
         (1, _) => name.to_owned(),
-        (_, Some((stem, ext @ ("pdf" | "png" | "jpg" | "jp2" | "j2k" | "docx" | "html")))) => {
+        (
+            _,
+            Some((
+                stem,
+                ext @ ("pdf" | "png" | "jpg" | "jp2" | "j2k" | "docx" | "docm" | "dotx" | "pptx"
+                | "pptm" | "ppsx" | "xlsx" | "csv" | "md" | "html"),
+            )),
+        ) => {
             format!("{stem} ({n}).{ext}")
         }
         _ => format!("{name} ({n})"),

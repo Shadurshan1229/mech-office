@@ -2,11 +2,12 @@ import { Eye, FileSpreadsheet, FileText, Monitor, SquarePen, Type, type LucideIc
 import { pickAndPreview } from "../../shell/openFiles";
 import { MOD_LABEL } from "../../shell/platform";
 import { showMarkdown } from "../../store/markdown";
+import { showOffice } from "../../store/office";
 import { useUi } from "../../store/ui";
 
 export type SuiteApp = { name: string; blurb: string; icon: LucideIcon; tag: string; open?: () => void };
 
-/** The apps of the suite. Write, Grid and Deck are entries only (ADR-005). */
+/** The apps of the suite. */
 export const APPS: SuiteApp[] = [
   {
     name: "PDF",
@@ -29,7 +30,7 @@ export const APPS: SuiteApp[] = [
     tag: `${MOD_LABEL} 4`,
     open: showMarkdown,
   },
-  { name: "Write", blurb: "Documents", icon: Type, tag: "SOON" },
-  { name: "Grid", blurb: "Spreadsheets", icon: FileSpreadsheet, tag: "SOON" },
-  { name: "Deck", blurb: "Presentations", icon: Monitor, tag: "SOON" },
+  { name: "Write", blurb: "Documents, for Word files too", icon: Type, tag: `${MOD_LABEL} 5`, open: () => showOffice("write") },
+  { name: "Grid", blurb: "Spreadsheets, for Excel files too", icon: FileSpreadsheet, tag: `${MOD_LABEL} 6`, open: () => showOffice("grid") },
+  { name: "Deck", blurb: "Presentations, for PowerPoint files too", icon: Monitor, tag: `${MOD_LABEL} 7`, open: () => showOffice("deck") },
 ];

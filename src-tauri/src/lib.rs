@@ -3,6 +3,7 @@ mod document;
 mod engine;
 mod jobs;
 mod markdown;
+mod office;
 mod opened;
 mod print;
 mod sheets;
@@ -150,6 +151,12 @@ pub fn run() {
             markdown::markdown_relative,
             markdown::export_document,
             markdown::export_markdown_pdf,
+            office::open_office,
+            office::save_office,
+            office::export_office,
+            office::write_office_draft,
+            office::read_office_draft,
+            office::keep_office_drafts,
             print::print_content,
             print::print_ready,
             updates::check_update,

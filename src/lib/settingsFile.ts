@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { Store } from "@tauri-apps/plugin-store";
 import type { Session } from "../types/session";
 import type { Draft } from "../types/drafts";
+import type { OfficeTab } from "../types/office";
 import { SETTINGS_KEYS, type RecentFile, type Settings, type SettingsKey } from "../types/settings";
 
 /**
@@ -91,5 +92,17 @@ export async function writeDrafts(drafts: Draft[]): Promise<void> {
   if (!persistenceAvailable()) return;
   const store = await draftsStore();
   await store.set("drafts", drafts);
+  await store.save();
+}
+
+export async function readOfficeTabs(): Promise<unknown> {
+  if (!persistenceAvailable()) return null;
+  return (await draftsStore()).get("office");
+}
+
+export async function writeOfficeTabs(tabs: OfficeTab[]): Promise<void> {
+  if (!persistenceAvailable()) return;
+  const store = await draftsStore();
+  await store.set("office", tabs);
   await store.save();
 }

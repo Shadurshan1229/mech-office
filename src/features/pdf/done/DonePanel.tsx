@@ -44,6 +44,8 @@ const TEXT: Record<JobTool, { tool: Tool | null; back: string }> = {
   "pdf-to-images": { tool: "pdf-to-images", back: "Change settings" },
   "images-to-pdf": { tool: null, back: "Back to the images" },
   markdown: { tool: null, back: "Back to the document" },
+  copy: { tool: null, back: "" },
+  office: { tool: null, back: "" },
 };
 
 const duration = (ms: number) => (ms < 60_000 ? `${Math.max(0.1, ms / 1000).toFixed(1)} S` : `${Math.round(ms / 60_000)} MIN`);

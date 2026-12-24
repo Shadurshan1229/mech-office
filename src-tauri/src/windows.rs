@@ -171,9 +171,9 @@ impl Previews {
     }
 }
 
-/// Settings > General > "Files opened from Explorer". Only these have a place in the app.
+/// Settings > General > "Files opened from Explorer". Code has no place in the app.
 fn use_preview(app: &AppHandle, kind: Kind) -> bool {
-    if !matches!(kind, Kind::Pdf | Kind::Image | Kind::Markdown) {
+    if kind == Kind::Code {
         return true;
     }
     let chosen = app

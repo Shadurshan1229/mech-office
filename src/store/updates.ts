@@ -6,6 +6,7 @@ import { IN_TAURI } from "../shell/platform";
 import { hasUnsavedWork } from "./boards";
 import { useDocuments } from "./documents";
 import { useJob } from "./job";
+import { keepOfficeWork } from "./office";
 import { startSession } from "./session";
 import { useSettings } from "./settings";
 import { useSign } from "./sign";
@@ -86,6 +87,7 @@ export const useUpdates = create<UpdatesState>((set, get) => ({
       return;
     }
     if (!(await mayRestart())) return;
+    await keepOfficeWork();
     set({ status: "installing", progress: null, open: true });
     const unlisten = await listen<number | null>("update-progress", ({ payload }) => set({ progress: payload })).catch(() => () => {});
     try {

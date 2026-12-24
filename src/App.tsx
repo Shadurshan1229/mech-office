@@ -1,7 +1,9 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useMemo, type ComponentProps } from "react";
 import { MotionConfig } from "framer-motion";
 import { Home } from "./features/home/Home";
 import { Launcher } from "./features/launcher/Launcher";
+import { OfficeLayer } from "./features/office/OfficeLayer";
+import { officeFrame } from "./features/office/officeStatus";
 import { ImagesToPdf } from "./features/pdf/tools/images-convert/ImagesToPdf";
 import { Workspace } from "./features/pdf/workspace/Workspace";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
@@ -26,6 +28,7 @@ import { useJob } from "./store/job";
 import { isDirty, useMarkdown, type MarkdownDoc } from "./store/markdown";
 import { filterImages } from "./lib/images";
 import { splitParts } from "./store/saveActions";
+import { useOffice } from "./store/office";
 import { useSign } from "./store/sign";
 import { useSignatures } from "./store/signatures";
 import { useSettings } from "./store/settings";
@@ -102,35 +105,38 @@ function useVersionLabel(): string {
   return [news, version && versionLabel(version)].filter(Boolean).join("   ·   ");
 }
 
+type Frame = ComponentProps<typeof AppShell>;
+
 /** Images to PDF has no document behind it, so it gets its own frame. */
-function ImagesScreen() {
+function useImagesFrame(): Frame {
   const images = useImageBoard((s) => s.images);
   const savesTo = useSavesTo();
   const bytes = images.reduce((sum, i) => sum + (i.file?.sizeBytes ?? 0), 0);
-  return (
-    <AppShell
-      title="Images to PDF  -  MECH PDF"
-      status={{
-        path: `${images.length} ${images.length === 1 ? "IMAGE" : "IMAGES"}`,
-        meta: formatBytes(bytes),
-        right: savesTo,
-      }}
-    >
-      <ImagesToPdf />
-    </AppShell>
-  );
+  return {
+    title: "Images to PDF  -  MECH PDF",
+    status: {
+      path: `${images.length} ${images.length === 1 ? "IMAGE" : "IMAGES"}`,
+      meta: formatBytes(bytes),
+      right: savesTo,
+    },
+    children: <ImagesToPdf />,
+  };
 }
 
-function MarkdownFrame({ doc }: { doc: MarkdownDoc }) {
-  const facts = useMemo(() => wordsLabel(countWords(doc.text)), [doc.text]);
+function useMarkdownFrame(doc: MarkdownDoc | null): Frame | null {
+  const text = doc?.text;
+  const facts = useMemo(() => (text === undefined ? "" : wordsLabel(countWords(text))), [text]);
+  if (!doc) return null;
   const state = isDirty(doc) ? "NOT SAVED" : doc.path ? "SAVED" : "NEW DOCUMENT";
-  return (
-    <AppShell title={`${doc.name}  -  MECH MARKDOWN`} status={{ path: doc.path ?? "NOT A FILE YET", meta: facts, right: state }}>
+  return {
+    title: `${doc.name}  -  MECH MARKDOWN`,
+    status: { path: doc.path ?? "NOT A FILE YET", meta: facts, right: state },
+    children: (
       <Suspense fallback={null}>
         <MarkdownScreen doc={doc} />
       </Suspense>
-    </AppShell>
-  );
+    ),
+  };
 }
 
 function useSettingsStatus() {
@@ -138,15 +144,8 @@ function useSettingsStatus() {
   return { path: folder ?? "", meta: "SETTINGS SAVED AUTOMATICALLY", right: useVersionLabel() };
 }
 
-/** Screen switch: home | launcher (the PDF app) | workspace | images | markdown | settings. */
-function Screen() {
-  useThemeSync();
-  useFileDrop();
-  useOpenWith();
-  useShortcuts();
-  useToolKeys();
-  useMissingFiles();
-  useCloseGuard();
+/** Screen switch: home | launcher (the PDF app) | workspace | images | markdown | office | settings. */
+function useFrame(): Frame {
   const screen = useUi((s) => s.screen);
   const opening = useDocuments((s) => s.opening);
   const doc = useActiveDocument();
@@ -156,43 +155,50 @@ function Screen() {
   const saved = useSignatures((s) => s.list.length);
   const savesTo = useSavesTo();
   const versionLabel = useVersionLabel();
-  const markdown = useMarkdown((s) => s.docs.find((d) => d.id === s.activeId));
-  const texts = useMarkdown((s) => s.docs.length);
+  const images = useImagesFrame();
+  const markdown = useMarkdownFrame(useMarkdown((s) => (screen === "markdown" && s.docs.find((d) => d.id === s.activeId)) || null));
+  const office = useOffice((s) => s.docs.find((d) => d.id === s.activeId));
+  const texts = useMarkdown((s) => s.docs.length) + useOffice((s) => s.docs.length);
   const files = useDocuments((s) => s.docs.filter((d) => !d.hidden).length) + texts;
 
-  if (screen === "images") return <ImagesScreen />;
-  if (screen === "markdown" && markdown) return <MarkdownFrame doc={markdown} />;
-  if (screen === "settings") {
-    return (
-      <AppShell title="Settings  -  MECH OFFICE" status={settingsStatus}>
-        <SettingsScreen />
-      </AppShell>
-    );
-  }
+  if (screen === "images") return images;
+  if (screen === "markdown" && markdown) return markdown;
+  // The document itself is in the OfficeLayer, which is always there.
+  if (screen === "office" && office) return { ...officeFrame(office), children: null };
+  if (screen === "settings") return { title: "Settings  -  MECH OFFICE", status: settingsStatus, children: <SettingsScreen /> };
 
   if (screen === "workspace" && doc && frame) {
-    return (
-      <AppShell
-        title={frame.title}
-        status={{ path: opening ? "OPENING" : frame.path, meta: frame.meta, right: frame.right }}
-      >
-        <Workspace doc={doc} />
-      </AppShell>
-    );
+    return {
+      title: frame.title,
+      status: { path: opening ? "OPENING" : frame.path, meta: frame.meta, right: frame.right },
+      children: <Workspace doc={doc} />,
+    };
   }
 
   const openFiles = files === 0 ? "NO FILES OPEN" : `${files} ${files === 1 ? "FILE" : "FILES"} OPEN`;
   const status = { path: opening ? "OPENING" : openFiles, meta: savesTo, right: versionLabel };
-  if (screen === "home") {
-    return (
-      <AppShell status={status}>
-        <Home />
-      </AppShell>
-    );
-  }
+  if (screen === "home") return { status, children: <Home /> };
+  return {
+    title: "MECH PDF",
+    toolbarMeta: `${saved} ${saved === 1 ? "SIGNATURE" : "SIGNATURES"} SAVED`,
+    status,
+    children: <Launcher />,
+  };
+}
+
+function Screen() {
+  useThemeSync();
+  useFileDrop();
+  useOpenWith();
+  useShortcuts();
+  useToolKeys();
+  useMissingFiles();
+  useCloseGuard();
+  const { children, ...frame } = useFrame();
   return (
-    <AppShell title="MECH PDF" toolbarMeta={`${saved} ${saved === 1 ? "SIGNATURE" : "SIGNATURES"} SAVED`} status={status}>
-      <Launcher />
+    <AppShell {...frame}>
+      {children}
+      <OfficeLayer />
     </AppShell>
   );
 }

@@ -2,6 +2,7 @@ import { readSession, writeSession } from "../lib/settingsFile";
 import { EMPTY_SESSION, parseSession, type Session } from "../types/session";
 import { useDocuments } from "./documents";
 import { activeMarkdown, restoreMarkdown, useMarkdown } from "./markdown";
+import { restoreOffice } from "./office";
 import { useSettings } from "./settings";
 import { useUi } from "./ui";
 
@@ -47,6 +48,7 @@ async function restore(): Promise<void> {
   const { docs, activate } = useMarkdown.getState();
   const front = docs.find((d) => d.path !== null && d.path === active);
   if (front && useUi.getState().screen === "home") activate(front.id);
+  await restoreOffice();
   remember();
 }
 

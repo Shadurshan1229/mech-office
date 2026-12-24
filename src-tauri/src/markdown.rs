@@ -19,7 +19,7 @@ use crate::windows::Kind;
 
 const MAX_PICTURE: u64 = 50 * 1024 * 1024;
 
-async fn off_main<T: Send + 'static>(
+pub async fn off_main<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, EngineError> + Send + 'static,
 ) -> Result<T, EngineError> {
     tauri::async_runtime::spawn_blocking(work)
@@ -38,7 +38,7 @@ fn is_markdown(path: &Path) -> bool {
 }
 
 /// Changes whenever the file does.
-fn stamp(path: &Path) -> Result<String, EngineError> {
+pub fn stamp(path: &Path) -> Result<String, EngineError> {
     let info = std::fs::metadata(path).map_err(EngineError::from_file_io)?;
     let time = info
         .modified()
@@ -163,7 +163,7 @@ pub fn markdown_relative(file: PathBuf, picture: PathBuf) -> Option<String> {
     relative(&file, &picture)
 }
 
-fn result(job_id: String, path: PathBuf, started: Instant) -> Result<JobResult, EngineError> {
+pub fn result(job_id: String, path: PathBuf, started: Instant) -> Result<JobResult, EngineError> {
     let size = std::fs::metadata(&path).map_err(EngineError::from_file_io)?;
     Ok(JobResult {
         job_id,
@@ -210,7 +210,7 @@ fn publish(to: &Path, extension: &str, bytes: &[u8]) -> Result<PathBuf, EngineEr
 }
 
 /// Headers hold plain letters only, so the window encodes paths.
-fn percent_decode(text: &str) -> String {
+pub fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut at = 0;

@@ -33,6 +33,9 @@ function useCloseKeys() {
   }, []);
 }
 
+/** Code has no place in the app, and old Word and PowerPoint files can only be looked at. */
+const canOpen = ({ kind, path }: PreviewFile) => kind !== "code" && !/\.(doc|ppt)$/i.test(path);
+
 /** MECH Office Preview: one window, one file, no tools (ADR-014). */
 export function PreviewApp() {
   useThemeSync();
@@ -59,9 +62,9 @@ export function PreviewApp() {
             Show in folder
           </Button>
         )}
-        {file && (file.kind === "pdf" || file.kind === "image" || file.kind === "markdown") && (
+        {file && canOpen(file) && (
           <Button onClick={() => openInOffice().catch((e) => setOpenError(String(e)))}>
-            {file.kind === "markdown" ? "Edit" : "Open in MECH Office"}
+            {file.kind === "pdf" || file.kind === "image" ? "Open in MECH Office" : "Edit"}
           </Button>
         )}
       </div>
