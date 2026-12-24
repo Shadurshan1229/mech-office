@@ -1,6 +1,7 @@
 mod commands;
 mod document;
 mod engine;
+mod grid;
 mod jobs;
 mod markdown;
 mod office;
@@ -97,6 +98,7 @@ pub fn run() {
         .manage(OpenedFiles::default())
         .manage(Previews::default())
         .manage(Tables::default())
+        .manage(grid::Workbooks::default())
         .manage(print::Prints::default())
         .manage(Started::default())
         .setup(|app| {
@@ -158,6 +160,20 @@ pub fn run() {
             office::write_office_draft,
             office::read_office_draft,
             office::keep_office_drafts,
+            grid::grid_open,
+            grid::grid_close,
+            grid::grid_sheet,
+            grid::grid_cells,
+            grid::grid_pick,
+            grid::grid_edge,
+            grid::grid_find,
+            grid::grid_edit,
+            grid::grid_copy,
+            grid::grid_paste,
+            grid::grid_save,
+            grid::grid_draft,
+            grid::grid_export_csv,
+            grid::grid_export_pdf,
             print::print_content,
             print::print_ready,
             updates::check_update,

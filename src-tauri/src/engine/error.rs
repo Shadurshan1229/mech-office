@@ -89,6 +89,9 @@ pub enum EngineError {
     FileReadOnly,
     #[error("Another program changed this file after it was opened.")]
     FileChanged,
+    /// What Grid says no to, such as sorting merged cells.
+    #[error("{0}")]
+    Refused(String),
     #[error("Cancelled.")]
     Cancelled,
 }
@@ -135,6 +138,7 @@ impl EngineError {
             Self::TextTooLarge => "text_too_large",
             Self::FileReadOnly => "file_read_only",
             Self::FileChanged => "file_changed",
+            Self::Refused(_) => "refused",
             Self::Cancelled => "cancelled",
         }
     }

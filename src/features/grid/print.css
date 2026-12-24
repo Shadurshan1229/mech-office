@@ -35,6 +35,13 @@
   vertical-align: bottom;
   white-space: pre;
 }
+.grid-print td:has(.over) {
+  overflow: visible;
+}
+.grid-print .over {
+  display: block;
+  overflow: hidden;
+}
 .grid-print td.number {
   font-family: var(--font-mono);
   font-variant-ligatures: none;

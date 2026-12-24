@@ -1,0 +1,57 @@
+/* Cells of Grid. Sizes and colours that a file brings are set on the cells themselves. */
+
+.grid-cell {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  padding: 4px 7px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre;
+  color: var(--ink, var(--text-primary));
+}
+.grid-cell[data-number] {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+/* Dark ink from a file would vanish on the dark background. */
+[data-theme="dark"] .grid-cell[data-dim] {
+  color: color-mix(in srgb, var(--ink) 40%, var(--text-primary));
+}
+.grid-cell[data-wrap] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.grid-input {
+  position: absolute;
+  resize: none;
+  overflow: hidden;
+  padding: 4px 6px;
+  border: var(--stroke-heavy) solid var(--border-signal);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.grid-input:focus-visible {
+  outline: none;
+}
+.grid-input[data-formula] {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+/* Always there and always in focus: typing, pasting and input methods for other languages start in it. */
+.grid-input[data-idle] {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

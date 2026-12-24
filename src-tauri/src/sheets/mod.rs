@@ -244,7 +244,7 @@ impl Table {
     }
 }
 
-fn sheet_error(e: calamine::Error) -> EngineError {
+pub fn sheet_error(e: calamine::Error) -> EngineError {
     if e.to_string().contains("password protected") {
         EngineError::SheetPassword
     } else {
@@ -264,7 +264,7 @@ pub fn decode(bytes: &[u8]) -> Cow<'_, str> {
 }
 
 /// The sign that splits the first lines most evenly.
-fn delimiter(text: &str) -> u8 {
+pub fn delimiter(text: &str) -> u8 {
     let mut counts: Vec<[usize; 4]> = Vec::new();
     let mut current = [0; 4];
     let mut quoted = false;

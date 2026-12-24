@@ -45,6 +45,9 @@ semver = "1"
 calamine = "0.40.0"
 csv = "1.4.0"
 encoding_rs = "0.8.44"
+ironcalc = "0.9.1"
+quick-xml = "0.42"
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 # Printing to a PDF (print.rs). The same versions that Tauri uses.
 [target.'cfg(windows)'.dependencies]
