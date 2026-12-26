@@ -227,8 +227,9 @@ export function DeckScreen({ doc, active }: EditorProps) {
           </div>
           {panel && <DeckPanel />}
         </div>
+        {/* Inside `root`, because its texts need `useDrawnStyles` too. It covers the whole window. */}
+        <PptxEditor.Slideshow />
       </div>
-      <PptxEditor.Slideshow />
       {exporting && <ExportWindow doc={doc} formats={formats} onClose={() => setExporting(false)} />}
     </PptxEditor.Root>
   );
