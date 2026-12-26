@@ -1,7 +1,7 @@
 {
   "name": "mech-office",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "license": "MIT",
   "repository": "github:Shadurshan1229/mech-office",
   "type": "module",
