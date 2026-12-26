@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { webAddress } from "../lib/webAddress";
 
 /** No router: the current screen lives here (CLAUDE.md). "home" is the suite, "launcher" the PDF tools. */
 export type Screen = "home" | "launcher" | "workspace" | "images" | "markdown" | "office" | "settings";
@@ -23,15 +24,15 @@ type UiState = {
   notice: string | null;
   showNotice: (message: string) => void;
   clearNotice: () => void;
-  /** A short message that goes away by itself. */
-  tip: string | null;
-  showTip: (message: string) => void;
+  /** The address that the user is asked about before it opens. */
+  link: string | null;
+  /** False if the address is not one of a web page or a mail. Then nothing happens. */
+  askLink: (address: string) => boolean;
+  closeLink: () => void;
   /** A file is being dragged over the window. */
   dragging: boolean;
   setDragging: (d: boolean) => void;
 };
-
-let tipTimer: number | undefined;
 
 export const useUi = create<UiState>((set) => ({
   screen: "home",
@@ -48,12 +49,13 @@ export const useUi = create<UiState>((set) => ({
   notice: null,
   showNotice: (notice) => set({ notice }),
   clearNotice: () => set({ notice: null }),
-  tip: null,
-  showTip: (tip) => {
-    window.clearTimeout(tipTimer);
-    tipTimer = window.setTimeout(() => set({ tip: null }), 3000);
-    set({ tip });
+  link: null,
+  askLink: (address) => {
+    const link = webAddress(address);
+    if (link) set({ link });
+    return link !== null;
   },
+  closeLink: () => set({ link: null }),
   dragging: false,
   setDragging: (dragging) => set({ dragging }),
 }));

@@ -115,6 +115,8 @@ pub fn run() {
             commands::open_pdf,
             commands::render_page,
             commands::render_thumbs,
+            commands::page_links,
+            commands::open_link,
             commands::close_pdf,
             commands::files_exist,
             commands::write_page_plan,

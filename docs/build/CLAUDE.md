@@ -93,6 +93,7 @@ No `.env` files. This app has no secrets.
 
 ### Offline and privacy (ADR-002, ADR-012)
 - No network requests except the update check in `src-tauri/src/updates.rs`. No fetch to remote URLs, no CDN assets, no analytics
+- Links from documents go through `askLink` (`store/ui.ts`): the user sees the address and agrees, then the system's browser opens it (ADR-022)
 - Tauri CSP stays `default-src 'self'`; do not loosen it
 - Capabilities: only the fs scopes and plugins listed in the stack. No `http` plugin
 

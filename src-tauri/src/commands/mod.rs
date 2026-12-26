@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter, State, WebviewWindow};
 use crate::engine::compress::CompressOptions;
 use crate::engine::convert::{ImageInput, PageSetup, PickedImage};
 use crate::engine::images::{ImageExport, ImageFormat, ImageInfo};
+use crate::engine::links::{self, PageLink};
 use crate::engine::stamp::Stamp;
 use crate::engine::write::{Estimate, PageRef, SplitPart, WriteOptions};
 use crate::engine::{Engine, OpenedPdf, cache::RenderedPage, error::EngineError};
@@ -76,6 +77,24 @@ pub async fn render_page(
         .render_page(&doc_id, index, scale)
         .await
         .map(Into::into)
+}
+
+#[tauri::command]
+pub async fn page_links(
+    engine: State<'_, EngineState>,
+    doc_id: String,
+    index: u32,
+) -> Result<Vec<PageLink>, EngineError> {
+    engine.get()?.page_links(&doc_id, index).await
+}
+
+/// Hands an address to the browser or mail program, after the user agreed (ADR-022). The app
+/// itself loads nothing. Addresses come from files, so everything but web and mail is refused.
+#[tauri::command]
+pub async fn open_link(address: String) -> Result<(), String> {
+    let address = links::web_address(&address).ok_or("This address cannot be opened.")?;
+    tauri_plugin_opener::open_url(address, None::<&str>)
+        .map_err(|e| format!("The link could not be opened: {e}"))
 }
 
 /// Emits `thumb-ready` for each page in order. Returns when all are done or the document closes.

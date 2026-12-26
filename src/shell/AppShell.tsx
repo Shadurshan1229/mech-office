@@ -6,6 +6,7 @@ import { TitleBar } from "./TitleBar";
 import { Toolbar } from "./Toolbar";
 import { StatusBar } from "./StatusBar";
 import { UpdateWindow } from "./UpdatePanel";
+import { LinkWindow } from "./LinkWindow";
 
 /** Error under the toolbar, one line per problem. Stays until dismissed or the next open. */
 function Notice() {
@@ -21,16 +22,6 @@ function Notice() {
         </button>
       </div>
     </div>
-  );
-}
-
-function Tip() {
-  const tip = useUi((s) => s.tip);
-  if (!tip) return null;
-  return (
-    <p role="status" className="t-body-sm pointer-events-none absolute bottom-6 left-1/2 z-30 m-0 max-w-[80%] -translate-x-1/2 truncate bg-bg-inverse px-4 py-2.5 text-text-inverse">
-      {tip}
-    </p>
   );
 }
 
@@ -64,7 +55,6 @@ export function AppShell({
       <Notice />
       <main className="relative flex min-h-0 flex-1 bg-bg-base">
         {children}
-        <Tip />
         {dragging && (
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center border border-border-signal bg-bg-signal-subtle">
             <p className="t-label-lg bg-bg-inverse px-4 py-2.5 text-text-inverse">{dropLabel}</p>
@@ -73,6 +63,7 @@ export function AppShell({
       </main>
       <StatusBar {...status} />
       <UpdateWindow />
+      <LinkWindow />
     </div>
   );
 }

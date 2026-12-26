@@ -253,7 +253,7 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 **Decision:**
 - Slides are drawn in the window by `@aiden0z/pptx-renderer` (Apache-2.0). Compared with `pptx-glimpse` on our own test slides and four LibreOffice templates: it got tables, patterns and shapes right that the other one did not. No Rust library could do it, and LibreOffice would be far too large to ship
 - Markdown is read by `marked` (MIT) and cleaned by `dompurify` (Apache-2.0). Code is coloured by `highlight.js` (BSD-3)
-- A file can come from anyone. Scripts, forms, frames, styles and foreign classes are removed. Nothing is loaded from the internet. Pictures load only from relative addresses, because a network path would tell a server who reads the file. Links copy their address and never open
+- A file can come from anyone. Scripts, forms, frames, styles and foreign classes are removed. Nothing is loaded from the internet. Pictures load only from relative addresses, because a network path would tell a server who reads the file. Links copy their address and never open (since ADR-022, web links open after a question)
 - JSON is laid out from its own text, not through a parser, so long numbers stay exact
 - The libraries load only when a file needs them, so the other previews stay fast
 
@@ -356,9 +356,26 @@ A running log of significant technical decisions. Add an entry whenever a decisi
 - PDF: the editors draw their pages, the system web view prints them, as in Markdown (ADR-017). All sheets of a print have one size, so Rust cuts each one to its page
 - The CSP stays as it is. It ignores `style` attributes in drawn slides, so `useDrawnStyles` sets them again in the way it allows. It also blocks the fonts and the text shaping module that the PowerPoint editor wants to load. Text uses the fonts of the computer, and `noFonts.ts` keeps 11 MB of fonts out of the app. The editor writes two warnings about it to the console
 - Charts in slides: `charts.ts` draws them through the hook that the free library has for it. Column, bar, line, area, pie, ring and scatter. Other kinds show a placeholder and are saved unchanged
-- Links in documents open nothing. Their address is copied, as in Preview
+- Links in documents ask before they open, as everywhere (ADR-022)
 - Colours for text and shapes are content, so the palettes there are not tokens
 
 **Left out from the design:** the comments pane of Write (comments stay in the file) and the themes of Deck.
 
 **Consequences:** Grid cannot keep everything: charts, pictures, comments, tables, validation, pivot tables, macros and some more are missing in a saved copy. It says so when such a file is opened. IronCalc trusts its files, so `check.rs` looks at each one first, and a test opens hundreds of damaged ones. Files in .xls, .xlsb and .ods come in with their values only. Sorting 100,000 rows takes about 8 seconds. The app grows by about 7 MB for Grid. That is one more reason for the copy. Layout is close to Office, not identical, above all where a font is missing.
+
+---
+
+## ADR-022 - Links open in the browser, after a question
+
+**Date:** 2026-12-26
+**Status:** Accepted (Ajai: ask, then open). Changes the link rule of ADR-016 and ADR-021
+
+**Context:** Links in a PDF did nothing, because a page is shown as a picture. Other documents only copied the address.
+
+**Decision:**
+- A click on a web or mail link shows the full address first, with Open and Copy address. Open hands it to the browser or mail program of the system. The app itself still loads nothing (ADR-002)
+- One place for all: `askLink` in `store/ui.ts`, `LinkWindow`, and the command `open_link`. Only `http`, `https` and `mailto` pass. Rust checks again, because addresses come from files. The windows have no right to open addresses by themselves
+- The address is shown as the browser reads it, so letters that only look like others come out as `xn--`
+- PDF: `engine/links.rs` finds the links of a page, and addresses that are only written in the text. Links inside the document go to their page. They work in Preview and in the viewer, not inside a tool, where a click means something else
+
+**Consequences:** An address in plain PDF text that runs over two lines is found up to the end of its first line. The show of Deck knows links on text, not on whole shapes.

@@ -48,7 +48,7 @@ export function Workspace({ doc }: { doc: OpenDocument }) {
         {tool === "pages" && (
           <>
             <ThumbColumn key={`thumbs-${doc.docId}`} doc={doc} />
-            <Canvas key={doc.docId} doc={doc} />
+            <Canvas key={doc.docId} doc={doc} links />
             <Inspector doc={doc} />
           </>
         )}

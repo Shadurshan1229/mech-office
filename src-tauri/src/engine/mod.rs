@@ -9,6 +9,7 @@ pub mod compress;
 pub mod convert;
 pub mod error;
 pub mod images;
+pub mod links;
 pub mod output;
 mod render;
 pub mod stamp;
@@ -306,6 +307,19 @@ impl Engine {
         tokio::task::spawn_blocking(move || cache.put(&id, &key, &image, evictable))
             .await
             .map_err(|e| EngineError::Cache(e.to_string()))?
+    }
+
+    /// After the pages: links can come a moment later than the picture.
+    pub async fn page_links(
+        &self,
+        doc_id: &str,
+        index: u32,
+    ) -> Result<Vec<links::PageLink>, EngineError> {
+        let id = doc_id.to_owned();
+        self.call(Priority::Background, move |s| {
+            links::of_page(s.doc(&id)?, index)
+        })
+        .await
     }
 
     pub async fn page_count(&self, doc_id: &str) -> Result<u32, EngineError> {

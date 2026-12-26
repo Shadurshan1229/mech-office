@@ -3,6 +3,7 @@ import { PptxViewer, type ZipParseLimits } from "@aiden0z/pptx-renderer";
 import { ChevronDown, ChevronUp, FileX } from "lucide-react";
 import { Icon } from "../../components/Icon";
 import { toEngineError } from "../../lib/engine";
+import { useUi } from "../../store/ui";
 import { previewSlides } from "./api";
 import { Message } from "./Message";
 import "./document.css";
@@ -17,6 +18,12 @@ const LIMITS: ZipParseLimits = {
   maxConcurrency: 8,
 };
 const DAMAGED = { code: "slides_damaged", message: "This presentation is damaged, or made in a way that cannot be shown." };
+
+/** Shapes with a link open it this way. */
+window.open = (address) => {
+  useUi.getState().askLink(String(address ?? ""));
+  return null;
+};
 
 const STEP: Record<string, number> = { PageDown: 1, ArrowRight: 1, PageUp: -1, ArrowLeft: -1 };
 
@@ -103,8 +110,11 @@ export function SlidesPreview({ onFacts }: { onFacts: (facts: string) => void })
         tabIndex={0}
         aria-label="Slides"
         onClickCapture={(e) => {
-          // A link in a slide would lead out of the preview.
-          if ((e.target as HTMLElement).closest("a")) e.preventDefault();
+          // The preview stays on its file. Web links ask before they open.
+          const link = (e.target as HTMLElement).closest("a");
+          if (!link) return;
+          e.preventDefault();
+          useUi.getState().askLink(link.getAttribute("href") ?? "");
         }}
         onKeyDown={(e) => {
           const move = STEP[e.key];

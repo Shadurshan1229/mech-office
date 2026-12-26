@@ -5,6 +5,7 @@ import { Button } from "../../components/Button";
 import { toEngineError } from "../../lib/engine";
 import { fileName, formatBytes } from "../../lib/format";
 import { IS_MAC } from "../../shell/platform";
+import { LinkWindow } from "../../shell/LinkWindow";
 import { useThemeSync } from "../../shell/theme";
 import { TitleBar } from "../../shell/TitleBar";
 import { revealFile } from "../../store/saveActions";
@@ -24,7 +25,8 @@ function useCloseKeys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const close = e.key === "Escape" || ((IS_MAC ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === "w");
-      if (!close) return;
+      // A window over the file closes first.
+      if (!close || (e.key === "Escape" && document.querySelector("dialog[open]"))) return;
       e.preventDefault();
       getCurrentWindow().close().catch(() => {});
     };
@@ -84,6 +86,7 @@ export function PreviewApp() {
           {file?.kind === "word" && <WordPreview onFacts={showFacts} />}
         </Suspense>
       </main>
+      <LinkWindow />
     </div>
   );
 }

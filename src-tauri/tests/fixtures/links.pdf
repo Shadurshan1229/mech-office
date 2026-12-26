@@ -1,0 +1,44 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [4 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R /Annots [6 0 R 7 0 R] >>
+endobj
+5 0 obj
+<< /Length 219 >>
+stream
+BT /F1 12 Tf 40 TL 56 740 Td (https://example.com/covered) Tj T*
+(See https://example.com/plain?a=1, or www.example.org.) Tj T*
+(Mail \(hello@example.com\) for more. Not a link: me@home) Tj T*
+(Opens a program) Tj T* ET
+endstream
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [50 732 230 756] /A << /S /URI /URI (https://example.com/covered) >> >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [50 612 230 636] /A << /S /URI /URI (file:///C:/Windows/System32/calc.exe) >> >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000339 00000 n 
+0000000609 00000 n 
+0000000749 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /ID [<c8e52bccefc3ffcfe78a25c180772ec7> <c8e52bccefc3ffcfe78a25c180772ec7>] >>
+startxref
+898
+%%EOF

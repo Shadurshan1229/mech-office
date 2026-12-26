@@ -34,6 +34,13 @@ export async function renderPage(docId: string, index: number, scale: number): P
   return convertFileSrc(image.pngPath);
 }
 
+/** `area` is left, top, width and height as parts of the page. Leads to an address or to a page (0-based). */
+export type PageLink = { area: [number, number, number, number]; address: string | null; page: number | null };
+export const pageLinks = (docId: string, index: number) => invoke<PageLink[]>("page_links", { docId, index });
+
+/** Opens a web or mail address in the user's own program. Ask first: `askLink` in `store/ui.ts`. */
+export const openLink = (address: string) => invoke<void>("open_link", { address });
+
 export const renderThumbs = (docId: string, width: number) => invoke<void>("render_thumbs", { docId, width });
 
 export const closePdf = (docId: string) => invoke<void>("close_pdf", { docId });

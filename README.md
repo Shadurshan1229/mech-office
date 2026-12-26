@@ -25,7 +25,7 @@ The app is not signed with a paid certificate, so your system warns you the firs
 MECH Office appears under "Open with" for PDFs, spreadsheets and images, and does not change your default apps. Files opened that way show in MECH Office Preview. To open a type with a double-click: Windows Settings > Apps > Default apps, or on macOS Get Info on a file > Open with > Change All.
 
 ## Privacy
-Every tool works without internet. The app goes online for one thing: on start it asks GitHub for the latest version number. GitHub sees your IP address, as with any website. You can switch this off in Settings > Privacy & storage. An update is only downloaded when you click Update now.
+Every tool works without internet. The app goes online for one thing: on start it asks GitHub for the latest version number. GitHub sees your IP address, as with any website. You can switch this off in Settings > Privacy & storage. An update is only downloaded when you click Update now. A link in a document opens in your browser, after the app has shown you its address.
 
 ## Build it yourself
 You need Rust, Node 20 or later and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).

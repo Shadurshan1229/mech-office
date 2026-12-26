@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { wordsLabel } from "../../lib/words";
+import { linkHint } from "../../lib/webAddress";
+import { useUi } from "../../store/ui";
 import { copyText } from "./copy";
 import { pictureChip, readMarkdown } from "./markdown";
 import "./document.css";
@@ -99,11 +101,11 @@ export function MarkdownPreview({ text, findPicture, onFacts, beside = false, sc
     }
     const link = target.closest("a");
     if (!link) return;
-    // The page stays on its file. Links inside it work, the address of others is copied.
+    // The page stays on its file. Web links ask before they open, the address of others is copied.
     e.preventDefault();
     const address = link.getAttribute("href") ?? "";
     if (address.startsWith("#")) go(decode(address.slice(1)));
-    else if (address) copyText(address, (done) => link.classList.toggle("md-copied", done));
+    else if (address && !useUi.getState().askLink(address)) copyText(address, (done) => link.classList.toggle("md-copied", done));
   };
 
   return (
@@ -137,7 +139,7 @@ export function MarkdownPreview({ text, findPicture, onFacts, beside = false, sc
           onMouseOver={(e) => {
             const link = (e.target as HTMLElement).closest("a");
             const address = link?.getAttribute("href");
-            if (link && address && !address.startsWith("#")) link.title = `${address}\nClick to copy the address`;
+            if (link && address && !address.startsWith("#")) link.title = linkHint(address);
           }}
         />
       </div>

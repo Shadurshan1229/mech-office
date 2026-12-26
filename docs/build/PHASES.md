@@ -1,7 +1,7 @@
 # MECH Office - Phase Plan
 
 Last updated: 2026-12-23
-Current phase: none open. Phases 1-18 are complete. Version 0.4.1 is published, 0.5.0-beta.1 (Write, Grid, Deck) is out as a test version.
+Current phase: none open. Phases 1-18 are complete. Version 0.4.1 is published, 0.5.1 (Write, Grid, Deck, links) comes next. 0.5.0 was built but never published.
 
 Rule: a phase is complete only when it runs on BOTH Windows 11 and macOS (ADR-009).
 

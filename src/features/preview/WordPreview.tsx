@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { FileX } from "lucide-react";
 import { toEngineError } from "../../lib/engine";
+import { linkHint } from "../../lib/webAddress";
 import { wordsLabel } from "../../lib/words";
+import { useUi } from "../../store/ui";
 import { previewWord } from "./api";
 import { copyText } from "./copy";
 import { Message } from "./Message";
@@ -63,13 +65,13 @@ export function WordPreview({ onFacts }: { onFacts: (facts: string) => void }) {
   const onClick = (e: MouseEvent) => {
     const link = linkAt(e);
     if (!link) return;
-    // The page stays on its file. Links inside it work, the address of others is copied.
+    // The page stays on its file. Web links ask before they open, the address of others is copied.
     e.preventDefault();
     const address = link.getAttribute("href") ?? "";
     if (address.startsWith("#")) {
       const root = link.getRootNode() as ShadowRoot;
       root.getElementById(decodeURIComponent(address.slice(1)))?.scrollIntoView({ block: "start" });
-    } else if (address) copyText(address, (done) => link.toggleAttribute("data-copied", done));
+    } else if (address && !useUi.getState().askLink(address)) copyText(address, (done) => link.toggleAttribute("data-copied", done));
   };
 
   if (error) return <Message icon={FileX} title="This document cannot be shown" text={error} error />;
@@ -83,7 +85,7 @@ export function WordPreview({ onFacts }: { onFacts: (facts: string) => void }) {
       onMouseOver={(e) => {
         const link = linkAt(e);
         const address = link?.getAttribute("href");
-        if (link && address && !address.startsWith("#")) link.title = `${address}\nClick to copy the address`;
+        if (link && address && !address.startsWith("#")) link.title = linkHint(address);
       }}
       className="min-h-0 min-w-0 flex-1 overflow-auto bg-bg-raised p-5 focus-visible:outline-none"
     >

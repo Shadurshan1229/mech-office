@@ -176,6 +176,8 @@ All commands are `#[tauri::command]`, async, return `Result<T, EngineError>`. En
 | `write_page_plan` | `{ jobId, pages: PageRef[], outPath, options: { keepBookmarksAndLinks, bookmarkPerFile, normalizeA4, keepAttachments } }` | `JobResult` (merge, organize, extract pages) |
 | `split_pdf` | `{ jobId, docId, parts: { start, end, name }[], outDir, newFolder: string \| null, keepBookmarks }` | `JobResult`. Pages are 1-based and inclusive |
 | `estimate_compress` | `{ docId, options: CompressOptions }` | `{ estBytes, imageCount }`. Exact up to 12 images, then extrapolated from a sample |
+| `page_links` | `{ docId, index }` | `[{ area, address, page }]`. `area` = left, top, width, height as parts of the page. Leads to an address or to a page (0-based) |
+| `open_link` | `{ address }` | Opens a web or mail address in the system's program. Everything else is refused (ADR-022) |
 | `preview_compressed` | `{ docId, index, scale, options }` | Like `render_page`, with the page as it will look |
 | `compress_pdf` | `{ jobId, docId, options, outPath }` | `JobResult`. No `outputPaths` if the copy would not be smaller |
 | `list_images` | `{ docId }` | `ImageInfo[]`, everything found. The UI does the filtering (`src/lib/images.ts`) |

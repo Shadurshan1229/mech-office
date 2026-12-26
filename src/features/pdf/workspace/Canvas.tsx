@@ -15,6 +15,7 @@ import {
   type Anchor,
   type CanvasLayout,
 } from "./layout";
+import { LinkLayer } from "./LinkLayer";
 import { PageView, type RenderPage } from "./PageView";
 
 /** Scroll position per open document, so switching tabs comes back to the same spot. */
@@ -69,6 +70,7 @@ export function Canvas({
   over = null,
   showOver = false,
   overlay,
+  links = false,
   left,
 }: {
   doc: OpenDocument;
@@ -77,6 +79,8 @@ export function Canvas({
   showOver?: boolean;
   /** What a tool puts on top of a page. `px` is CSS pixels per PDF point. */
   overlay?: (page: number, px: number) => ReactNode;
+  /** Links on the pages can be clicked. Not in tools, where a click has another meaning. */
+  links?: boolean;
   /** Left side of the bar above the pages. */
   left?: ReactNode;
 }) {
@@ -88,6 +92,8 @@ export function Canvas({
   const thumbs = useDocuments((s) => s.thumbs[docId]) ?? NO_THUMBS;
 
   const render = useCallback((index: number, scale: number) => renderPage(docId, index, scale), [docId]);
+
+  const linkLayer = useCallback((index: number) => <LinkLayer docId={docId} index={index} />, [docId]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ top: 0, width: 0, height: 0, dpr: window.devicePixelRatio });
@@ -195,7 +201,7 @@ export function Canvas({
                 {...box}
                 scale={scale}
                 thumb={thumbs[first + i]}
-                overlay={overlay}
+                overlay={overlay ?? (links ? linkLayer : undefined)}
                 px={zoom * PX_PER_PT}
               />
             ))}

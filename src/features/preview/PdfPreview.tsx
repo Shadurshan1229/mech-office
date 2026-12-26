@@ -35,5 +35,5 @@ export function PdfPreview({ path, onFacts }: { path: string; onFacts: (facts: s
   }, []);
 
   if (error) return <Message icon={FileX} title="This PDF cannot be shown" text={error} error />;
-  return doc ? <Canvas key={doc.docId} doc={doc} /> : <div className="flex-1 bg-bg-raised" />;
+  return doc ? <Canvas key={doc.docId} doc={doc} links /> : <div className="flex-1 bg-bg-raised" />;
 }

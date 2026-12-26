@@ -148,6 +148,32 @@ function forms() {
   );
 }
 
+/** One page: a web link over its text, a link to a program, and addresses that are only text. */
+function links() {
+  const lines = [
+    "https://example.com/covered",
+    "See https://example.com/plain?a=1, or www.example.org.",
+    "Mail (hello@example.com) for more. Not a link: me@home",
+    "Opens a program",
+  ];
+  const body = `BT /F1 12 Tf 40 TL 56 740 Td ${lines.map((l) => `(${l.replace(/[()]/g, "\\$&")}) Tj T*`).join("\n")} ET`;
+  const link = (rect, target) => `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${rect}] /A ${target} >>`;
+  return assemble(
+    [
+      null,
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Count 1 /Kids [4 0 R] >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R /Annots [6 0 R 7 0 R] >>",
+      `<< /Length ${body.length} >>\nstream\n${body}\nendstream`,
+      link("50 732 230 756", "<< /S /URI /URI (https://example.com/covered) >>"),
+      link("50 612 230 636", "<< /S /URI /URI (file:///C:/Windows/System32/calc.exe) >>"),
+    ],
+    md5(Buffer.from("mech-office-links")),
+    false,
+  );
+}
+
 const A4 = { w: 595, h: 842 };
 const many = (n) => Array.from({ length: n }, () => A4);
 const write = (name, bytes) => {
@@ -159,6 +185,7 @@ write("text-12p.pdf", pdf(many(12)));
 write("text-50p.pdf", pdf(many(50)));
 write("mixed-sizes.pdf", pdf([A4, { w: 842, h: 595 }, { ...A4, rotate: 90 }, { w: 300, h: 300 }]));
 write("forms.pdf", forms());
+write("links.pdf", links());
 write("encrypted.pdf", pdf(many(1), { password: "fixture" }));
 // Damaged beyond repair: valid header, then the file is cut off.
 write("broken-xref.pdf", Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R\n"));
